@@ -7,6 +7,7 @@ export const forms = defineNamespace({
       addLabel: "Adicionar foto",
       uploadedAlt: "Imagem enviada",
       remove: "Remover imagem",
+      downloadFailed: "Não foi possível baixar a imagem. Tente novamente.",
       uploadFailed: "Não foi possível enviar a imagem.",
     },
     currencyPicker: {
@@ -27,6 +28,7 @@ export const forms = defineNamespace({
       addLabel: "Add photo",
       uploadedAlt: "Uploaded image",
       remove: "Remove image",
+      downloadFailed: "Could not download the image. Please try again.",
       uploadFailed: "Could not upload the image.",
     },
     currencyPicker: {
@@ -47,6 +49,7 @@ export const forms = defineNamespace({
       addLabel: "Agregar foto",
       uploadedAlt: "Imagen subida",
       remove: "Quitar imagen",
+      downloadFailed: "No se pudo descargar la imagen. Inténtalo de nuevo.",
       uploadFailed: "No se pudo subir la imagen.",
     },
     currencyPicker: {

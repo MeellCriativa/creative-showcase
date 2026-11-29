@@ -1,9 +1,10 @@
 import { useRef, useState } from "react";
-import { ImagePlus, Loader2, X } from "lucide-react";
+import { Download, ImagePlus, Loader2, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { useI18n } from "@/i18n";
 import { uploadImage } from "@/lib/catalog";
+import { downloadImage } from "@/lib/imageDownload";
 import { IMAGE_WIDTHS, imageFallback, optimizedImageUrl } from "@/lib/imageUrls";
 import { cn } from "@/lib/utils";
 
@@ -14,6 +15,7 @@ type Props = {
   max?: number;
   label?: string;
   shape?: "square" | "wide" | "circle";
+  downloadable?: boolean;
 };
 
 export function ImageUploader({
@@ -23,6 +25,7 @@ export function ImageUploader({
   max = 5,
   label,
   shape = "square",
+  downloadable = false,
 }: Props) {
   const { t } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -53,6 +56,14 @@ export function ImageUploader({
         : "size-24 rounded-2xl";
   const labelText = label ?? t("forms.uploader.addLabel");
 
+  async function handleDownload(url: string) {
+    try {
+      await downloadImage(url);
+    } catch {
+      toast.error(t("forms.uploader.downloadFailed"));
+    }
+  }
+
   return (
     <div className="flex flex-wrap gap-3">
       {value.map((url) => (
@@ -64,6 +75,16 @@ export function ImageUploader({
             onError={imageFallback(url)}
             className="h-full w-full object-cover"
           />
+          {downloadable && (
+            <button
+              type="button"
+              onClick={() => void handleDownload(url)}
+              className="absolute left-1 top-1 grid size-6 place-items-center rounded-full bg-foreground/70 text-background"
+              aria-label={t("common.download")}
+            >
+              <Download className="size-3.5" />
+            </button>
+          )}
           <button
             type="button"
             onClick={() => onChange(value.filter((u) => u !== url))}

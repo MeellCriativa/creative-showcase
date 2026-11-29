@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeftRight,
+  Download,
   Loader2,
   Trash2,
   ChevronUp,
@@ -29,6 +30,7 @@ import {
   formatCep,
 } from "@/lib/catalog";
 import { formatMoney, getCurrency, resolveStoreCurrency } from "@/lib/currency";
+import { downloadImage } from "@/lib/imageDownload";
 import { IMAGE_WIDTHS, imageFallback, optimizedImageUrl } from "@/lib/imageUrls";
 import type { Banner } from "@/lib/catalog";
 import { EmptyCatalog } from "./painel.categorias";
@@ -191,6 +193,14 @@ function PersonalizarPage() {
 
   function removeBanner(idx: number) {
     setBanners((prev) => prev.filter((_, i) => i !== idx).map((b, i) => ({ ...b, position: i })));
+  }
+
+  async function handleDownload(url: string) {
+    try {
+      await downloadImage(url);
+    } catch {
+      toast.error(t("forms.uploader.downloadFailed"));
+    }
   }
 
   function moveBanner(idx: number, dir: -1 | 1) {
@@ -477,6 +487,7 @@ function PersonalizarPage() {
           max={1}
           shape="circle"
           label={t("customize.uploads.logo")}
+          downloadable
         />
       </Field>
 
@@ -488,6 +499,7 @@ function PersonalizarPage() {
           max={1}
           shape="wide"
           label={t("customize.uploads.cover")}
+          downloadable
         />
       </Field>
 
@@ -740,6 +752,14 @@ function PersonalizarPage() {
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
+                      onClick={() => void handleDownload(b.image_url)}
+                      aria-label={t("common.download")}
+                      className="rounded-lg border border-border p-1 text-muted-foreground"
+                    >
+                      <Download className="size-4" />
+                    </button>
+                    <button
+                      type="button"
                       disabled={idx === 0}
                       onClick={() => moveBanner(idx, -1)}
                       aria-label={t("customize.banner.moveUp")}
@@ -787,6 +807,7 @@ function PersonalizarPage() {
               max={1}
               shape="wide"
               label={t("customize.uploads.banner")}
+              downloadable
             />
 
             <div className="space-y-3 rounded-xl border border-border p-4">
@@ -964,6 +985,7 @@ function PersonalizarPage() {
               max={1}
               shape="circle"
               label={t("customize.about.photoLabel")}
+              downloadable
             />
           </div>
 
