@@ -98,13 +98,22 @@ const PRODUCT_QUERY_COLUMNS_LEGACY =
 
 export const Route = createFileRoute("/c/$slug")({
   loader: async ({ params }) => {
+    const columns = "store_name, store_description, logo_url, cover_url";
     try {
-      const { data: catalog } = await supabase
+      const { data: catalog, error } = await supabase
         .from("catalogs_public")
-        .select("store_name, store_description, logo_url, cover_url, share_image_url")
+        .select(`${columns}, share_image_url`)
         .eq("slug", params.slug)
         .maybeSingle();
-      return { catalog };
+      if (!error) return { catalog };
+      // Homologação/projetos sem a migração ainda abrem normalmente.
+      if (!error.message.includes("share_image_url")) return { catalog: null };
+      const { data: legacy } = await supabase
+        .from("catalogs_public")
+        .select(columns)
+        .eq("slug", params.slug)
+        .maybeSingle();
+      return { catalog: legacy ? { ...legacy, share_image_url: null } : null };
     } catch {
       return { catalog: null };
     }

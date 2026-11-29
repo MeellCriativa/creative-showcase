@@ -31,7 +31,8 @@ test("URLs já públicas, otimizadas ou externas não são alteradas", () => {
 
 test("vitrine pública usa a imagem de compartilhamento antes de capa e logo", () => {
   const source = read("src/routes/c.$slug.tsx");
-  assert.match(source, /store_name, store_description, logo_url, cover_url, share_image_url/);
+  assert.match(source, /store_name, store_description, logo_url, cover_url/);
+  assert.match(source, /error\.message\.includes\("share_image_url"\)/);
   assert.match(source, /const shareImage = publicImageUrl\(catalog\?\.share_image_url\)/);
   assert.match(source, /shareImage \|\|[\s\S]*?publicImageUrl\(catalog\?\.cover_url\)/);
   assert.match(source, /property: "og:url", content: `\$\{SITE_URL\}\/c\/\$\{params\.slug\}`/);
