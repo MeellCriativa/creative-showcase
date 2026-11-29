@@ -100,6 +100,10 @@ export const legal = defineNamespace({
     termsRelatedIntro: "Para detalhes sobre tratamento de dados e exclusão, consulte:",
     termsPrivacyLink: "Política de Privacidade",
     termsDeletionLink: "Exclusão de dados",
+    footerLabel: "Links legais",
+    footerPrivacy: "Política de Privacidade",
+    footerTerms: "Termos de Serviço",
+    footerDeletion: "Exclusão de Dados",
   },
   en: {
     backHome: "Back to home",
@@ -198,6 +202,10 @@ export const legal = defineNamespace({
     termsRelatedIntro: "For details about data processing and deletion, see:",
     termsPrivacyLink: "Privacy Policy",
     termsDeletionLink: "Data deletion",
+    footerLabel: "Legal links",
+    footerPrivacy: "Privacy Policy",
+    footerTerms: "Terms of Service",
+    footerDeletion: "Data Deletion",
   },
   es: {
     backHome: "Volver al inicio",
@@ -297,5 +305,9 @@ export const legal = defineNamespace({
     termsRelatedIntro: "Para detalles sobre el tratamiento de datos y la eliminación, consulta:",
     termsPrivacyLink: "Política de privacidad",
     termsDeletionLink: "Eliminación de datos",
+    footerLabel: "Enlaces legales",
+    footerPrivacy: "Política de Privacidad",
+    footerTerms: "Términos de Servicio",
+    footerDeletion: "Eliminación de Datos",
   },
 });

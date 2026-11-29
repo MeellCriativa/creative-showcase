@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import { supabase, getSupabaseError } from "@/integrations/supabase/client";
 import { CartIcon } from "@/components/CartIcons";
 import { CurrencyPicker } from "@/components/CurrencyPicker";
+import { PublicLegalFooter } from "@/components/PublicLegalFooter";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useCurrencyRates } from "@/hooks/useRates";
@@ -1708,7 +1709,7 @@ function PublicCatalog() {
       )}
 
       <nav className="fixed bottom-0 left-1/2 z-40 w-full max-w-[30rem] -translate-x-1/2 border-t border-border bg-card/95 backdrop-blur">
-        <div className="flex items-center justify-center py-3">
+        <div className="flex flex-col items-center justify-center py-3">
           <button
             onClick={() => setEntered(false)}
             className="flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
@@ -1716,6 +1717,7 @@ function PublicCatalog() {
             <LayoutGrid className="size-4" />
             {t("catalog.footer.backHome")}
           </button>
+          <PublicLegalFooter className="mt-2" />
         </div>
       </nav>
     </div>
@@ -3699,7 +3701,7 @@ function WelcomePage({
       )}
 
       <nav className="fixed bottom-0 left-1/2 z-40 w-full max-w-[30rem] -translate-x-1/2 border-t border-border bg-card/95 backdrop-blur">
-        <div className="flex items-center justify-center py-3">
+        <div className="flex flex-col items-center justify-center py-3">
           <Link
             to="/"
             className="flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
@@ -3707,6 +3709,7 @@ function WelcomePage({
             <LayoutGrid className="size-4" />
             {t("catalog.footer.backHome")}
           </Link>
+          <PublicLegalFooter className="mt-2" />
         </div>
       </nav>
     </div>

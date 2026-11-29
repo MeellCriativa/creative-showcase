@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Heart, MessageCircle, Palette, ShoppingBag, Sparkles } from "lucide-react";
 
+import { PublicLegalFooter } from "@/components/PublicLegalFooter";
 import { useAuth } from "@/hooks/useAuth";
 import { LanguageSelector, useI18n } from "@/i18n";
 
@@ -104,6 +105,10 @@ function Home() {
           {t("home.noAccountNeeded")}
         </p>
       </div>
+
+      <footer className="relative mt-10 border-t border-border pt-5">
+        <PublicLegalFooter />
+      </footer>
     </main>
   );
 }
