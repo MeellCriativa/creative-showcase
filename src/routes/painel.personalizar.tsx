@@ -103,6 +103,7 @@ function PersonalizarPage() {
   const [whatsapp, setWhatsapp] = useState("");
   const [logo, setLogo] = useState<string[]>([]);
   const [cover, setCover] = useState<string[]>([]);
+  const [shareImage, setShareImage] = useState<string[]>([]);
   const [primary, setPrimary] = useState("#8b5cf6");
   const [accent, setAccent] = useState("#f3eefc");
   const [backgroundColor, setBackgroundColor] = useState("#FFFFFF");
@@ -135,6 +136,7 @@ function PersonalizarPage() {
     setWhatsapp(catalog.whatsapp ?? "");
     setLogo(catalog.logo_url ? [catalog.logo_url] : []);
     setCover(catalog.cover_url ? [catalog.cover_url] : []);
+    setShareImage(catalog.share_image_url ? [catalog.share_image_url] : []);
     setPrimary(catalog.primary_color ?? "#8b5cf6");
     setAccent(catalog.accent_color ?? "#f3eefc");
     setBackgroundColor(catalog.background_color ?? "#FFFFFF");
@@ -236,6 +238,7 @@ function PersonalizarPage() {
       whatsapp: whatsapp.trim() || null,
       logo_url: logo[0] || null,
       cover_url: cover[0] || null,
+      share_image_url: shareImage[0] || null,
       primary_color: primary || "#8b5cf6",
       accent_color: accent || "#f3eefc",
       background_color: backgroundColor || "#FFFFFF",
@@ -499,6 +502,18 @@ function PersonalizarPage() {
           max={1}
           shape="wide"
           label={t("customize.uploads.cover")}
+          downloadable
+        />
+      </Field>
+
+      <Field label={t("customize.fields.shareImage")} hint={t("customize.hints.shareImage")}>
+        <ImageUploader
+          userId={user.id}
+          value={shareImage}
+          onChange={setShareImage}
+          max={1}
+          shape="wide"
+          label={t("customize.uploads.shareImage")}
           downloadable
         />
       </Field>

@@ -67,10 +67,11 @@ import {
   imageFallback,
   optimizedImageSrcSet,
   optimizedImageUrl,
+  publicImageUrl,
 } from "@/lib/imageUrls";
 import { parseProductCheckoutParams } from "@/lib/productLinks";
 import { notifySellerAboutOrder } from "@/lib/sellerNotifications";
-import { SITE_OG_IMAGE } from "@/lib/site";
+import { SITE_OG_IMAGE, SITE_OG_IMAGE_ALT, SITE_URL } from "@/lib/site";
 import { getShippingAvailability, quoteShipping } from "@/lib/shipping";
 import {
   createPayment,
@@ -100,7 +101,7 @@ export const Route = createFileRoute("/c/$slug")({
     try {
       const { data: catalog } = await supabase
         .from("catalogs_public")
-        .select("store_name, store_description, logo_url, cover_url")
+        .select("store_name, store_description, logo_url, cover_url, share_image_url")
         .eq("slug", params.slug)
         .maybeSingle();
       return { catalog };
@@ -116,24 +117,37 @@ export const Route = createFileRoute("/c/$slug")({
     const description =
       catalog?.store_description ||
       "Escolha seus produtos e finalize o pedido direto pelo WhatsApp.";
-    const storeImage = catalog?.cover_url || catalog?.logo_url;
-    const ogImage = storeImage || SITE_OG_IMAGE;
+    // A imagem de compartilhamento tem prioridade sobre capa/logo: é a única
+    // que o lojista escolhe pensando no preview de 1200x630 das redes sociais.
+    const shareImage = publicImageUrl(catalog?.share_image_url);
+    const ogImage =
+      shareImage ||
+      publicImageUrl(catalog?.cover_url) ||
+      publicImageUrl(catalog?.logo_url) ||
+      SITE_OG_IMAGE;
+    const storeName = catalog?.store_name || title;
     return {
       meta: [
         { title },
         { name: "description", content: description },
-        { property: "og:title", content: catalog?.store_name || title },
+        { property: "og:title", content: storeName },
         { property: "og:description", content: description },
         { property: "og:type", content: "website" },
+        // Sem o canonical por loja, redes sociais associam o preview da vitrine
+        // à homepage e reaproveitam o cache da imagem genérica.
+        { property: "og:url", content: `${SITE_URL}/c/${params.slug}` },
         { property: "og:image", content: ogImage },
-        ...(storeImage
-          ? []
-          : [
-              { property: "og:image:type", content: "image/png" },
+        { property: "og:image:alt", content: storeName },
+        ...(shareImage
+          ? [
+              { property: "og:image:type", content: "image/jpeg" },
               { property: "og:image:width", content: "1200" },
               { property: "og:image:height", content: "630" },
-            ]),
+            ]
+          : []),
         { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: storeName },
+        { name: "twitter:description", content: description },
         { name: "twitter:image", content: ogImage },
       ],
     };
@@ -607,12 +621,18 @@ function PublicCatalog() {
 
   useEffect(() => {
     if (!catalog) return;
-    const ogImage = catalog.logo_url || catalog.cover_url || SITE_OG_IMAGE;
-    const setMeta = (property: string, content: string) => {
-      let el = document.querySelector<HTMLMetaElement>(`meta[property="${property}"]`);
+    const shareImage = publicImageUrl(catalog.share_image_url);
+    const ogImage =
+      shareImage ||
+      publicImageUrl(catalog.cover_url) ||
+      publicImageUrl(catalog.logo_url) ||
+      SITE_OG_IMAGE;
+    const storeUrl = `${SITE_URL}/c/${catalog.slug}`;
+    const setMeta = (key: string, content: string, attr: "property" | "name" = "property") => {
+      let el = document.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
       if (!el) {
         el = document.createElement("meta");
-        el.setAttribute("property", property);
+        el.setAttribute(attr, key);
         document.head.appendChild(el);
       }
       el.setAttribute("content", content);
@@ -622,11 +642,26 @@ function PublicCatalog() {
       "og:description",
       catalog.store_description || `Catálogo ${catalog.store_name} — Vitrine Criativa`,
     );
-    if (ogImage) setMeta("og:image", ogImage);
+    setMeta("og:url", storeUrl);
+    setMeta("og:image", ogImage);
+    setMeta("og:image:alt", catalog.store_name);
+    setMeta("twitter:image", ogImage, "name");
+    if (shareImage) {
+      setMeta("og:image:type", "image/jpeg");
+      setMeta("og:image:width", "1200");
+      setMeta("og:image:height", "630");
+    }
     document.title = `${catalog.store_name} — Vitrine Criativa`;
     return () => {
       setMeta("og:title", "Catálogo digital — Vitrine Criativa");
       setMeta("og:description", "Escolha seus produtos e finalize o pedido direto pelo WhatsApp.");
+      setMeta("og:url", SITE_URL);
+      setMeta("og:image", SITE_OG_IMAGE);
+      setMeta("og:image:alt", SITE_OG_IMAGE_ALT);
+      setMeta("og:image:type", "image/jpeg");
+      setMeta("og:image:width", "1200");
+      setMeta("og:image:height", "630");
+      setMeta("twitter:image", SITE_OG_IMAGE, "name");
       document.title = "Vitrine Criativa";
     };
   }, [catalog]);

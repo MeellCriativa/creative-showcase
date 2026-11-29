@@ -57,6 +57,21 @@ function catalogImagePath(url: string): { origin: string; path: string } | null 
   }
 }
 
+/**
+ * URL pública e estável do objeto no Storage, sem token de assinatura.
+ *
+ * Crawlers de WhatsApp, Instagram, Facebook e X precisam buscar a imagem sem
+ * credenciais e sem expiração. As URLs salvas no banco são assinadas (escopo
+ * `download`), então as convertemos para o formato público do mesmo bucket.
+ * URLs de outros domínios permanecem intactas.
+ */
+export function publicImageUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  const found = catalogImagePath(url);
+  if (!found) return url;
+  return `${found.origin}/storage/v1/object/public/catalog-images/${found.path}`;
+}
+
 /** Constrói a URL de renderização WebP para uma largura específica. */
 export function optimizedImageUrl(
   url: string | null | undefined,

@@ -18,6 +18,7 @@ export const customize = defineNamespace({
       currency: "Moeda principal da loja",
       logo: "Logotipo",
       cover: "Foto de capa",
+      shareImage: "Miniatura do link (compartilhamento)",
       colors: "Cores do catálogo",
       font: "Fonte do nome da loja",
       logoSize: "Tamanho da logo",
@@ -35,6 +36,8 @@ export const customize = defineNamespace({
       whatsapp: "Ex.: 11988887777 (com DDD)",
       currency: "Todos os preços, promoções e pedidos desta loja são exibidos nesta moeda.",
       whatsappColor: "Cor do botão flutuante que aparece no catálogo público",
+      shareImage:
+        "Imagem que aparece quando você compartilha o link da loja no WhatsApp, Instagram ou outras redes. Prefira uma imagem horizontal de 1200x630 pixels.",
       storeDescription: "Texto que aparece na página de boas-vindas do catálogo",
       instagram: "URL do perfil da loja no Instagram",
       paymentMethods: "Selecione as formas aceitas pela loja",
@@ -53,6 +56,7 @@ export const customize = defineNamespace({
     uploads: {
       logo: "Logo",
       cover: "Capa",
+      shareImage: "Miniatura",
       banner: "Adicionar banner",
     },
     currency: {
@@ -176,6 +180,7 @@ export const customize = defineNamespace({
       currency: "Store main currency",
       logo: "Logo",
       cover: "Cover photo",
+      shareImage: "Link thumbnail (sharing)",
       colors: "Catalog colors",
       font: "Store name font",
       logoSize: "Logo size",
@@ -193,6 +198,8 @@ export const customize = defineNamespace({
       whatsapp: "e.g. 11988887777 (with area code)",
       currency: "All prices, promotions and orders in this store are shown in this currency.",
       whatsappColor: "Color of the floating button shown on the public catalog",
+      shareImage:
+        "Image shown when you share your store link on WhatsApp, Instagram or other networks. Prefer a horizontal 1200x630 image.",
       storeDescription: "Text shown on the catalog welcome page",
       instagram: "URL of the store profile on Instagram",
       paymentMethods: "Select the methods your store accepts",
@@ -211,6 +218,7 @@ export const customize = defineNamespace({
     uploads: {
       logo: "Logo",
       cover: "Cover",
+      shareImage: "Thumbnail",
       banner: "Add banner",
     },
     currency: {
@@ -334,6 +342,7 @@ export const customize = defineNamespace({
       currency: "Moneda principal de la tienda",
       logo: "Logotipo",
       cover: "Foto de portada",
+      shareImage: "Miniatura del enlace (compartir)",
       colors: "Colores del catálogo",
       font: "Fuente del nombre de la tienda",
       logoSize: "Tamaño del logo",
@@ -352,6 +361,8 @@ export const customize = defineNamespace({
       currency:
         "Todos los precios, promociones y pedidos de esta tienda se muestran en esta moneda.",
       whatsappColor: "Color del botón flotante que aparece en el catálogo público",
+      shareImage:
+        "Imagen que aparece al compartir el enlace de la tienda en WhatsApp, Instagram u otras redes. Usa una imagen horizontal de 1200x630 píxeles.",
       storeDescription: "Texto que aparece en la página de bienvenida del catálogo",
       instagram: "URL del perfil de la tienda en Instagram",
       paymentMethods: "Selecciona las formas de pago que acepta la tienda",
@@ -370,6 +381,7 @@ export const customize = defineNamespace({
     uploads: {
       logo: "Logo",
       cover: "Portada",
+      shareImage: "Miniatura",
       banner: "Agregar banner",
     },
     currency: {

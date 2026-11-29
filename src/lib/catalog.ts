@@ -17,6 +17,8 @@ export type Catalog = {
   store_name: string;
   logo_url: string | null;
   cover_url: string | null;
+  /** Imagem usada como miniatura ao compartilhar o link da loja (Open Graph). */
+  share_image_url?: string | null;
   whatsapp: string | null;
   /** Código do atalho público /s/CODIGO (gerado automaticamente e editável). */
   short_code?: string | null;

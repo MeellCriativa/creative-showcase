@@ -141,6 +141,7 @@ export type Database = {
           plan: string
           primary_color: string
           short_code: string | null
+          share_image_url: string | null
           shipping_origin_zip: string | null
           slug: string
           store_description: string | null
@@ -187,6 +188,7 @@ export type Database = {
           plan?: string
           primary_color?: string
           short_code?: string | null
+          share_image_url?: string | null
           shipping_origin_zip?: string | null
           slug: string
           store_description?: string | null
@@ -233,6 +235,7 @@ export type Database = {
           plan?: string
           primary_color?: string
           short_code?: string | null
+          share_image_url?: string | null
           shipping_origin_zip?: string | null
           slug?: string
           store_description?: string | null
@@ -1814,6 +1817,7 @@ export type Database = {
           owner_photo_url: string | null
           payment_methods: Json | null
           primary_color: string | null
+          share_image_url: string | null
           shipping_origin_zip: string | null
           slug: string | null
           store_description: string | null
@@ -1847,6 +1851,7 @@ export type Database = {
           owner_photo_url?: string | null
           payment_methods?: Json | null
           primary_color?: string | null
+          share_image_url?: string | null
           shipping_origin_zip?: string | null
           slug?: string | null
           store_description?: string | null
@@ -1880,6 +1885,7 @@ export type Database = {
           owner_photo_url?: string | null
           payment_methods?: Json | null
           primary_color?: string | null
+          share_image_url?: string | null
           shipping_origin_zip?: string | null
           slug?: string | null
           store_description?: string | null
