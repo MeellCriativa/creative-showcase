@@ -79,7 +79,10 @@ function buildValue(locale: Locale, setLocale: (locale: Locale) => void): I18nCo
       const date = toDate(value);
       if (!date) return "";
       try {
-        return new Intl.DateTimeFormat(intlLocale, options ?? { dateStyle: "short", timeStyle: "short" }).format(date);
+        return new Intl.DateTimeFormat(
+          intlLocale,
+          options ?? { dateStyle: "short", timeStyle: "short" },
+        ).format(date);
       } catch {
         return date.toISOString();
       }
@@ -100,8 +103,9 @@ export function I18nProvider({
   // o primeiro render do cliente serem idênticos (sem erro de hidratação).
   const [locale, setLocaleState] = useState<Locale>(initialLocale);
 
-  // Depois da montagem, aplica a preferência salva — sem reload e sem piscar
-  // texto em outro idioma no SSR.
+  // Confirma a preferência salva após a montagem. `readStoredLocale()` prioriza
+  // o cookie (mesma fonte do SSR), então o idioma do HTML não é trocado depois
+  // da hidratação; o localStorage só entra como fallback se o cookie faltar.
   useEffect(() => {
     const stored = readStoredLocale();
     if (stored) setLocaleState((current) => (stored === current ? current : stored));

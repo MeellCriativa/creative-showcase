@@ -2,8 +2,12 @@
  * Persistência da preferência de idioma.
  *
  * Duas camadas, ambas sem login:
- *   - `localStorage` (preferência principal);
- *   - cookie `vitrine_locale` (permite ler o idioma no servidor/SSR).
+ *   - cookie `vitrine_locale` (fonte usada pelo SSR e, por isso, preferida);
+ *   - `localStorage` (fallback quando o cookie não está disponível).
+ *
+ * `persistLocale()` sempre grava nas duas camadas. Se elas divergirem (cookie
+ * limpo, bloqueado ou alterado fora da aplicação), o cookie prevalece para que
+ * o efeito de hidratação não troque o idioma já renderizado no HTML pelo SSR.
  *
  * NUNCA lê a preferência do sistema/navegador: o primeiro acesso é sempre
  * português e a escolha manual do usuário nunca é sobrescrita por detecção
@@ -39,17 +43,25 @@ export function readLocaleCookie(): Locale | null {
   }
 }
 
-/** Lê a preferência salva (localStorage primeiro, cookie depois). */
+/**
+ * Lê a preferência salva.
+ *
+ * O cookie vem primeiro porque é a mesma fonte usada pelo SSR: assim o efeito
+ * que roda após a hidratação confirma o idioma já presente no HTML em vez de
+ * trocá-lo por um `localStorage` dessincronizado (evita "flash" de idioma).
+ * O `localStorage` continua como fallback se o cookie não existir ou for inválido.
+ */
 export function readStoredLocale(): Locale | null {
+  const fromCookie = readLocaleCookie();
+  if (fromCookie) return fromCookie;
   try {
     if (typeof window !== "undefined" && window.localStorage) {
-      const stored = normalizeLocale(window.localStorage.getItem(LOCALE_STORAGE_KEY));
-      if (stored) return stored;
+      return normalizeLocale(window.localStorage.getItem(LOCALE_STORAGE_KEY));
     }
   } catch {
-    // localStorage bloqueado (modo privado/iframe): tenta o cookie.
+    // localStorage bloqueado (modo privado/iframe): sem preferência adicional.
   }
-  return readLocaleCookie();
+  return null;
 }
 
 /** Salva a preferência (localStorage + cookie). */

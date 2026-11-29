@@ -1,98 +1,122 @@
 # Vitrine Criativa — prontidão para App Review / Live (Meta)
 
-Data: 28/11/2026. Status: **preparação técnica concluída localmente; ainda não publicado nem enviado à Meta.**
+Data: 29/11/2026. Status: **Etapas 1 a 5 concluídas no documento/código: rota `/termos` implementada localmente, auditoria técnica de prontidão pública e revisão final de segurança/jurídica das três páginas legais concluídas; ainda sem SQL, deploy, publicação em produção, alteração de secrets, configuração da Meta ou envio de App Review.**
 
-Este documento resume o que foi corrigido no código, o que depende de decisão/configuração no painel da Meta e o que deve ser enviado no App Review. Nenhuma conta de cliente foi adicionada como tester, nenhum token pessoal do administrador foi reutilizado e nenhuma permissão foi solicitada além da necessária.
+Este documento descreve fielmente a implementação atual do repositório, separa o que já existe em código do que depende de decisão da proprietária ou da Meta e registra o que deve ser enviado no App Review. Nenhuma conta de cliente foi adicionada como tester, nenhum token pessoal do administrador foi reutilizado e nenhuma permissão foi acrescentada ao código nesta etapa.
+
+**Legenda:**
+
+- **[CÓDIGO]** — existe no repositório; não significa que esteja aplicado/publicado em produção.
+- **[PENDENTE DE CONFIRMAÇÃO]** — depende de informação ou decisão da proprietária.
+- **[PENDENTE DA META]** — depende de configuração no App Dashboard, Business Verification ou App Review.
 
 ---
 
-## 1.Situação atual (bloqueio real)
+## 1. Situação atual (bloqueio real)
 
 - App Meta `1565187935655885`, business `1125237153552589`, Página `1471974265994654`, catálogo Commerce `1498539268792129`.
 - O app está em **Development Mode** com apenas 1 administrador. Contas externas veem: “Aplicativo inativo: Este aplicativo não está acessível no momento…”.
-- Em Development, o Facebook Login **só pode pedir permissão para usuários com papel no app** (Admin/Developer/Tester). Isso é uma regra da plataforma, não erro do código.
-- Para qualquer lojista autorizar a própria conta, é preciso **Advanced Access** aprovado por App Review (ou, se o app for Consumer, Live + permissões aprovadas). **Não é suficiente** alternar o modo.
+- Em Development, o Facebook Login só pode pedir permissão para usuários com papel no app (Admin/Developer/Tester). Isso é regra da plataforma, não erro do código.
+- Para qualquer lojista externo autorizar a própria conta, é preciso revisão/Advanced Access das permissões e a configuração correta do App Dashboard. **Não é suficiente** alternar o modo do app.
+- **App Type atual: PENDENTE DE CONFIRMAÇÃO.** Não se deve afirmar que o app é Consumer ou Business sem conferir o App Dashboard.
+- Business Verification e App Review continuam necessários. A “Access Verification de Tech Provider” foi aposentada em 09/10/2026 e não deve ser perseguida como substituto.
 
 ### O que NÃO fazer
 
-- Não adicionar contas de clientes como Tester/Developer/Admin como solução de produção (decisão do usuário). Se o App Review exigir uma conta para validação controlada, usar apenas conta de demonstração pertencente ao próprio lojista do app; nunca conta de cliente externa.
+- Não adicionar contas de clientes como Tester/Developer/Admin como solução de produção (decisão da proprietária). Se o App Review exigir uma conta para validação controlada, usar uma **conta de demonstração real da Vitrine Criativa**, criada para essa finalidade — nunca conta de cliente externa e nunca credenciais pessoais da proprietária do app Meta.
 - Não usar o token do administrador para sincronizar lojas de terceiros.
 - Não pedir `whatsapp_business_management` / `whatsapp_business_messaging` enquanto o app não gerencia WABA/telefone/templates nem envia mensagens via Cloud API. O catálogo conectado no app WhatsApp Business **não exige** Cloud API para receber itens.
 - Não alternar Consumer → Live antes da aprovação: isso pode quebrar o login até para a equipe.
-- Não tentar obter “Access Verification de Tech Provider”: foi **aposentada em 09/10/2026**. Continuam obrigatórios **Business Verification** e **App Review**.
+- Não preencher no App Dashboard URLs que não existam em produção, nem inventar App Type, `config_id`, permissões já aprovadas ou dados de configuração não confirmados.
 
 ---
 
-## 2.Correções de código já preparadas (aguardando deploy autorizado)
+## 2. Implementação atual em código (aguardando deploy autorizado)
 
-| Arquivo | Correção |
+| Arquivo | Estado real |
 | --- | --- |
-| `supabase/functions/_shared/meta-oauth.ts` (novo) | `state` opaco assinado (usuário + loja + nonce + validade de 10 min), com chave derivada de segredos já existentes; hash de uso único; redirect URI única; tokens cifrados em repouso com leitura compatível com tokens antigos em texto puro. |
-| `meta-oauth-start/index.ts` | Confere posse da loja; grava nonce no banco; não apaga conexão ativa se o lojista apenas reabrir a tela; falha fechado se o banco/RPC não estiver pronto; nunca devolve token. |
-| `meta-oauth-callback/index.ts` | Consome o `state` uma vez via RPC atômica; troca de código falha fechado; converte para token de longa duração e **não** aceita token curto como válido; valida dono da loja; impede que um catálogo Meta seja ligado a duas lojas; salva token cifrado; não loga token. |
-| `_shared/meta-api.ts` | `graphGetJson()` com token no header (nunca na URL); `checkBatchStatus()` com handle codificado; `waitForBatch()` confirma o lote assíncrono e coleta erros por item; `revokeMetaToken()` para desconexão. |
-| `meta-sync-products/index.ts` | Verifica posse da loja; trava de concorrência (`syncing`); renova token próximo do vencimento e persiste a versão cifrada; aguarda o lote; propaga **CREATE/UPDATE/DELETE**; registra `items_failed` e erros reais no log; marca `expired` quando a autorização morre. |
-| `meta-sync-status/index.ts` | Service-role agora exige `catalog.user_id === auth.uid()`; devolve `mapping_stats` confiável (sincronizados/pendentes/erros/excluídos). |
-| `meta-disconnect/index.ts` | Confere posse; revoga o token na Meta (best-effort) antes de apagar o token local; mantém os itens já publicados, conforme aviso atual da UI. |
-| `src/lib/meta.ts` / `useMetaCatalog.ts` | Selects só com colunas seguras; `completeOAuth` envia `{code, state}` (não `catalog_id`); cache invalidado pelo `catalog_id` devolvido pelo callback; novo hook `useMetaSyncStatus`. |
-| `src/routes/painel.whatsapp.tsx` | Callback one-shot (ref), remove `code`/`state` da URL antes de usar, trata `?error=`, contagem de sincronizados vem do status real, aviso de privacidade com links para as páginas legais. |
-| `src/routes/privacidade.tsx`, `src/routes/exclusao-de-dados.tsx`, `src/i18n/namespaces/legal.ts` | Páginas públicas de privacidade e exclusão de dados em pt/en/es. |
-| `supabase/migrations/20261128000000_meta_live_readiness.sql` + `supabase/fixes/blocos_meta_live/*.sql` | Tabela `meta_oauth_states`, RPC `consume_meta_oauth_state`, índice único de catálogo Meta ativo, RLS/grants sem token no navegador, trigger de dono da loja. **Aditivo: não altera conexões atuais.** |
+| `supabase/functions/_shared/meta-oauth.ts` **[CÓDIGO]** | `state` opaco assinado (usuário + loja + nonce + validade de 10 min), hash de uso único, redirect URI única e cifra de tokens em repouso com leitura compatível com tokens antigos em texto puro. |
+| `meta-oauth-start/index.ts` **[CÓDIGO]** | Confere posse da loja; grava nonce no banco; não apaga conexão ativa se o lojista apenas reabrir a tela; falha fechado se o banco/RPC não estiver pronto. A URL do OAuth é montada com `client_id`, `redirect_uri`, `state`, `scope=catalog_management,business_management` e `response_type=code`, na API `v23.0` por padrão. |
+| `meta-oauth-callback/index.ts` **[CÓDIGO]** | Consome o `state` uma vez via RPC atômica; troca o código por token de curta duração e depois por token de longa duração; valida dono da loja; impede que um catálogo Meta seja ligado a duas lojas; salva token cifrado; não loga token. Para localizar o catálogo, consulta `me?fields=id,name`, `me/businesses?fields=id,name` e `/{business-id}/owned_product_catalogs?fields=id,name`. |
+| `_shared/meta-api.ts` **[CÓDIGO]** | `graphGetJson()` e `sendBatch()` enviam o token no header `Authorization: Bearer ...`. `checkBatchStatus()` usa o `handle` do lote na URL (não o token). `waitForBatch()` confirma o lote assíncrono e coleta erros por item. Também há helpers legados com token na URL, listados na seção 9. |
+| `meta-sync-products/index.ts` **[CÓDIGO]** | Verifica posse da loja; trava de concorrência; renova token próximo do vencimento; aguarda o lote; propaga **CREATE/UPDATE/DELETE** via `items_batch`; grava `items_total`, `items_created`, `items_updated`, `items_deleted`, `items_failed` e detalhes de erro no log. DELETE é gerado para mapeamentos cujo produto não existe mais na loja. |
+| `meta-sync-status/index.ts` **[CÓDIGO]** | Exige `catalog.user_id === auth.uid()` e devolve `mapping_stats` (sincronizados/pendentes/erros/excluídos). |
+| `meta-disconnect/index.ts` **[CÓDIGO]** | Confere posse; revoga o token na Meta (best-effort) antes de apagar o token local; mantém os itens já publicados, conforme aviso da UI. |
+| `src/lib/meta.ts` / `useMetaCatalog.ts` **[CÓDIGO]** | `completeOAuth` envia `{code, state}` (não `catalog_id`); cache invalidado pelo `catalog_id` devolvido pelo callback; hook `useMetaSyncStatus`. |
+| `src/routes/painel.whatsapp.tsx` **[CÓDIGO]** | Callback one-shot; remove `code`/`state` da URL antes de usar; trata `?error=`; mostra número, catálogo, produtos sincronizados, última sincronização e histórico; traz aviso de que o app ainda está em desenvolvimento e links para `/privacidade` e `/exclusao-de-dados`. |
+| `src/routes/privacidade.tsx`, `src/routes/exclusao-de-dados.tsx`, `src/routes/termos.tsx`, `src/components/LegalPage.tsx`, `src/i18n/namespaces/legal.ts` **[CÓDIGO]** | Páginas públicas de privacidade, termos de serviço e exclusão de dados em pt/en/es, com layout compartilhado responsivo e seletor de idioma. **Publicação em produção: PENDENTE DE CONFIRMAÇÃO.** |
+| `supabase/migrations/20261128000000_meta_live_readiness.sql` + `supabase/fixes/blocos_meta_live/*.sql` **[CÓDIGO]** | Tabela `meta_oauth_states`, RPC `consume_meta_oauth_state`, índice único de catálogo Meta ativo, RLS/grants sem token no navegador e trigger de dono da loja. **Aplicação em produção: PENDENTE.** |
+
+**O que a interface atual NÃO mostra:** nome do negócio, ID do negócio, lista de permissões concedidas, `config_id`, contador de itens excluídos, contador de itens com falha ou token. O histórico mostra os últimos 5 logs; em logs concluídos exibe apenas `{{created}} criados, {{updated}} atualizados`; em logs falhados exibe a primeira mensagem de erro. O toast de sincronização também mostra apenas criados/atualizados. Qualquer roteiro de revisão deve respeitar isso.
 
 **Segredos:** nenhum novo. A assinatura do `state` usa `PAYMENT_STATE_SECRET` → `PAYMENT_TOKEN_ENCRYPTION_KEY` → `META_APP_SECRET` (nessa ordem, com separação de domínio por hash). A cifra dos tokens usa `PAYMENT_TOKEN_ENCRYPTION_KEY` → `META_APP_SECRET`. Todos já existem nos dois projetos.
 
 ---
 
-## 3.Ordem de aplicação (somente após autorização explícita)
+## 3. Ordem de aplicação (somente após autorização explícita)
 
-1. Aplicar os três blocos em `supabase/fixes/blocos_meta_live/` no SQL Editor de **produção** (e, se desejar paridade, homologação). O bloco 2 traz uma consulta de conferência de duplicatas.
+1. Aplicar os três blocos em `supabase/fixes/blocos_meta_live/` no SQL Editor de **produção** (e, se desejar paridade, homologação). O bloco 2 traz consulta de conferência de duplicatas.
 2. Publicar as funções: `meta-oauth-start`, `meta-oauth-callback`, `meta-sync-products`, `meta-sync-status`, `meta-disconnect` (`--no-verify-jwt`, como o histórico), sem alterar secrets.
-3. Fazer build e deploy do worker (novas rotas públicas e alterações de UI).
+3. Fazer build e deploy do worker. Confirmar em produção que `/privacidade`, `/exclusao-de-dados` e `/termos` respondem. A rota `/termos` já está implementada localmente; ainda depende desse deploy e da validação em produção antes de preencher a URL correspondente no App Dashboard.
 4. Validar com a **conexão já existente** da loja `meell-criativa`: status carrega, sincronização manual funciona, token antigo em texto puro continua legível e é regravado cifrado somente na renovação/reautorização.
-5. Somente então, no painel da Meta: completar Business Verification, revisar App Details e enviar App Review pedindo Advanced Access.
+5. Somente então, no painel da Meta: confirmar App Type, completar Business Verification, preencher App Details/Display Name/App Verification Details/Data Use Checkup e enviar App Review pedindo Advanced Access.
 6. Após aprovação, testar com uma conta Facebook **sem qualquer papel no app**, pertencente a um business diferente, usando o fluxo real do painel.
 
 > Enquanto os passos 1–3 não forem feitos, o OAuth novo **falha fechado** com mensagem de “proteção ainda não aplicada” — não há risco de aceitar `state` inseguro.
 
 ---
 
-## 4.Checklist no App Dashboard
+## 4. Checklist no App Dashboard
 
-**Settings → Basic**
+### 4.1 Settings → Basic
 
-- [ ] Confirmar o **App Type**. Se for Consumer: só alternar para Live depois da aprovação. Se for Business: não existe toggle; o controle é por Access Level.
-- [ ] App conectado ao business verificado `1125237153552589` e **Business Verification concluída**. Sem isso, usuários de outros businesses não conseguem conceder permissões avançadas.
-- [ ] **App Purpose = Clients** (o app atende lojistas que não são donos do app).
-- [ ] Categoria, contato primário, ícone 1024×1024 e domínios válidos (sem `localhost`).
-- [ ] Privacy Policy URL: `https://vitrine.meellcriativa.workers.dev/privacidade`
-- [ ] Termos/contato de exclusão: `https://vitrine.meellcriativa.workers.dev/exclusao-de-dados`
-- [ ] Redirect URI de OAuth cadastrada exatamente como: `https://vitrine.meellcriativa.workers.dev/painel/whatsapp`
-- [ ] Domínio verificado: `vitrine.meellcriativa.workers.dev`
+- [ ] **App Type** — **PENDENTE DE CONFIRMAÇÃO**: conferir se está registrado como Consumer ou Business antes de qualquer decisão de Live/Advanced Access.
+- [ ] **Display Name** — **PENDENTE DE CONFIRMAÇÃO**: conferir/preencher o nome que aparecerá na tela de concessão. Usar “Vitrine Criativa” somente se esse for o nome oficial confirmado no painel.
+- [ ] **App Verification Details** — **PENDENTE DE CONFIRMAÇÃO**: preencher os dados de verificação exigidos pelo painel (contato, descrição, categoria, finalidade, domínios e demais campos exigidos). Não copiar valores deste documento como se já estivessem cadastrados.
+- [ ] App conectado ao business `1125237153552589` com **Business Verification concluída** — **PENDENTE DA META / PENDENTE DE CONFIRMAÇÃO**.
+- [ ] **App Purpose = Clients** (o app atende lojistas que não são donos do app) — **PENDENTE DE CONFIRMAÇÃO**.
+- [ ] Categoria, contato primário, ícone 1024×1024 e domínios válidos (sem `localhost`) — **PENDENTE DE CONFIRMAÇÃO**.
+- [ ] **Privacy Policy URL**: `https://vitrine.meellcriativa.workers.dev/privacidade` — rota existe em código; publicação em produção **PENDENTE DE CONFIRMAÇÃO**.
+- [ ] **Terms of Service URL**: `https://vitrine.meellcriativa.workers.dev/termos` — rota `/termos` implementada localmente em pt/en/es; **publicação e validação em produção PENDENTES**. Não preencher o campo da Meta antes do deploy; é obrigatória para modo Live.
+- [ ] **User Data Deletion Instructions URL**: `https://vitrine.meellcriativa.workers.dev/exclusao-de-dados` — rota existe em código; publicação em produção **PENDENTE DE CONFIRMAÇÃO**. Ver detalhes na seção 8.
+- [ ] **Valid OAuth Redirect URIs**: cadastrar exatamente `https://vitrine.meellcriativa.workers.dev/painel/whatsapp`.
+- [ ] Domínio verificado: `vitrine.meellcriativa.workers.dev` — **PENDENTE DE CONFIRMAÇÃO** no painel.
 
-**App Review → Permissions**
+### 4.2 Login da Meta / Facebook Login for Business
 
-- [ ] `catalog_management` — Advanced Access (depende de `business_management`).
-- [ ] `business_management` — Advanced Access (pedir como dependência; citar `catalog_management` como caso de uso principal).
-- [ ] Se o dashboard exigir `pages_show_list` / `pages_read_engagement` como dependência, pedir apenas se o fluxo realmente precisar listar Páginas. O fluxo atual **não** precisa listar Páginas para sincronizar itens.
-- [ ] Pelo menos 1 chamada bem-sucedida nos últimos 30 dias para cada permissão pedida (feita pela conta de teste do revisor/interna, sem token de cliente).
+- **[CÓDIGO]** A implementação atual usa o OAuth Dialog manual: `https://www.facebook.com/v23.0/dialog/oauth` com `client_id`, `redirect_uri`, `state`, `scope=catalog_management,business_management` e `response_type=code`.
+- **[CÓDIGO]** Não há SDK de Login for Business, não há `config_id`, não há solicitação explícita de `public_profile` e não há token de system user.
+- **PENDENTE DE CONFIRMAÇÃO**: conferir no App Dashboard se o App Type é Business/Facebook Login for Business e se a Meta exige, para esse tipo de app, `config_id` e/ou Advanced Access em `public_profile` antes do Live. A documentação oficial recomenda `config_id` no Login for Business, enquanto o fluxo manual com `scope` permanece aceito; isto **não** autoriza alterar o OAuth nesta etapa.
+- **PENDENTE DE CONFIRMAÇÃO**: se a decisão futura for migrar para Login for Business, o `config_id` e as permissões adicionais devem ser avaliados em etapa separada, com deploy e testes próprios.
+- PKCE não foi adotado: o fluxo atual não é OIDC e a documentação oficial marca OIDC/PKCE como “still in testing”.
 
-**App Review → Data Use / Data Protection**
+### 4.3 App Review → Permissions
 
-- [ ] Preencher data handling: quais dados são coletados, por quê, com quem são compartilhados e por quanto tempo (use a política pública como fonte).
-- [ ] Data deletion: a política informa e-mail e página de exclusão. Se o dashboard exigir uma URL de callback, implementar `meta-data-deletion` antes de enviar; **não** preencher URL inexistente.
-- [ ] Instruções para o revisor com credenciais de teste reais do app (loja de demonstração) e passo a passo de onde clicar.
+- [ ] `catalog_management` — **Advanced Access**. Uso real: criar, atualizar e excluir itens do catálogo Commerce conectado ao WhatsApp, com título, descrição, preço, disponibilidade, imagem e link da vitrine. É dependência direta de `business_management` conforme a documentação da Meta. É necessária pelo menos 1 chamada bem-sucedida nos últimos 30 dias com a conta de demonstração, após o deploy autorizado. **Aprovação: PENDENTE DA META.**
+- [ ] `business_management` — **Advanced Access**. Uso real: localizar os businesses do lojista e os catálogos que ele possui (`me/businesses` e `/{business-id}/owned_product_catalogs`), sem alterar outros ativos do negócio. **Aprovação: PENDENTE DA META.**
+- [ ] **PENDENTE DE CONFIRMAÇÃO / PENDENTE DA META**: o painel pode listar `pages_show_list` e/ou `pages_read_engagement` como dependências de `business_management`. O fluxo atual **não** lista Páginas. Não acrescentar essas permissões ao código sem decisão explícita; se o App Review exigir, registrar a justificativa compatível ou ajustar em etapa separada.
+- [ ] **PENDENTE DE CONFIRMAÇÃO**: se `public_profile` for exigido pelo tipo de Login, tratar como decisão separada; não adicionar ao código agora.
+- [ ] Conta de teste para verificação: usar conta de demonstração real da Vitrine, sem papel de administrador no app após a aprovação. Revisores da Meta usam as próprias contas de teste; não fornecer a eles credenciais pessoais da proprietária do app Meta.
+
+### 4.4 App Review → Data Use / Data Protection
+
+- [ ] **Data Use Checkup** — **PENDENTE DE CONFIRMAÇÃO**: preencher categorias de dados (identificador do usuário Meta, business, catálogo, nome, número informado, token e validade), finalidade, compartilhamento (Supabase, Cloudflare, Meta e demais processadores listados na política) e retenção, usando a política pública como fonte.
+- [ ] **Advanced Access** — **PENDENTE DA META**: depende de Business Verification, justificativa por permissão, plano de teste com passos, gravação de tela e pelo menos 1 chamada API bem-sucedida por permissão nos últimos 30 dias.
+- [ ] Plano de teste e vídeos — **PENDENTE DE CONFIRMAÇÃO**: precisam ser gravados com a conta de demonstração real depois do deploy autorizado (seção 6).
+- [ ] Limites de submissão: no máximo **3 solicitações em andamento**, **15 por período de 30 dias por desenvolvedor** e **30 por período de 30 dias por business portfolio**. Planejar uma submissão completa, não varias parciais.
+- [ ] **Nenhuma aprovação deve ser considerada concluída sem evidência no App Dashboard.** Status atual: **PENDENTE DA META**.
 
 ---
 
-## 5.Justificativas sugeridas (copiar no App Review)
+## 5. Justificativas sugeridas (copiar no App Review)
 
 **`catalog_management`**
 
-> A Vitrine Criativa permite que cada lojista sincronize os produtos do próprio catálogo com um catálogo Meta conectado ao WhatsApp Business. Com a permissão, o lojista autoriza a criação/atualização/exclusão de itens do catálogo que ele administra. O app envia título, descrição, preço, disponibilidade, imagem e link público do produto da vitrine; o lojista controla a conexão e pode desconectá-la a qualquer momento.
+> A Vitrine Criativa permite que cada lojista sincronize os produtos do próprio catálogo com um catálogo Meta conectado ao WhatsApp Business. Com a permissão, o lojista autoriza a criação, atualização e exclusão de itens do catálogo que ele administra. O app envia título, descrição, preço, disponibilidade, imagem e link público do produto da vitrine; o lojista controla a conexão e pode desconectá-la a qualquer momento.
 
 **`business_management`**
 
-> Necessária para localizar o negócio do lojista e o catálogo Commerce que ele possui, usando `me/businesses` e `/{business-id}/owned_product_catalogs`. É dependência direta de `catalog_management`; nenhum outro ativo do Business Manager é lido ou alterado.
+> Necessária para localizar o negócio do lojista e o catálogo Commerce que ele possui, usando `me/businesses` e `/{business-id}/owned_product_catalogs`. É dependência direta de `catalog_management`; nenhum outro ativo do Business Manager é lido ou alterado. O painel exibe o nome do catálogo quando a Meta o devolve, mas não exibe o nome do negócio.
 
 **Por que não pedir permissões WhatsApp**
 
@@ -100,59 +124,185 @@ Este documento resume o que foi corrigido no código, o que depende de decisão/
 
 ---
 
-## 6.Roteiro de gravação (um vídeo por permissão)
+## 6. Roteiro de gravação (um vídeo por permissão)
 
-Regras: 1080p+, sem áudio, cursor visível/ampliado, usar mouse (não teclado), interface em inglês ou com legenda explicando os botões, conta real do lojista (não fake), mostrar login completo e a tela de concessão.
+**Regras gerais:** gravar somente após SQL/funções/worker em produção, com conta de demonstração real da Vitrine e catálogo Commerce existente. 1080p+, sem áudio, cursor visível/ampliado, usar mouse (não teclado), interface em inglês ou com legenda explicando os botões. Mostrar login completo e a tela de concessão. **Não usar credenciais pessoais da proprietária do app Meta.** Aguardar a propagação da Meta antes de afirmar que o item apareceu ou desapareceu no app WhatsApp Business.
 
-**Vídeo A — `catalog_management`**
+**Resultados que podem ser mostrados com fidelidade:**
 
-1. Abrir `https://vitrine.meellcriativa.workers.dev/painel/whatsapp` na loja de demonstração (mostrar o nome da loja).
-2. Clicar em **Autorizar e conectar**; mostrar a tela do Facebook e marcar/aceitar `catalog_management` e `business_management` na conta do lojista.
-3. Voltar ao painel: mostrar “Conectado”, nome do catálogo e a quantidade de produtos sincronizados.
-4. No painel de produtos, editar o preço/título de um produto de demonstração e salvar.
-5. Voltar a WhatsApp → **Sincronizar agora**; mostrar o log com itens atualizados e `0` falhas.
-6. Mostrar o mesmo produto no catálogo do WhatsApp Business (Ferramentas → Catálogo) com o dado alterado.
-7. Excluir um produto de teste e rodar a sincronização: mostrar que o item também sai do catálogo Meta (a correção de DELETE).
-8. Clicar em **Desconectar**: mostrar aviso de que os itens publicados permanecem no catálogo e que o token local foi apagado.
+- **[CÓDIGO]** A função de sincronização responde com `items_total`, `items_created`, `items_updated`, `items_deleted` e `items_failed`, e grava esses valores no log interno.
+- **[CÓDIGO]** A interface mostra, no toast e no histórico, apenas `criados` e `atualizados`; falhas aparecem como mensagem de erro, e itens excluídos/falhas **não** têm contador visível. O vídeo não deve prometer contadores que a tela não apresenta.
 
-**Vídeo B — `business_management`**
+### Vídeo A — `catalog_management` (CREATE, UPDATE e DELETE)
 
-1. Repetir login/concessão (mostrar as duas permissões solicitadas).
-2. No painel, mostrar o nome do negócio e do catálogo Commerce exibidos após a autorização.
-3. Explicar com legenda: “O app apenas localiza o catálogo que o lojista possui; nenhum outro ativo do negócio é alterado.”
-4. Mostrar que trocar de loja na conta exige uma nova autorização (isolamento por loja).
+1. Abrir `https://vitrine.meellcriativa.workers.dev/painel/whatsapp` na loja de demonstração. Mostrar o número informado, o botão **Autorizar e conectar**, o aviso de desenvolvimento se ainda aparecer e os links para privacidade/exclusão.
+2. Clicar em **Autorizar e conectar**; mostrar a tela do Facebook e a concessão de `catalog_management` e `business_management` na conta de demonstração.
+3. Voltar ao painel: mostrar **Conectado**, **Integração ativa**, **Número**, **Catálogo** (se a Meta devolver o nome), **Produtos sincronizados** (quando houver) e **Última sincronização**. Não mostrar/prometer nome do negócio.
+4. **CREATE:** em **Produtos**, cadastrar um produto de demonstração com imagem, preço e disponibilidade. Voltar a WhatsApp → **Sincronizar agora**. Mostrar o toast/histórico com itens criados e o item no catálogo (Commerce Manager ou app WhatsApp Business, após propagação).
+5. **UPDATE:** alterar título e/ou preço desse produto, salvar, sincronizar novamente. Mostrar o histórico com itens atualizados e o dado alterado no catálogo.
+6. **DELETE:** excluir o produto de demonstração da loja, sincronizar e mostrar que o item saiu do catálogo Meta. Se quiser evidenciar o número de exclusões, usar a resposta/log da função; não atribuir à interface um contador que ela não exibe.
+7. Clicar em **Desconectar**: mostrar a confirmação de que a autorização será removida, mas os produtos já sincronizados serão mantidos no catálogo, conforme o texto atual da tela.
 
-**Vídeo C — exclusão de dados (se exigido)**
+### Vídeo B — `business_management`
 
-1. Abrir `/exclusao-de-dados`.
-2. Mostrar o passo de desconectar a integração e o e-mail de solicitação.
-3. Mostrar, na conta Facebook, Configurações → Apps e sites → remover app → **Enviar solicitação**.
+1. Repetir login/concessão (mostrar as permissões solicitadas).
+2. Mostrar que o painel exibe **Catálogo** quando a Meta devolve o nome; explicar por legenda que o app localiza o catálogo pertencente ao negócio por `me/businesses` e `/{business-id}/owned_product_catalogs`. Não prometer exibição de nome/ID do negócio na interface.
+3. Mostrar o erro amigável caso a conta não tenha catálogo: “Nenhum catálogo encontrado. Crie um catálogo no Commerce Manager primeiro.” Para o vídeo, criar o catálogo antes da gravação.
+4. Se houver segunda loja de demonstração, mostrar que trocar de loja exige nova autorização (isolamento por loja). **PENDENTE DE CONFIRMAÇÃO** se essa loja existirá para a gravação.
+
+### Vídeo C — exclusão de dados (se exigido)
+
+1. Abrir `https://vitrine.meellcriativa.workers.dev/exclusao-de-dados` após a publicação em produção.
+2. Mostrar as instruções: desconectar a integração no painel, enviar e-mail para o contato indicado na página e remover o app em Configurações → Apps e sites → **Enviar solicitação**.
+3. Não mostrar callback, pois não foi implementado nesta etapa.
 
 ---
 
-## 7.Instruções para o revisor (texto pronto)
+## 7. Instruções para o revisor (texto a preencher)
 
-> Acesse `https://vitrine.meellcriativa.workers.dev/auth` com `reviewer@vitrinecriativa.example` / senha `<definir no painel>`. A loja de demonstração já possui produtos. No menu lateral, abra **WhatsApp**, informe o número de demonstração e clique em **Autorizar e conectar**. Use sua própria conta Facebook (ela não precisa ser administradora do app após a aprovação) e autorize as permissões solicitadas. Volte ao painel e clique em **Sincronizar agora**. Em **Produtos**, altere o nome de um item e sincronize novamente para ver a atualização no catálogo. Para testar a revogação, use **Desconectar**.
+**PENDENTE DE CONFIRMAÇÃO:** o texto abaixo só deve ser enviado quando existir uma conta de demonstração real da Vitrine Criativa. Preencher no campo próprio do App Review; nunca anotar senha, token, cookie ou sessão da proprietária do app Meta neste documento.
+
+> Acesse `https://vitrine.meellcriativa.workers.dev/auth` com as credenciais da **conta de demonstração da Vitrine Criativa** fornecidas separadamente no campo de credenciais do App Review. A loja de demonstração já possui produtos. No menu lateral, abra **WhatsApp**, informe o número de demonstração vinculado ao catálogo e clique em **Autorizar e conectar**. Use a conta Facebook de demonstração (sem papel de administrador no app após a aprovação) e autorize as permissões solicitadas. Volte ao painel e clique em **Sincronizar agora**. Em **Produtos**, crie, altere e exclua um item de demonstração, sincronizando após cada ação, para ver CREATE/UPDATE/DELETE no catálogo. Para testar a revogação, use **Desconectar**.
 
 > Se a conta de revisão não tiver um catálogo Commerce, crie um em Commerce Manager antes: o painel exibe o erro “Nenhum catálogo encontrado. Crie um catálogo no Commerce Manager primeiro.”
 
 ---
 
-## 8.Exclusão de dados — estado real
+## 8. Exclusão de dados — estado real e opção escolhida
 
-- Implementado: páginas `/privacidade` e `/exclusao-de-dados` (pt/en/es), com controladora, finalidades, compartilhamentos (Supabase, Cloudflare, Meta, ViaCEP, Melhor Envio, Mercado Pago/PayPal, Brevo), retenção, direitos, contato e passos de exclusão.
-- Implementado: `meta-disconnect` revoga o token na Meta (best-effort) e apaga o token local; itens já publicados continuam na conta Meta do lojista e devem ser removidos lá se ele quiser.
-- **Não implementado**: callback HTTP `POST` de exclusão do Meta. A documentação oficial diz que informar na política de privacidade como solicitar a exclusão é obrigatório; o callback é opcional. Se o App Dashboard exigir URL, o próximo passo é criar uma função que valide o `signed_request` com `APP_SECRET` e apague os dados ligados ao `facebook_user_id` — não preencher URL fictícia.
+- **Diferença entre as opções da Meta:**
+  - **User Data Deletion Instructions URL:** página pública que explica ao usuário como solicitar a exclusão (etapas, contato e prazo). A Meta não envia uma requisição automática para essa URL; o revisor a visita como parte da análise.
+  - **User Data Deletion Callback URL:** endpoint que a Meta chama com um `signed_request` quando o usuário exclui o app. Exige validação da assinatura com o segredo do app e um fluxo automático de exclusão. **Não implementado nesta etapa.**
+- **Opção registrada neste documento:** usar `/exclusao-de-dados` como **Instructions URL**, não como callback.
+- **[CÓDIGO]** `/privacidade` e `/exclusao-de-dados` existem em pt/en/es, com controladora, finalidades, compartilhamentos (Supabase, Cloudflare, Meta, ViaCEP, Melhor Envio, Mercado Pago/PayPal, Brevo), retenção, direitos, contato e passos de exclusão. Publicação em produção: **PENDENTE DE CONFIRMAÇÃO**.
+- **[CÓDIGO]** `meta-disconnect` revoga o token na Meta (best-effort) e apaga o token local; itens já publicados continuam na conta Meta do lojista e devem ser removidos lá se ele quiser.
+- **Não implementado:** callback HTTP `POST` de exclusão do Meta. Se o App Dashboard exigir callback, será necessária decisão/etapa separada para criar a função, validar o `signed_request` com `APP_SECRET` e apagar os dados ligados ao `facebook_user_id`. **Não preencher URL fictícia.**
 
 ---
 
-## 9.Critério para considerar “liberado”
+## 9. Segurança — tokens na URL e helpers a revisar
+
+- **[CÓDIGO — caminhos efetivamente usados]** `graphGetJson()` e `sendBatch()` enviam o token de acesso no header `Authorization: Bearer ...`; o token de acesso não é colocado na URL do navegador.
+- **[CÓDIGO — caminhos efetivamente usados]** A troca de código e a obtenção/renovação de token de longa duração usam query string nos endpoints OAuth da Graph API (`/oauth/access_token`), feitos de servidor para servidor. Isso é diferente de expor o token na URL pública da aplicação.
+- **[CÓDIGO]** `code` e `state` retornam na URL do navegador após o consentimento; `painel.whatsapp.tsx` remove ambos com `history.replaceState` antes de qualquer chamada, e o `state` é de uso único.
+- **[CÓDIGO — pendente de revisão]** `refreshLongLivedToken()` em `_shared/meta-api.ts` ainda monta a URL com `client_secret` e `fb_exchange_token` em query string; é usado pela renovação em `meta-sync-products` e permanece como chamada server-to-server a endpoint OAuth.
+- **[CÓDIGO — legados não usados pelo fluxo novo]** `getBusinessCatalogs()` e `getCatalogsForBusiness()` em `_shared/meta-api.ts` ainda anexam `access_token=` à URL da Graph API. Não são chamados pelo fluxo atual, mas precisam de revisão/remoção em etapa de código separada, com testes e deploy próprios.
+- **[CÓDIGO]** `checkBatchStatus()` inclui apenas o `handle` do lote na URL; o token continua no header.
+
+> Correção aplicada a este documento: a versão anterior afirmava genericamente que o token “nunca” ia na URL. A afirmação correta é: **no fluxo novo, o token de acesso da Graph vai no header; os endpoints OAuth e os helpers legados citados acima usam query string em chamadas server-to-server e exigem revisão separada.**
+
+---
+
+## 10. Critério para considerar “liberado”
 
 A integração **só** poderá ser considerada liberada quando:
 
-1. SQL, funções e worker estiverem em produção;
-2. Business Verification e Advanced Access estiverem aprovados;
-3. um teste real com conta Facebook externa, **sem papel no app e pertencente a outro business**, concluir OAuth → sync → visualização no catálogo do WhatsApp;
-4. nenhuma conexão existente tiver sido interrompida durante o processo.
+1. SQL, funções e worker estiverem em produção, com `/privacidade`, `/exclusao-de-dados` e `/termos` publicados;
+2. Business Verification, App Type, Display Name, App Verification Details, Data Use Checkup e Advanced Access estiverem corretamente configurados e aprovados, com evidência no App Dashboard;
+3. um teste real com conta Facebook externa, **sem papel no app e pertencente a outro business**, concluir OAuth → sync → CREATE/UPDATE/DELETE → visualização no catálogo do WhatsApp;
+4. nenhuma conexão existente tiver sido interrompida durante o processo;
+5. nenhuma credencial pessoal da proprietária do app Meta tiver sido usada ou compartilhada.
 
-Enquanto isso, o bloqueio observado pela cliente continua sendo externo (modo do app), e a orientação operacional continua sendo aguardar o review — sem adicionar testers e sem reaproveitar tokens.
+Enquanto isso, o bloqueio observado pela cliente continua sendo externo (modo do app/falta de aprovação), e a orientação operacional continua sendo aguardar o review — sem adicionar testers, sem reaproveitar tokens e sem driblar as regras da Meta.
+
+---
+
+## 11. Termos de Serviço — implementação local e pendências jurídicas
+
+- **[CÓDIGO]** Rota pública `/termos` criada em `src/routes/termos.tsx`, sem exigência de login, com título e descrição próprios.
+- **[CÓDIGO]** Os 13 tópicos exigidos foram escritos em português, inglês e espanhol em `src/i18n/namespaces/legal.ts`: identificação da plataforma, cadastro/uso, lojistas, compradores, produtos físicos e digitais, pagamentos e integrações, entregas/envio, privacidade, propriedade intelectual, suspensão/encerramento, limitação de responsabilidade, alterações e contato/suporte.
+- **[CÓDIGO]** O layout é o mesmo de `/privacidade` e `/exclusao-de-dados` (`LegalPage`), com seletor de idioma e estrutura responsiva. A página de termos inclui links para `/privacidade` e `/exclusao-de-dados`.
+- **[CÓDIGO]** Nenhum CNPJ, razão social, endereço empresarial, representante legal, foro ou prazo de reembolso foi inventado.
+- **Publicação e validação em produção: PENDENTE DE CONFIRMAÇÃO.** O deploy do worker não foi executado nesta etapa.
+
+### Informações jurídicas PENDENTES DE CONFIRMAÇÃO
+
+- Razão social/nome jurídico completo da entidade contratual (hoje aparece apenas “Meell Criativa”, sem razão social confirmada).
+- CNPJ e endereço empresarial, se a proprietária quiser exibi-los nos termos.
+- Representante legal ou responsável jurídico, se exigido no documento.
+- Legislação aplicável e foro, se a proprietária desejar incluir cláusula de lei/jurisdição.
+- Existência de planos, assinaturas ou cobranças pelo uso da plataforma e, se houver, regras de faturamento/cancelamento.
+- Regras detalhadas de reembolso, troca e devolução — inclusive quem responde por cada caso e em que prazo.
+- Canais de suporte além do e-mail `vitrinecriativameell@gmail.com` e eventuais prazos de atendimento.
+- Data de vigência distinta da data de atualização, se aplicável.
+
+Até que essas confirmações existam, os termos publicados devem permanecer apenas com as informações já confirmadas e não devem ser usados para afirmar garantias, obrigações ou dados jurídicos não validados.
+
+---
+
+## 12. Etapa 4 — prontidão técnica das páginas legais (auditoria local, sem deploy)
+
+### 12.1 Situação de cada página
+
+| Página | Rota | Acesso | Título / descrição | Idiomas | Links |
+|---|---|---|---|---|---|
+| Política de Privacidade | `/privacidade` | pública, sem `loader`, `beforeLoad` ou guarda de login | próprios, em `head()` | pt / en / es | início, seletor de idioma e exclusão de dados |
+| Exclusão de dados | `/exclusao-de-dados` | pública, sem `loader`, `beforeLoad` ou guarda de login | próprios, em `head()` | pt / en / es | início, seletor de idioma e botão `mailto:` |
+| Termos de Serviço | `/termos` | pública, sem `loader`, `beforeLoad` ou guarda de login | próprios, em `head()` | pt / en / es | início, seletor de idioma, privacidade e exclusão de dados |
+
+### 12.2 Verificações técnicas já conferidas no repositório
+
+- **[CÓDIGO]** As três rotas são filhas diretas da rota raiz em `src/routeTree.gen.ts`; a raiz só resolve o cookie de idioma e não exige autenticação.
+- **[CÓDIGO]** Nenhuma das rotas nem o `LegalPage` importa Supabase, cliente de dados, `fetch`, `useQuery`, `useSession` ou localStorage/sessionStorage. O seletor de idioma usa apenas o cookie `vitrine_locale`.
+- **[CÓDIGO]** Metadados: cada rota define `title` e `description` próprios; os tags Open Graph/Twitter ficam na raiz (`og:url` genérico do site, sem apontar para páginas inexistentes).
+- **[CÓDIGO]** Os textos das três páginas existem em pt/en/es; o TypeScript valida as chaves dos três idiomas no `defineNamespace`.
+- **[CÓDIGO]** Links internos apontam para rotas registradas (`/`, `/privacidade`, `/exclusao-de-dados`); o contato legal é o e-mail já usado nas páginas existentes.
+- **[CÓDIGO]** Layout compartilhado `mx-auto max-w-3xl px-6 py-12`, com `LanguageSelector` e semântica `main`/`h1`/`h2`.
+- **[CÓDIGO]** O build gera os chunks das três rotas e o manifesto `_tanstack-start-manifest` as lista como rotas do worker (`preset: cloudflare-module`). Isso confirma que o roteamento está pronto para ser servido após o deploy; **não substitui o teste HTTP em produção**.
+- **[TESTE]** `tests/legal-public-readiness.test.ts` cobre registro das rotas, ausência de autenticação/dados privados, metadados, links, layout e URLs documentadas.
+- **[PRÉVIA LOCAL — 29/11, sem deploy]** `wrangler dev --local` sobre o `.output` (`preset: cloudflare-module`): as três rotas responderam **HTTP 200 com HTML renderizado**, `<title>`/`<description>` corretos, sem redirecionamento para `/auth`. Os chunks das rotas e os assets estáticos (`/sw.js`, favicons, `og-image.jpg`, CSS) também responderam 200.
+- **[NAVEGADOR LOCAL — 29/11]** console sem erros nas três páginas; o seletor aplicou pt → en → es com `<h1>`, `<html lang>` e cookie `vitrine_locale` coerentes.
+- **[CORREÇÃO — Etapa 5]** a observação acima, de que o SSR vinha em pt-BR mesmo com cookie, era **falso positivo do teste**: `Invoke-WebRequest` do PowerShell não enviou o header `Cookie`. Com `curl.exe` e header explícito, o HTML inicial já sai no idioma do cookie nas três rotas (`en-US`/`es-ES`/`pt-BR`), com `<h1>` traduzido. Ver detalhes na Seção 13.
+
+### 12.3 Checklist de validação depois do deploy (NÃO executar nesta etapa)
+
+1. Requisitar as três URLs em produção e confirmar **HTTP 200 com HTML renderizado** (sem redirecionamento para `/auth`, sem 404 e sem página de erro).
+2. Conferir no HTML o `<title>` e a `description` esperados de cada página e o `<html lang>` coerente com o idioma escolhido.
+3. Abrir em **aba/janela anônima, sem cookies e sem login** e confirmar que todo o conteúdo aparece.
+4. Usar o seletor de idioma nas três páginas e conferir pt → en → es, sem aviso de hidratação no console; conferir também se o HTML do SSR já traz o idioma do cookie (confirmado na prévia local com `curl`), inclusive após recarregar com o cookie já salvo.
+5. Clicar em todos os links internos (início, privacidade, exclusão, termos quando aplicável) e no `mailto:` da página de exclusão.
+6. Verificar o console do navegador: nenhum erro de JavaScript, nenhum chunk 404, nenhuma dependência ausente; confirmar que `/sw.js`, favicons e `og-image.jpg` respondem 200.
+7. Conferir responsividade em largura de celular (~375 px) e desktop: texto legível, seletor de idioma acessível e nenhum horizontal scroll.
+8. Só após os itens 1–7, preencher no App Dashboard as três URLs absolutas e registrar a evidência (data/hora e resultado) neste documento.
+9. Gravar o vídeo/fluxo do revisor usando as páginas publicadas e, se aplicável, validar com conta Facebook externa sem papel no app — sem adicionar testers e sem reutilizar token administrador.
+
+As pendências jurídicas continuam relacionadas na Seção 11; nenhuma delas foi resolvida ou inventada nesta etapa.
+
+---
+
+## 13. Etapa 5 — revisão final (sem deploy, SQL, secrets, Meta ou commit)
+
+### 13.1 Revisão jurídica
+
+- As 22 ocorrências de `PENDENTE DE CONFIRMAÇÃO` estão **somente neste documento**; nenhuma aparece no texto visível das três páginas (`src/i18n/namespaces/legal.ts`).
+- As páginas seguem com apenas informações já confirmadas: controladora “Meell Criativa”, e-mail `vitrinecriativameell@gmail.com`, finalidades, processadores, retenção, direitos e 13 tópicos de termos. **Nenhum** CNPJ, razão social completa, endereço, representante, foro, regra de reembolso ou data de vigência foi inventado.
+- A lista exata do que depende da proprietária está no item “Informações jurídicas PENDENTES DE CONFIRMAÇÃO” da Seção 11 (8 itens).
+
+### 13.2 Idioma no SSR — investigação e correção
+
+- **SSR correto:** com `curl.exe -H "Cookie: vitrine_locale=en|es"`, as três rotas devolvem `<html lang="en-US|es-ES">` e `<h1>` traduzido já no HTML inicial. O suposto problema da Etapa 4 era artefato do `Invoke-WebRequest` do PowerShell, que não enviava o header `Cookie`.
+- **Problema real encontrado:** `readStoredLocale()` priorizava `localStorage` sobre o cookie. Quando os dois divergiam (ex.: cookie `es` e `localStorage` `pt-BR`), o HTML chegava em es e o efeito pós-hidratação voltava para pt-BR — “flash” de idioma e incoerência com o SSR, embora sem erro de hidratação (o primeiro render do cliente já vinha do cookie).
+- **Correção aplicada:** `src/i18n/storage.ts` agora lê o cookie primeiro (mesma fonte do SSR) e usa `localStorage` apenas como fallback; `src/i18n/context.tsx` teve o comentário do efeito ajustado. `persistLocale()` continua gravando nas duas camadas, então o fluxo normal do seletor não muda.
+- **Teste de regressão:** `tests/i18n.test.ts` agora cobre cookie `es` + `localStorage` `pt-BR` → idioma final `es`, e o fallback para `pt-BR` quando o cookie falta.
+- **Metadados:** `<title>` e `description` das três rotas permanecem em português em todos os idiomas (padrão do projeto, idêntico ao das demais rotas). Não há divergência entre servidor e navegador; é uma observação não bloqueante, não um defeito de hidratação.
+
+### 13.3 Segurança
+
+- Nenhuma das três rotas exige login; seguem sem `loader`, `beforeLoad`, Supabase, `fetch` ou storage de sessão próprio.
+- O único dado gravado é o cookie de preferência de idioma (`vitrine_locale`, `SameSite=Lax`), sem valor sensível. Nenhum token, segredo, e-mail de terceiro ou dado privado aparece no HTML das páginas.
+- Não houve alteração em autenticação, banco, SQL, secrets, funções ou configuração da Meta.
+
+### 13.4 Validação
+
+- `npm test`: **683/683 passando** (inclui o novo teste de precedência do cookie sobre o `localStorage`).
+- `npx tsc --noEmit`: limpo.
+- ESLint nos arquivos modificados: **0 erros**; restam 2 warnings preexistentes de `react-refresh/only-export-components` em `src/i18n/context.tsx` (não relacionados a esta mudança).
+- `npm run build`: limpo, com as três rotas no manifesto do worker.
+- Prévia local `wrangler dev --local` (sem deploy): rotas 200, assets 200, console sem erros nem warnings; links, `mailto:`, layout `max-w-3xl`/`px-6` sem overflow horizontal e seletor de idioma funcionando nas três páginas.
+- **[NAVEGADOR — após a correção]** com cookie `es` e `localStorage` `pt-BR`, a página permaneceu em es após a hidratação (`<h1>` "Términos de servicio", `<html lang="es-ES">`, seletor "Español"), sem warnings de hidratação. Ao escolher Português, cookie e `localStorage` passaram juntos para `pt-BR`.
+
+### 13.5 Riscos restantes
+
+- As três URLs ainda **não estão publicadas** em produção; `/termos` existe só em código até o deploy autorizado.
+- Pendências jurídicas e de App Dashboard da Seção 11 seguem dependendo de decisão humana/Meta.
+- `<title>`/`description` não acompanham o idioma escolhido (não bloqueante).

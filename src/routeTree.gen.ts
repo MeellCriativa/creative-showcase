@@ -15,6 +15,7 @@ import { Route as ExclusaoDeDadosRouteImport } from './routes/exclusao-de-dados'
 import { Route as PainelRouteImport } from './routes/painel'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
+import { Route as TermosRouteImport } from './routes/termos'
 import { Route as CSlugRouteImport } from './routes/c.$slug'
 import { Route as PainelIndexRouteImport } from './routes/painel.index'
 import { Route as PainelCategoriasRouteImport } from './routes/painel.categorias'
@@ -58,6 +59,11 @@ const PrivacidadeRoute = PrivacidadeRouteImport.update({
 const RedefinirSenhaRoute = RedefinirSenhaRouteImport.update({
   id: '/redefinir-senha',
   path: '/redefinir-senha',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermosRoute = TermosRouteImport.update({
+  id: '/termos',
+  path: '/termos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CSlugRoute = CSlugRouteImport.update({
@@ -138,6 +144,7 @@ export interface FileRoutesByFullPath {
   '/painel': typeof PainelRouteWithChildren
   '/privacidade': typeof PrivacidadeRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/termos': typeof TermosRoute
   '/c/$slug': typeof CSlugRoute
   '/painel/categorias': typeof PainelCategoriasRoute
   '/painel/conversor': typeof PainelConversorRoute
@@ -159,6 +166,7 @@ export interface FileRoutesByTo {
   '/exclusao-de-dados': typeof ExclusaoDeDadosRoute
   '/privacidade': typeof PrivacidadeRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/termos': typeof TermosRoute
   '/c/$slug': typeof CSlugRoute
   '/painel/categorias': typeof PainelCategoriasRoute
   '/painel/conversor': typeof PainelConversorRoute
@@ -182,6 +190,7 @@ export interface FileRoutesById {
   '/painel': typeof PainelRouteWithChildren
   '/privacidade': typeof PrivacidadeRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/termos': typeof TermosRoute
   '/c/$slug': typeof CSlugRoute
   '/painel/categorias': typeof PainelCategoriasRoute
   '/painel/conversor': typeof PainelConversorRoute
@@ -206,6 +215,7 @@ export interface FileRouteTypes {
     | '/painel'
     | '/privacidade'
     | '/redefinir-senha'
+    | '/termos'
     | '/c/$slug'
     | '/painel/categorias'
     | '/painel/conversor'
@@ -227,6 +237,7 @@ export interface FileRouteTypes {
     | '/exclusao-de-dados'
     | '/privacidade'
     | '/redefinir-senha'
+    | '/termos'
     | '/c/$slug'
     | '/painel/categorias'
     | '/painel/conversor'
@@ -249,6 +260,7 @@ export interface FileRouteTypes {
     | '/painel'
     | '/privacidade'
     | '/redefinir-senha'
+    | '/termos'
     | '/c/$slug'
     | '/painel/categorias'
     | '/painel/conversor'
@@ -272,6 +284,7 @@ export interface RootRouteChildren {
   PainelRoute: typeof PainelRouteWithChildren
   PrivacidadeRoute: typeof PrivacidadeRoute
   RedefinirSenhaRoute: typeof RedefinirSenhaRoute
+  TermosRoute: typeof TermosRoute
   CSlugRoute: typeof CSlugRoute
   SCodeRoute: typeof SCodeRoute
 }
@@ -318,6 +331,13 @@ declare module '@tanstack/react-router' {
       path: '/redefinir-senha'
       fullPath: '/redefinir-senha'
       preLoaderRoute: typeof RedefinirSenhaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/termos': {
+      id: '/termos'
+      path: '/termos'
+      fullPath: '/termos'
+      preLoaderRoute: typeof TermosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/c/$slug': {
@@ -461,6 +481,7 @@ const rootRouteChildren: RootRouteChildren = {
   PainelRoute: PainelRouteWithChildren,
   PrivacidadeRoute: PrivacidadeRoute,
   RedefinirSenhaRoute: RedefinirSenhaRoute,
+  TermosRoute: TermosRoute,
   CSlugRoute: CSlugRoute,
   SCodeRoute: SCodeRoute,
 }

@@ -278,6 +278,35 @@ test("persistência: salva e lê o idioma sem login", () => {
   }
 });
 
+test("cookie prevalece sobre localStorage para não trocar o idioma após a hidratação", () => {
+  const store = new Map<string, string>([["vitrine.locale", "pt-BR"]]);
+  const previousWindow = (globalThis as { window?: unknown }).window;
+  const previousDocument = (globalThis as { document?: unknown }).document;
+  (globalThis as { window?: unknown }).window = {
+    localStorage: {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: () => {},
+    },
+  };
+  // O SSR lê este mesmo cookie; o localStorage ficou dessincronizado.
+  (globalThis as { document?: unknown }).document = { cookie: "vitrine_locale=es" };
+
+  try {
+    assert.equal(
+      readStoredLocale(),
+      "es",
+      "o efeito pós-hidratação não pode voltar ao idioma antigo do localStorage",
+    );
+
+    // Sem cookie válido, o localStorage continua servindo como fallback.
+    (globalThis as { document?: unknown }).document = { cookie: "" };
+    assert.equal(readStoredLocale(), "pt-BR");
+  } finally {
+    (globalThis as { window?: unknown }).window = previousWindow;
+    (globalThis as { document?: unknown }).document = previousDocument;
+  }
+});
+
 test("preferência salva inválida não vira idioma aleatório", () => {
   const store = new Map<string, string>([["vitrine.locale", "fr-FR"]]);
   const previousWindow = (globalThis as { window?: unknown }).window;
