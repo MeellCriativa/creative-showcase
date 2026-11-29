@@ -286,7 +286,8 @@ function WhatsAppPage() {
                       {log.status === "failed" && (
                         <span className="text-red-500">
                           {" — "}
-                          {(log.error_details as any)?.[0]?.message || t("common.error")}
+                          {(log.error_details as unknown as Array<{ message?: string }>)?.[0]
+                            ?.message || t("common.error")}
                         </span>
                       )}
                     </p>
@@ -321,6 +322,11 @@ function WhatsAppPage() {
         <div className="flex items-center gap-2">
           <MessageCircle className="size-4 text-primary" />
           <p className="text-sm font-semibold text-foreground">{t("whatsapp.connectTitle")}</p>
+        </div>
+
+        <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+          <p className="font-semibold">{t("whatsapp.developmentWarningTitle")}</p>
+          <p className="mt-1 leading-relaxed opacity-90">{t("whatsapp.developmentWarningText")}</p>
         </div>
 
         {(hasError || isExpired) && (

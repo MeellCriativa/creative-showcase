@@ -17,6 +17,8 @@ test("painel WhatsApp habilita a conexão real", () => {
   assert.doesNotMatch(page, /common\.comingSoon/);
   assert.doesNotMatch(page, /whatsapp\.comingSoonText/);
   assert.doesNotMatch(page, /whatsapp\.integrationInProgress/);
+  assert.match(page, /t\("whatsapp\.developmentWarningTitle"\)/);
+  assert.match(page, /t\("whatsapp\.developmentWarningText"\)/);
 });
 
 test("textos de conexão existem em pt/en/es", () => {
@@ -27,6 +29,8 @@ test("textos de conexão existem em pt/en/es", () => {
     "phoneLabel",
     "phoneHint",
     "connectHint",
+    "developmentWarningTitle",
+    "developmentWarningText",
     "connectionIssue",
     "reconnect",
   ]) {
