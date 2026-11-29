@@ -42,7 +42,7 @@ export const whatsapp = defineNamespace({
     dataDeletion: "Como excluir seus dados",
     developmentWarningTitle: "Antes de conectar",
     developmentWarningText:
-      'O app da Vitrine Criativa ainda está em modo de desenvolvimento na Meta. Se aparecer "Aplicativo inativo", peça ao administrador para adicionar sua conta do Facebook como Testadora no app ou aguarde a liberação oficial.',
+      'O app da Vitrine Criativa ainda está em modo de desenvolvimento na Meta. Se aparecer "Aplicativo inativo", a liberação oficial ainda não foi concluída; tente novamente após a aprovação do app.',
     connectionIssue:
       "A conexão anterior expirou ou falhou. Autorize novamente para continuar sincronizando.",
     reconnect: "Reconectar",
@@ -102,7 +102,7 @@ export const whatsapp = defineNamespace({
     dataDeletion: "How to delete your data",
     developmentWarningTitle: "Before connecting",
     developmentWarningText:
-      'The Vitrine Criativa app is still in development mode on Meta. If you see "App not active", ask the admin to add your Facebook account as a Tester in the app or wait for the official release.',
+      'The Vitrine Criativa app is still in development mode on Meta. If you see "App not active", the official release has not been completed yet; please try again after the app is approved.',
     connectionIssue: "The previous connection expired or failed. Authorize again to keep syncing.",
     reconnect: "Reconnect",
     disconnectTitle: "Disconnect WhatsApp Business?",
@@ -160,7 +160,7 @@ export const whatsapp = defineNamespace({
     dataDeletion: "Cómo eliminar tus datos",
     developmentWarningTitle: "Antes de conectar",
     developmentWarningText:
-      'La app de Vitrine Criativa todavía está en modo de desarrollo en Meta. Si aparece "Aplicación inactiva", pide al administrador que añada tu cuenta de Facebook como Probadora en la app o espera a la liberación oficial.',
+      'La app de Vitrine Criativa todavía está en modo de desarrollo en Meta. Si aparece "Aplicación inactiva", la liberación oficial todavía no se completó; inténtalo de nuevo después de la aprobación de la app.',
     connectionIssue:
       "La conexión anterior expiró o falló. Autoriza de nuevo para seguir sincronizando.",
     reconnect: "Volver a conectar",

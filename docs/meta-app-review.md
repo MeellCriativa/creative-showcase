@@ -15,7 +15,7 @@ Este documento resume o que foi corrigido no código, o que depende de decisão/
 
 ### O que NÃO fazer
 
-- Não adicionar a conta da cliente como Tester como “solução” de produção (apenas validação controlada, com vínculo real e remoção depois).
+- Não adicionar contas de clientes como Tester/Developer/Admin como solução de produção (decisão do usuário). Se o App Review exigir uma conta para validação controlada, usar apenas conta de demonstração pertencente ao próprio lojista do app; nunca conta de cliente externa.
 - Não usar o token do administrador para sincronizar lojas de terceiros.
 - Não pedir `whatsapp_business_management` / `whatsapp_business_messaging` enquanto o app não gerencia WABA/telefone/templates nem envia mensagens via Cloud API. O catálogo conectado no app WhatsApp Business **não exige** Cloud API para receber itens.
 - Não alternar Consumer → Live antes da aprovação: isso pode quebrar o login até para a equipe.

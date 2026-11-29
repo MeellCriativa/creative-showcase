@@ -209,6 +209,11 @@ test("painel trata erro do OAuth e não repete a troca de código", () => {
   assert.match(page, /mapping_stats\.synced/);
   assert.match(page, /to="\/privacidade"/);
   assert.match(page, /to="\/exclusao-de-dados"/);
+  assert.doesNotMatch(
+    read("src/i18n/namespaces/whatsapp.ts"),
+    /Testador|Testadora|Tester|Probador|Probadora/,
+    "não orientar clientes a virar tester do app",
+  );
 });
 
 test("páginas de privacidade e exclusão são públicas e traduzidas", () => {
