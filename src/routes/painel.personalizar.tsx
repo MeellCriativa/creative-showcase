@@ -356,6 +356,18 @@ function PersonalizarPage() {
       <h1 className="text-2xl font-bold text-foreground">{t("customize.title")}</h1>
       <p className="mt-1 text-sm text-muted-foreground">{t("customize.subtitle")}</p>
 
+      {/* ── Botão Salvar fixo no topo (fica visível durante a rolagem) ── */}
+      <div className="sticky top-11 z-20 -mx-5 mt-5 flex items-center justify-end border-b border-border bg-background/95 px-5 py-2 backdrop-blur">
+        <button
+          type="submit"
+          disabled={saving}
+          className="flex shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm disabled:opacity-60"
+        >
+          {saving && <Loader2 className="size-4 animate-spin" />}
+          {t("customize.saveChanges")}
+        </button>
+      </div>
+
       {/* ── Pré-visualização ── */}
       <div className="mt-6 overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
         <div
