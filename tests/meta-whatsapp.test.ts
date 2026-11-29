@@ -43,23 +43,27 @@ test("OAuth Meta usa o redirect e as permissões esperadas", () => {
   const start = read("supabase/functions/meta-oauth-start/index.ts");
   const callback = read("supabase/functions/meta-oauth-callback/index.ts");
 
-  assert.match(start, /`\$\{vitrineUrl\}\/painel\/whatsapp`/);
-  assert.match(start, /const state = catalogId/);
+  const shared = read("supabase/functions/_shared/meta-oauth.ts");
+  assert.match(shared, /\/painel\/whatsapp/);
+  assert.doesNotMatch(start, /const state = catalogId/);
+  assert.match(start, /createMetaOAuthState\(/);
+  assert.match(start, /getMetaRedirectUri\(\)/);
   assert.match(start, /catalog_management,business_management/);
-  assert.match(callback, /`\$\{vitrineUrl\}\/painel\/whatsapp`/);
+  assert.match(callback, /readMetaOAuthState\(state\)/);
   assert.match(callback, /owned_product_catalogs/);
-  assert.match(callback, /grant_type=fb_exchange_token/);
+  assert.match(callback, /grant_type: "fb_exchange_token"/);
 });
 
 test("falha ao salvar conexão Meta nunca é reportada como sucesso", () => {
   const start = read("supabase/functions/meta-oauth-start/index.ts");
   const callback = read("supabase/functions/meta-oauth-callback/index.ts");
 
-  assert.match(start, /const \{ error: phoneSaveError \} = await admin/);
+  assert.match(start, /phoneSaveError = update\.error/);
+  assert.match(start, /phoneSaveError = insert\.error/);
   assert.match(start, /if \(phoneSaveError\)/);
   assert.match(callback, /const \{ error: upsertError \} = await admin/);
   assert.match(callback, /if \(upsertError\)/);
-  assert.match(callback, /status: 500/);
+  assert.match(callback, /json\(500,/);
 });
 
 test("registro pendente da Meta preenche colunas obrigatórias", () => {
@@ -99,13 +103,8 @@ test("envio em lote usa bytes UTF-8 explícitos", () => {
 });
 
 test("funções Meta aceitam os nomes de secrets configurados", () => {
-  const start = read("supabase/functions/meta-oauth-start/index.ts");
-  const callback = read("supabase/functions/meta-oauth-callback/index.ts");
+  const shared = read("supabase/functions/_shared/meta-oauth.ts");
 
-  assert.match(start, /Deno\.env\.get\("META_APP_ID"\) \|\| Deno\.env\.get\("APP_ID_META"\)/);
-  assert.match(callback, /Deno\.env\.get\("META_APP_ID"\) \|\| Deno\.env\.get\("APP_ID_META"\)/);
-  assert.match(
-    callback,
-    /Deno\.env\.get\("META_APP_SECRET"\) \|\| Deno\.env\.get\("APP_SECRET_META"\)/,
-  );
+  assert.match(shared, /readEnv\("META_APP_ID"\) \|\|[\s\S]*readEnv\("APP_ID_META"\)/);
+  assert.match(shared, /readEnv\("META_APP_SECRET"\) \|\|[\s\S]*readEnv\("APP_SECRET_META"\)/);
 });

@@ -1,6 +1,14 @@
 import { serve } from "https://deno.land/std@0.208.0/http/server.ts";
 import { corsHeaders } from "../_shared/cors.ts";
-import { verifyUser, getSupabaseAdmin } from "../_shared/meta-api.ts";
+import { getSupabaseAdmin, revokeMetaToken, verifyUser } from "../_shared/meta-api.ts";
+import { decryptMetaToken, getMetaCredentials } from "../_shared/meta-oauth.ts";
+
+function json(status: number, body: Record<string, unknown>) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -10,41 +18,53 @@ serve(async (req) => {
   try {
     const user = await verifyUser(req);
     if (!user) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return json(401, { error: "Unauthorized" });
     }
 
-    const body = await req.json();
-    const catalogId = body.catalog_id as string;
+    const body = await req.json().catch(() => ({}));
+    const catalogId = typeof body.catalog_id === "string" ? body.catalog_id : "";
     if (!catalogId) {
-      return new Response(
-        JSON.stringify({ error: "catalog_id required" }),
-        {
-          status: 400,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        },
-      );
+      return json(400, { error: "catalog_id required" });
     }
 
     const admin = getSupabaseAdmin();
 
+    const { data: catalog } = await admin
+      .from("catalogs")
+      .select("id")
+      .eq("id", catalogId)
+      .eq("user_id", user.id)
+      .single();
+    if (!catalog) {
+      return json(404, { error: "Catalog not found" });
+    }
+
     const { data: conn } = await admin
       .from("meta_catalog_connections")
-      .select("id")
+      .select("id, facebook_access_token")
       .eq("catalog_id", catalogId)
       .eq("user_id", user.id)
       .single();
 
     if (!conn) {
-      return new Response(
-        JSON.stringify({ error: "Conexão não encontrada" }),
-        {
-          status: 404,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        },
-      );
+      return json(404, { error: "Conexão não encontrada" });
+    }
+
+    // Best-effort: revoga na Meta antes de apagar o token local. Se a Meta
+    // estiver fora do ar, a desconexão local ainda acontece.
+    const credentials = getMetaCredentials();
+    if (credentials) {
+      const token = await decryptMetaToken(conn.facebook_access_token);
+      if (token) {
+        try {
+          await revokeMetaToken(token, credentials.appId, credentials.appSecret);
+        } catch (err) {
+          console.error(
+            "[meta-disconnect] falha ao revogar token:",
+            err instanceof Error ? err.message : "erro desconhecido",
+          );
+        }
+      }
     }
 
     await admin
@@ -52,16 +72,23 @@ serve(async (req) => {
       .update({
         facebook_access_token: "",
         refresh_token: null,
-        token_expires_at: new Date().toISOString(),
+        facebook_user_id: "pending",
+        business_id: "",
+        business_name: null,
+        catalog_id_meta: "",
+        catalog_name: null,
+        token_expires_at: new Date(0).toISOString(),
         sync_status: "disconnected",
         last_sync_error: null,
       })
-      .eq("catalog_id", catalogId);
+      .eq("catalog_id", catalogId)
+      .eq("user_id", user.id);
 
     await admin
       .from("catalogs")
       .update({ meta_catalog_connected: false })
-      .eq("id", catalogId);
+      .eq("id", catalogId)
+      .eq("user_id", user.id);
 
     await admin.from("meta_sync_logs").insert({
       catalog_id: catalogId,
@@ -76,20 +103,12 @@ serve(async (req) => {
       completed_at: new Date().toISOString(),
     });
 
-    return new Response(
-      JSON.stringify({
-        success: true,
-        message: "Desconectado. Produtos no catálogo Meta foram mantidos.",
-      }),
-      {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      },
-    );
+    return json(200, {
+      success: true,
+      message: "Desconectado. Produtos no catálogo Meta foram mantidos.",
+    });
   } catch (err) {
     console.error("[meta-disconnect]", err);
-    return new Response(JSON.stringify({ error: "Internal error" }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return json(500, { error: "Internal error" });
   }
 });

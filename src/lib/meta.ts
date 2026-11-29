@@ -4,7 +4,6 @@ export type MetaConnection = {
   id: string;
   catalog_id: string;
   user_id: string;
-  facebook_user_id: string;
   phone_number: string | null;
   business_id: string;
   business_name: string | null;
@@ -42,8 +41,24 @@ export type MetaSyncLog = {
   completed_at: string | null;
 };
 
-export const META_FUNCTIONS_URL =
-  `${import.meta.env["VITE_SUPABASE_URL"]}/functions/v1`;
+export const META_FUNCTIONS_URL = `${String(import.meta.env["VITE_SUPABASE_URL"] ?? "").replace(/\/+$/, "")}/functions/v1`;
+
+/** Colunas seguras: tokens e identificadores sensíveis nunca vão ao navegador. */
+const SAFE_CONNECTION_COLUMNS = [
+  "id",
+  "catalog_id",
+  "user_id",
+  "phone_number",
+  "business_id",
+  "business_name",
+  "catalog_id_meta",
+  "catalog_name",
+  "whatsapp_business_id",
+  "sync_status",
+  "last_synced_at",
+  "last_sync_error",
+  "created_at",
+].join(",");
 
 async function authHeaders() {
   const {
@@ -56,32 +71,26 @@ async function authHeaders() {
   };
 }
 
-export async function fetchMetaConnection(
-  catalogId: string,
-): Promise<MetaConnection | null> {
+export async function fetchMetaConnection(catalogId: string): Promise<MetaConnection | null> {
   const { data } = await supabase
-    .from("meta_catalog_connections" as any)
-    .select("*")
+    .from("meta_catalog_connections")
+    .select(SAFE_CONNECTION_COLUMNS)
     .eq("catalog_id", catalogId)
     .maybeSingle();
   return (data as MetaConnection | null) ?? null;
 }
 
-export async function fetchMetaMappings(
-  catalogId: string,
-): Promise<MetaProductMapping[]> {
+export async function fetchMetaMappings(catalogId: string): Promise<MetaProductMapping[]> {
   const { data } = await supabase
-    .from("meta_product_mapping" as any)
+    .from("meta_product_mapping")
     .select("*")
     .eq("catalog_id", catalogId);
   return (data ?? []) as unknown as MetaProductMapping[];
 }
 
-export async function fetchMetaSyncLogs(
-  catalogId: string,
-): Promise<MetaSyncLog[]> {
+export async function fetchMetaSyncLogs(catalogId: string): Promise<MetaSyncLog[]> {
   const { data } = await supabase
-    .from("meta_sync_logs" as any)
+    .from("meta_sync_logs")
     .select("*")
     .eq("catalog_id", catalogId)
     .order("started_at", { ascending: false })
@@ -89,28 +98,53 @@ export async function fetchMetaSyncLogs(
   return (data ?? []) as unknown as MetaSyncLog[];
 }
 
-export async function startOAuth(
-  catalogId: string,
-  phoneNumber?: string,
-): Promise<string> {
+export type MetaSyncStatus = {
+  logs: MetaSyncLog[];
+  mapping_stats: {
+    synced: number;
+    pending: number;
+    error: number;
+    deleted: number;
+  };
+};
+
+export async function fetchMetaSyncStatus(catalogId: string): Promise<MetaSyncStatus | null> {
+  const headers = await authHeaders();
+  const res = await fetch(
+    `${META_FUNCTIONS_URL}/meta-sync-status?catalog_id=${encodeURIComponent(catalogId)}`,
+    { headers },
+  );
+  if (!res.ok) return null;
+  const data = await res.json();
+  return (data ?? null) as MetaSyncStatus | null;
+}
+
+export async function startOAuth(catalogId: string, phoneNumber?: string): Promise<string> {
   const headers = await authHeaders();
   const params = new URLSearchParams({ catalog_id: catalogId });
   if (phoneNumber) params.set("phone_number", phoneNumber);
-  const res = await fetch(
-    `${META_FUNCTIONS_URL}/meta-oauth-start?${params.toString()}`,
-    { headers },
-  );
+  const res = await fetch(`${META_FUNCTIONS_URL}/meta-oauth-start?${params.toString()}`, {
+    headers,
+  });
   const data = await res.json();
   if (!res.ok || data.error) throw new Error(data.error || "Não foi possível iniciar a conexão");
   return data.url;
 }
 
-export async function completeOAuth(code: string, state: string) {
+export type CompleteOAuthResult = {
+  success: boolean;
+  catalog_id: string;
+  business_name?: string;
+  catalog_name?: string;
+  facebook_user_name?: string;
+};
+
+export async function completeOAuth(code: string, state: string): Promise<CompleteOAuthResult> {
   const headers = await authHeaders();
   const res = await fetch(`${META_FUNCTIONS_URL}/meta-oauth-callback`, {
     method: "POST",
     headers,
-    body: JSON.stringify({ code, catalog_id: state }),
+    body: JSON.stringify({ code, state }),
   });
   const data = await res.json();
   if (!res.ok || data.error) throw new Error(data.error || "Erro ao conectar com Meta");

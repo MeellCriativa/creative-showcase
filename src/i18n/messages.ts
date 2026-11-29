@@ -16,6 +16,7 @@ import { converter } from "./namespaces/converter.ts";
 import { customize } from "./namespaces/customize.ts";
 import { forms } from "./namespaces/forms.ts";
 import { home } from "./namespaces/home.ts";
+import { legal } from "./namespaces/legal.ts";
 import { orders } from "./namespaces/orders.ts";
 import { panel } from "./namespaces/panel.ts";
 import { password } from "./namespaces/password.ts";
@@ -46,6 +47,7 @@ export const messages = {
   converter: converter.ptBR,
   password: password.ptBR,
   forms: forms.ptBR,
+  legal: legal.ptBR,
 };
 
 export type Messages = typeof messages;
@@ -73,6 +75,7 @@ export const messagesByLocale: Record<Locale, Messages> = {
     converter: converter.en,
     password: password.en,
     forms: forms.en,
+    legal: legal.en,
   },
   es: {
     common: common.es,
@@ -93,5 +96,6 @@ export const messagesByLocale: Record<Locale, Messages> = {
     converter: converter.es,
     password: password.es,
     forms: forms.es,
+    legal: legal.es,
   },
 };

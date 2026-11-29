@@ -37,6 +37,9 @@ export const whatsapp = defineNamespace({
     phoneHint: "Informe o número vinculado ao catálogo no Meta Commerce Manager (ex: 51999999999).",
     connectHint:
       "Você será direcionado ao Meta para autorizar a conexão. Crie um catálogo no Commerce Manager antes de continuar.",
+    privacyNotice: "Ao conectar, você concorda com o tratamento dos dados conforme nossa",
+    privacyPolicy: "Política de Privacidade",
+    dataDeletion: "Como excluir seus dados",
     developmentWarningTitle: "Antes de conectar",
     developmentWarningText:
       'O app da Vitrine Criativa ainda está em modo de desenvolvimento na Meta. Se aparecer "Aplicativo inativo", peça ao administrador para adicionar sua conta do Facebook como Testadora no app ou aguarde a liberação oficial.',
@@ -94,6 +97,9 @@ export const whatsapp = defineNamespace({
       "Enter the number linked to the catalog in Meta Commerce Manager (e.g. 51999999999).",
     connectHint:
       "You will be redirected to Meta to authorize the connection. Create a catalog in Commerce Manager first.",
+    privacyNotice: "By connecting, you agree to the processing of data described in our",
+    privacyPolicy: "Privacy Policy",
+    dataDeletion: "How to delete your data",
     developmentWarningTitle: "Before connecting",
     developmentWarningText:
       'The Vitrine Criativa app is still in development mode on Meta. If you see "App not active", ask the admin to add your Facebook account as a Tester in the app or wait for the official release.',
@@ -149,6 +155,9 @@ export const whatsapp = defineNamespace({
       "Informa el número vinculado al catálogo en Meta Commerce Manager (ej.: 51999999999).",
     connectHint:
       "Serás redirigido a Meta para autorizar la conexión. Crea un catálogo en Commerce Manager antes de continuar.",
+    privacyNotice: "Al conectar, aceptas el tratamiento de datos descrito en nuestra",
+    privacyPolicy: "Política de privacidad",
+    dataDeletion: "Cómo eliminar tus datos",
     developmentWarningTitle: "Antes de conectar",
     developmentWarningText:
       'La app de Vitrine Criativa todavía está en modo de desarrollo en Meta. Si aparece "Aplicación inactiva", pide al administrador que añada tu cuenta de Facebook como Probadora en la app o espera a la liberación oficial.',

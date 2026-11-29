@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { CheckCircle2, Loader2, MessageCircle, RefreshCw, Unplug, XCircle } from "lucide-react";
 
@@ -12,6 +12,7 @@ import {
   useDisconnectMeta,
   useMetaConnection,
   useMetaSyncLogs,
+  useMetaSyncStatus,
   useStartOAuth,
   useSyncProducts,
 } from "@/hooks/useMetaCatalog";
@@ -54,6 +55,7 @@ function WhatsAppPage() {
 
   const { data: connection, isLoading: connLoading } = useMetaConnection(catalogId);
   const { data: syncLogs } = useMetaSyncLogs(catalogId);
+  const { data: syncStatus } = useMetaSyncStatus(catalogId);
 
   const startOAuth = useStartOAuth();
   const completeOAuth = useCompleteOAuth();
@@ -62,6 +64,7 @@ function WhatsAppPage() {
 
   const [phoneInput, setPhoneInput] = useState("");
   const [showDisconnectConfirm, setShowDisconnectConfirm] = useState(false);
+  const oauthHandledRef = useRef(false);
 
   const isConnected = connection?.sync_status === "connected";
   const isSyncing = connection?.sync_status === "syncing" || syncProducts.isPending;
@@ -75,25 +78,34 @@ function WhatsAppPage() {
   }, [connection?.phone_number]);
 
   useEffect(() => {
+    if (oauthHandledRef.current) return;
     const params = new URLSearchParams(window.location.search);
+    // Remove code/state da URL antes de qualquer chamada: o código só serve uma vez.
+    window.history.replaceState({}, "", "/painel/whatsapp");
+
+    const metaError = params.get("error");
+    if (metaError) {
+      toast.error(t("whatsapp.connectError"));
+      return;
+    }
+
     const code = params.get("code");
     const state = params.get("state");
-    if (code && state) {
-      completeOAuth.mutate(
-        { code, state },
-        {
-          onSuccess: () => {
-            toast.success(t("whatsapp.connectedToast"));
-            window.history.replaceState({}, "", "/painel/whatsapp");
-          },
-          onError: (err: Error) => {
-            toast.error(err.message || t("whatsapp.connectError"));
-            window.history.replaceState({}, "", "/painel/whatsapp");
-          },
+    if (!code || !state) return;
+
+    oauthHandledRef.current = true;
+    completeOAuth.mutate(
+      { code, state },
+      {
+        onSuccess: () => {
+          toast.success(t("whatsapp.connectedToast"));
         },
-      );
-    }
-  }, []);
+        onError: (err: Error) => {
+          toast.error(err.message || t("whatsapp.connectError"));
+        },
+      },
+    );
+  }, [completeOAuth, t]);
 
   async function handleConnect() {
     if (!catalogId) return;
@@ -176,7 +188,10 @@ function WhatsAppPage() {
     const displayPhone = connection.phone_number
       ? formatPhoneDisplay(connection.phone_number)
       : connection.business_name || "—";
-    const syncedCount = syncLogs?.find((l) => l.status === "completed")?.items_created ?? 0;
+    const syncedCount =
+      syncStatus?.mapping_stats.synced ??
+      syncLogs?.find((l) => l.status === "completed")?.items_created ??
+      0;
     const lastSync = connection.last_synced_at
       ? formatDateTime(connection.last_synced_at, {
           day: "2-digit",
@@ -369,6 +384,16 @@ function WhatsAppPage() {
           {hasError || isExpired ? t("whatsapp.reconnect") : t("whatsapp.authorize")}
         </button>
         <p className="text-xs text-muted-foreground">{t("whatsapp.connectHint")}</p>
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          {t("whatsapp.privacyNotice")}{" "}
+          <Link to="/privacidade" className="underline hover:text-foreground">
+            {t("whatsapp.privacyPolicy")}
+          </Link>{" "}
+          ·{" "}
+          <Link to="/exclusao-de-dados" className="underline hover:text-foreground">
+            {t("whatsapp.dataDeletion")}
+          </Link>
+        </p>
       </div>
 
       {showDisconnectConfirm && (

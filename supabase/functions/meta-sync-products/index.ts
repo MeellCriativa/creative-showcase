@@ -1,11 +1,15 @@
 import { serve } from "https://deno.land/std@0.208.0/http/server.ts";
 import { corsHeaders } from "../_shared/cors.ts";
 import {
-  verifyUser,
+  batchWithRetry,
+  collectBatchErrors,
   getSupabaseAdmin,
   mapProductToMeta,
-  batchWithRetry,
+  refreshLongLivedToken,
+  waitForBatch,
+  verifyUser,
 } from "../_shared/meta-api.ts";
+import { decryptMetaToken, encryptMetaToken, getMetaCredentials } from "../_shared/meta-oauth.ts";
 
 function chunk<T>(arr: T[], size: number): T[][] {
   const chunks: T[][] = [];
@@ -13,6 +17,81 @@ function chunk<T>(arr: T[], size: number): T[][] {
     chunks.push(arr.slice(i, i + size));
   }
   return chunks;
+}
+
+function json(status: number, body: Record<string, unknown>) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
+/**
+ * Tokens antigos podem estar em texto puro; tokens novos, cifrados. Se estiver
+ * perto do vencimento, renova antes de sincronizar e já grava a versão cifrada.
+ */
+async function ensureAccessToken(
+  admin: ReturnType<typeof getSupabaseAdmin>,
+  catalogId: string,
+  conn: Record<string, unknown>,
+): Promise<string> {
+  const rawToken = await decryptMetaToken(conn["facebook_access_token"] as string);
+  if (!rawToken) {
+    await admin
+      .from("meta_catalog_connections")
+      .update({
+        sync_status: "expired",
+        last_sync_error: "Autorização da Meta indisponível. Reconecte a loja.",
+      })
+      .eq("catalog_id", catalogId);
+    throw new Error("A conexão com a Meta expirou. Reconecte para sincronizar.");
+  }
+
+  const expiresAt = Date.parse(String(conn["token_expires_at"] ?? ""));
+  const refreshWindowMs = 7 * 24 * 60 * 60 * 1000;
+  if (Number.isFinite(expiresAt) && expiresAt - Date.now() > refreshWindowMs) {
+    return rawToken;
+  }
+
+  const credentials = getMetaCredentials();
+  if (!credentials) {
+    throw new Error("A integração com a Meta ainda não está configurada.");
+  }
+
+  try {
+    const refreshed = await refreshLongLivedToken(
+      rawToken,
+      credentials.appId,
+      credentials.appSecret,
+    );
+    const stored = await encryptMetaToken(refreshed.access_token);
+    if (!stored) {
+      throw new Error("Não foi possível proteger o token renovado da Meta.");
+    }
+    const nextExpiresAt = new Date(Date.now() + refreshed.expires_in * 1000).toISOString();
+    await admin
+      .from("meta_catalog_connections")
+      .update({
+        facebook_access_token: stored,
+        refresh_token: stored,
+        token_expires_at: nextExpiresAt,
+      })
+      .eq("catalog_id", catalogId);
+    return refreshed.access_token;
+  } catch (err) {
+    await admin
+      .from("meta_catalog_connections")
+      .update({
+        sync_status: "expired",
+        last_sync_error: "Autorização da Meta expirada. Reconecte a loja.",
+      })
+      .eq("catalog_id", catalogId);
+    console.error(
+      "[meta-sync-products] falha ao renovar token:",
+      err instanceof Error ? err.message : "erro desconhecido",
+    );
+    throw new Error("A conexão com a Meta expirou. Reconecte para sincronizar.");
+  }
 }
 
 serve(async (req) => {
@@ -23,25 +102,27 @@ serve(async (req) => {
   try {
     const user = await verifyUser(req);
     if (!user) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return json(401, { error: "Unauthorized" });
     }
 
-    const body = await req.json();
-    const catalogId = body.catalog_id as string;
+    const body = await req.json().catch(() => ({}));
+    const catalogId = typeof body.catalog_id === "string" ? body.catalog_id : "";
     if (!catalogId) {
-      return new Response(
-        JSON.stringify({ error: "catalog_id required" }),
-        {
-          status: 400,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        },
-      );
+      return json(400, { error: "catalog_id required" });
     }
 
     const admin = getSupabaseAdmin();
+
+    // Service-role ignora RLS: a posse da loja precisa ser verificada em código.
+    const { data: catalog } = await admin
+      .from("catalogs")
+      .select("slug, store_name")
+      .eq("id", catalogId)
+      .eq("user_id", user.id)
+      .single();
+    if (!catalog) {
+      return json(404, { error: "Catalog not found" });
+    }
 
     const { data: conn } = await admin
       .from("meta_catalog_connections")
@@ -51,29 +132,20 @@ serve(async (req) => {
       .single();
 
     if (!conn || conn.sync_status === "disconnected") {
-      return new Response(
-        JSON.stringify({ error: "Não conectado ao Meta" }),
-        {
-          status: 400,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        },
-      );
+      return json(400, { error: "Não conectado ao Meta" });
     }
-
     if (conn.sync_status === "expired") {
-      return new Response(
-        JSON.stringify({ error: "Sua conexão expirou. Reconecte para sincronizar." }),
-        {
-          status: 401,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        },
-      );
+      return json(401, { error: "Sua conexão expirou. Reconecte para sincronizar." });
+    }
+    if (conn.sync_status === "syncing") {
+      return json(409, { error: "Já existe uma sincronização em andamento." });
     }
 
     await admin
       .from("meta_catalog_connections")
       .update({ sync_status: "syncing", last_sync_error: null })
-      .eq("catalog_id", catalogId);
+      .eq("catalog_id", catalogId)
+      .eq("user_id", user.id);
 
     const logEntry = {
       catalog_id: catalogId,
@@ -95,12 +167,7 @@ serve(async (req) => {
     const logId = logRow?.id;
 
     try {
-      const { data: catalog } = await admin
-        .from("catalogs")
-        .select("slug, store_name")
-        .eq("id", catalogId)
-        .single();
-
+      const accessToken = await ensureAccessToken(admin, catalogId, conn);
       const vitrineUrl = Deno.env.get("VITRINE_URL") || "https://vitrine.meellcriativa.workers.dev";
       const catalogUrl = `${vitrineUrl}/c/${catalog?.slug}`;
       const storeName = catalog?.store_name || "Vitrine Criativa";
@@ -115,9 +182,7 @@ serve(async (req) => {
         .select("product_id, meta_retailer_id, sync_state")
         .eq("catalog_id", catalogId);
 
-      const mappingByProductId = new Map(
-        (existingMappings ?? []).map((m) => [m.product_id, m]),
-      );
+      const mappingByProductId = new Map((existingMappings ?? []).map((m) => [m.product_id, m]));
 
       const allProducts = products ?? [];
       logEntry.items_total = allProducts.length;
@@ -149,54 +214,86 @@ serve(async (req) => {
           logEntry.items_created++;
         }
 
-        await admin
-          .from("meta_product_mapping")
-          .upsert(
-            {
-              catalog_id: catalogId,
-              product_id: product.id,
-              meta_retailer_id: `vc-${product.id}`,
-              sync_state: "pending",
-            },
-            { onConflict: "catalog_id,product_id" },
-          );
-      }
-
-      const allRequests = [...toCreate, ...toUpdate];
-
-      if (allRequests.length > 0) {
-        const batches = chunk(allRequests, 5000);
-        for (const batch of batches) {
-          const result = await batchWithRetry(
-            conn.catalog_id_meta,
-            conn.facebook_access_token,
-            batch,
-          );
-          if (result.handle) {
-            await new Promise((r) => setTimeout(r, 3000));
-          }
+        const { error: mappingError } = await admin.from("meta_product_mapping").upsert(
+          {
+            catalog_id: catalogId,
+            product_id: product.id,
+            meta_retailer_id: `vc-${product.id}`,
+            sync_state: "pending",
+          },
+          { onConflict: "catalog_id,product_id" },
+        );
+        if (mappingError) {
+          logEntry.error_details.push({
+            retailer_id: `vc-${product.id}`,
+            message: mappingError.message,
+          });
         }
       }
 
       const productIds = new Set(allProducts.map((p) => p.id));
-      for (const [productId] of mappingByProductId) {
-        if (!productIds.has(productId)) {
-          await admin
-            .from("meta_product_mapping")
-            .update({ sync_state: "deleted" })
-            .eq("product_id", productId)
-            .eq("catalog_id", catalogId);
-          logEntry.items_deleted++;
+      const toDelete: Array<{ method: string; data: Record<string, unknown> }> = [];
+      for (const mapping of existingMappings ?? []) {
+        if (!productIds.has(mapping.product_id) && mapping.meta_retailer_id) {
+          toDelete.push({ method: "DELETE", data: { id: mapping.meta_retailer_id } });
         }
       }
 
-      await admin
-        .from("meta_product_mapping")
-        .update({ sync_state: "synced", last_synced_at: new Date().toISOString() })
-        .eq("catalog_id", catalogId)
-        .eq("sync_state", "pending");
+      const batchErrors: string[] = [];
+      for (const [operation, requests] of [
+        ["create_update", [...toCreate, ...toUpdate]],
+        ["delete", toDelete],
+      ] as const) {
+        if (requests.length === 0) continue;
+        for (const batch of chunk(requests, 5000)) {
+          const result = await batchWithRetry(conn.catalog_id_meta, accessToken, batch);
+          batchErrors.push(...collectBatchErrors(result));
+          if (result.handle) {
+            const status = await waitForBatch(conn.catalog_id_meta, accessToken, result.handle);
+            batchErrors.push(...status.errors);
+          }
+        }
+      }
+
+      const uniqueErrors = [...new Set(batchErrors)];
+      logEntry.items_failed = uniqueErrors.length;
+      if (uniqueErrors.length > 0) {
+        logEntry.error_details.push(...uniqueErrors.map((message) => ({ message })));
+      }
+
+      if (uniqueErrors.length > 0) {
+        await admin
+          .from("meta_product_mapping")
+          .update({
+            sync_state: "error",
+            error_message: uniqueErrors[0],
+            last_synced_at: new Date().toISOString(),
+          })
+          .eq("catalog_id", catalogId)
+          .eq("sync_state", "pending");
+      } else {
+        await admin
+          .from("meta_product_mapping")
+          .update({
+            sync_state: "synced",
+            error_message: null,
+            last_synced_at: new Date().toISOString(),
+          })
+          .eq("catalog_id", catalogId)
+          .eq("sync_state", "pending");
+
+        await admin
+          .from("meta_product_mapping")
+          .update({ sync_state: "deleted", last_synced_at: new Date().toISOString() })
+          .eq("catalog_id", catalogId)
+          .in(
+            "meta_retailer_id",
+            toDelete.map((request) => String(request.data["id"])),
+          );
+      }
 
       logEntry.status = "completed";
+      const syncedAt = new Date().toISOString();
       if (logId) {
         await admin
           .from("meta_sync_logs")
@@ -205,10 +302,10 @@ serve(async (req) => {
             items_total: logEntry.items_total,
             items_created: logEntry.items_created,
             items_updated: logEntry.items_updated,
-            items_deleted: logEntry.items_deleted,
+            items_deleted: uniqueErrors.length > 0 ? 0 : toDelete.length,
             items_failed: logEntry.items_failed,
             error_details: logEntry.error_details,
-            completed_at: new Date().toISOString(),
+            completed_at: syncedAt,
           })
           .eq("id", logId);
       }
@@ -217,27 +314,24 @@ serve(async (req) => {
         .from("meta_catalog_connections")
         .update({
           sync_status: "connected",
-          last_synced_at: new Date().toISOString(),
-          last_sync_error: null,
+          last_synced_at: syncedAt,
+          last_sync_error: uniqueErrors[0] || null,
         })
-        .eq("catalog_id", catalogId);
+        .eq("catalog_id", catalogId)
+        .eq("user_id", user.id);
 
-      return new Response(
-        JSON.stringify({
-          success: true,
-          items_total: logEntry.items_total,
-          items_created: logEntry.items_created,
-          items_updated: logEntry.items_updated,
-          items_deleted: logEntry.items_deleted,
-          items_failed: logEntry.items_failed,
-        }),
-        {
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        },
-      );
+      return json(200, {
+        success: true,
+        items_total: logEntry.items_total,
+        items_created: logEntry.items_created,
+        items_updated: logEntry.items_updated,
+        items_deleted: uniqueErrors.length > 0 ? 0 : toDelete.length,
+        items_failed: logEntry.items_failed,
+      });
     } catch (syncErr) {
       console.error("[meta-sync-products] sync error:", syncErr);
       const errorMsg = syncErr instanceof Error ? syncErr.message : "Sync failed";
+      const expired = /expir|reconecte|autorização/i.test(errorMsg);
 
       logEntry.status = "failed";
       logEntry.error_details = [{ message: errorMsg }];
@@ -250,7 +344,9 @@ serve(async (req) => {
             items_created: logEntry.items_created,
             items_updated: logEntry.items_updated,
             items_deleted: logEntry.items_deleted,
-            items_failed: logEntry.items_total - logEntry.items_created - logEntry.items_updated,
+            items_failed:
+              logEntry.items_failed ||
+              Math.max(0, logEntry.items_total - logEntry.items_created - logEntry.items_updated),
             error_details: logEntry.error_details,
             completed_at: new Date().toISOString(),
           })
@@ -259,22 +355,17 @@ serve(async (req) => {
 
       await admin
         .from("meta_catalog_connections")
-        .update({ sync_status: "error", last_sync_error: errorMsg })
-        .eq("catalog_id", catalogId);
+        .update({
+          sync_status: expired ? "expired" : "error",
+          last_sync_error: errorMsg,
+        })
+        .eq("catalog_id", catalogId)
+        .eq("user_id", user.id);
 
-      return new Response(
-        JSON.stringify({ error: errorMsg }),
-        {
-          status: 500,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        },
-      );
+      return json(500, { error: errorMsg });
     }
   } catch (err) {
     console.error("[meta-sync-products]", err);
-    return new Response(JSON.stringify({ error: "Internal error" }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return json(500, { error: "Internal error" });
   }
 });

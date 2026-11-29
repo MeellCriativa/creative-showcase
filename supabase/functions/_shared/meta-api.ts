@@ -18,6 +18,45 @@ export async function verifyUser(req: Request) {
   return data.user;
 }
 
+/** Chamadas Graph com token no header: nunca exponha o token na URL. */
+export async function graphGetJson(
+  path: string,
+  accessToken: string,
+): Promise<Record<string, unknown>> {
+  const res = await fetch(`${GRAPH_URL}/${path.replace(/^\/+/, "")}`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  const data = (await res.json()) as Record<string, unknown>;
+  const apiError = data["error"] as { message?: string } | undefined;
+  if (!res.ok || apiError) {
+    throw new Error(apiError?.message || `Graph API ${res.status}`);
+  }
+  return data;
+}
+
+/** Revoga a autorização na Meta quando o lojista desconecta a loja. */
+export async function revokeMetaToken(
+  accessToken: string,
+  appId: string,
+  appSecret: string,
+): Promise<void> {
+  const body = new URLSearchParams({
+    client_id: appId,
+    client_secret: appSecret,
+    token: accessToken,
+  });
+  const res = await fetch(`${GRAPH_URL}/oauth/revoke`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body,
+  });
+  if (!res.ok) {
+    const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    const apiError = data["error"] as { message?: string } | undefined;
+    console.error("[meta-api] revoke falhou:", apiError?.message || res.status);
+  }
+}
+
 export async function refreshLongLivedToken(
   refreshToken: string,
   appId: string,
@@ -111,16 +150,77 @@ export async function sendBatch(
   return data;
 }
 
+export type BatchResult = Record<string, unknown> & {
+  handle?: string;
+  validation_status?: unknown[];
+};
+
 export async function checkBatchStatus(
   catalogIdMeta: string,
   accessToken: string,
   handle: string,
-): Promise<{ status: string; errors?: unknown[] }> {
-  const url = `${GRAPH_URL}/${catalogIdMeta}/check_batch_request_status?handle=${handle}&access_token=${accessToken}`;
-  const res = await fetch(url);
-  const data = await res.json();
-  if (data.error) throw new Error(data.error.message);
-  return data;
+): Promise<BatchResult> {
+  return graphGetJson(
+    `${catalogIdMeta}/check_batch_request_status?handle=${encodeURIComponent(handle)}`,
+    accessToken,
+  ) as Promise<BatchResult>;
+}
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
+/** Extrai mensagens de erro em qualquer formato devolvido pelo items_batch. */
+export function collectBatchErrors(value: unknown, out: string[] = []): string[] {
+  if (Array.isArray(value)) {
+    for (const item of value) collectBatchErrors(item, out);
+    return out;
+  }
+  const record = asRecord(value);
+  if (!record) return out;
+  if (typeof record["message"] === "string") out.push(record["message"]);
+  for (const key of ["errors", "error", "validation_status"]) {
+    if (record[key] !== undefined) collectBatchErrors(record[key], out);
+  }
+  return out;
+}
+
+/**
+ * O lote assíncrono da Meta precisa ser confirmado; marcar itens como
+ * sincronizados antes disso escondia falhas por produto.
+ */
+export async function waitForBatch(
+  catalogIdMeta: string,
+  accessToken: string,
+  handle: string,
+  options: {
+    timeoutMs?: number;
+    intervalMs?: number;
+    sleep?: (ms: number) => Promise<void>;
+  } = {},
+): Promise<{ status: string; errors: string[] }> {
+  const timeoutMs = options.timeoutMs ?? 120_000;
+  const intervalMs = options.intervalMs ?? 3_000;
+  const sleep = options.sleep ?? ((ms: number) => new Promise((r) => setTimeout(r, ms)));
+  const startedAt = Date.now();
+
+  while (Date.now() - startedAt < timeoutMs) {
+    await sleep(intervalMs);
+    const raw = await checkBatchStatus(catalogIdMeta, accessToken, handle);
+    const payload = asRecord(raw["data"]) ?? raw;
+    const status = String(payload["status"] ?? "").toLowerCase();
+    const errors = collectBatchErrors(payload);
+    if (status.includes("complete") || status.includes("success")) {
+      return { status, errors };
+    }
+    if (["failed", "error", "canceled", "cancelled"].includes(status) || errors.length > 0) {
+      throw new Error(errors[0] || `Lote da Meta terminou com status ${status || "inválido"}`);
+    }
+  }
+
+  throw new Error("Tempo limite ao confirmar o lote de produtos na Meta.");
 }
 
 export async function batchWithRetry(

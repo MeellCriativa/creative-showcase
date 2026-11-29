@@ -2,6 +2,13 @@ import { serve } from "https://deno.land/std@0.208.0/http/server.ts";
 import { corsHeaders } from "../_shared/cors.ts";
 import { verifyUser, getSupabaseAdmin } from "../_shared/meta-api.ts";
 
+function json(status: number, body: Record<string, unknown>) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -10,25 +17,27 @@ serve(async (req) => {
   try {
     const user = await verifyUser(req);
     if (!user) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return json(401, { error: "Unauthorized" });
     }
 
     const url = new URL(req.url);
     const catalogId = url.searchParams.get("catalog_id");
     if (!catalogId) {
-      return new Response(
-        JSON.stringify({ error: "catalog_id required" }),
-        {
-          status: 400,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        },
-      );
+      return json(400, { error: "catalog_id required" });
     }
 
     const admin = getSupabaseAdmin();
+
+    // Service-role ignora RLS: confirma que a loja pertence ao usuário autenticado.
+    const { data: catalog } = await admin
+      .from("catalogs")
+      .select("id")
+      .eq("id", catalogId)
+      .eq("user_id", user.id)
+      .single();
+    if (!catalog) {
+      return json(404, { error: "Catalog not found" });
+    }
 
     const { data: logs } = await admin
       .from("meta_sync_logs")
@@ -55,17 +64,9 @@ serve(async (req) => {
       else if (m.sync_state === "deleted") stats.deleted++;
     }
 
-    return new Response(
-      JSON.stringify({ logs: logs ?? [], mapping_stats: stats }),
-      {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      },
-    );
+    return json(200, { logs: logs ?? [], mapping_stats: stats });
   } catch (err) {
     console.error("[meta-sync-status]", err);
-    return new Response(JSON.stringify({ error: "Internal error" }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return json(500, { error: "Internal error" });
   }
 });
