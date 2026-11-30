@@ -7,6 +7,7 @@ import {
   getMetaRedirectUri,
   hashMetaOAuthState,
   isMissingMetaSchema,
+  isValidMetaPhoneNumber,
 } from "../_shared/meta-oauth.ts";
 
 function json(status: number, body: Record<string, unknown>) {
@@ -30,6 +31,9 @@ serve(async (req) => {
     const url = new URL(req.url);
     const catalogId = url.searchParams.get("catalog_id");
     const phoneNumber = url.searchParams.get("phone_number");
+    if (phoneNumber && !isValidMetaPhoneNumber(phoneNumber)) {
+      return json(400, { error: "Número de WhatsApp inválido." });
+    }
 
     if (!catalogId) {
       return json(400, { error: "catalog_id required" });

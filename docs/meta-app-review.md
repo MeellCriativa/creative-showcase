@@ -1,6 +1,6 @@
 # Vitrine Criativa — prontidão para App Review / Live (Meta)
 
-Data: 29/11/2026. Status: **Etapas 1 a 5 concluídas no documento/código: rota `/termos` implementada localmente, auditoria técnica de prontidão pública e revisão final de segurança/jurídica das três páginas legais concluídas; ainda sem SQL, deploy, publicação em produção, alteração de secrets, configuração da Meta ou envio de App Review.**
+Data: 30/11/2026. Status: **Etapas 1 a 5 concluídas no documento/código e Etapa 18 (segurança OAuth/App Review) concluída em HOMOLOGAÇÃO: rota `/termos` implementada localmente, auditoria técnica de prontidão pública, revisão final de segurança/jurídica das três páginas legais, rate limit persistente, recriptografia idempotente de tokens legados e distinção entre revogação remota e limpeza local. Ainda sem deploy, publicação em produção, alteração de secrets, configuração da Meta ou envio de App Review.**
 
 Este documento descreve fielmente a implementação atual do repositório, separa o que já existe em código do que depende de decisão da proprietária ou da Meta e registra o que deve ser enviado no App Review. Nenhuma conta de cliente foi adicionada como tester, nenhum token pessoal do administrador foi reutilizado e nenhuma permissão foi acrescentada ao código nesta etapa.
 
@@ -37,15 +37,18 @@ Este documento descreve fielmente a implementação atual do repositório, separ
 | --- | --- |
 | `supabase/functions/_shared/meta-oauth.ts` **[CÓDIGO]** | `state` opaco assinado (usuário + loja + nonce + validade de 10 min), hash de uso único, redirect URI única e cifra de tokens em repouso com leitura compatível com tokens antigos em texto puro. |
 | `meta-oauth-start/index.ts` **[CÓDIGO]** | Confere posse da loja; grava nonce no banco; não apaga conexão ativa se o lojista apenas reabrir a tela; falha fechado se o banco/RPC não estiver pronto. A URL do OAuth é montada com `client_id`, `redirect_uri`, `state`, `scope=catalog_management,business_management` e `response_type=code`, na API `v23.0` por padrão. |
-| `meta-oauth-callback/index.ts` **[CÓDIGO]** | Consome o `state` uma vez via RPC atômica; troca o código por token de curta duração e depois por token de longa duração; valida dono da loja; impede que um catálogo Meta seja ligado a duas lojas; salva token cifrado; não loga token. Para localizar o catálogo, consulta `me?fields=id,name`, `me/businesses?fields=id,name` e `/{business-id}/owned_product_catalogs?fields=id,name`. |
+| `meta-oauth-callback/index.ts` **[CÓDIGO]** | Aplica rate limit persistente **antes** de consumir o `state` (5 tentativas/10 min por usuário + loja + IP confiável da Cloudflare); consome o `state` uma vez via RPC atômica; troca o código por token de curta duração e depois por token de longa duração; valida dono da loja; impede que um catálogo Meta seja ligado a duas lojas; salva token cifrado; não loga token. Para localizar o catálogo, consulta `me?fields=id,name`, `me/businesses?fields=id,name` e `/{business-id}/owned_product_catalogs?fields=id,name`. |
 | `_shared/meta-api.ts` **[CÓDIGO]** | `graphGetJson()` e `sendBatch()` enviam o token no header `Authorization: Bearer ...`. `checkBatchStatus()` usa o `handle` do lote na URL (não o token). `waitForBatch()` confirma o lote assíncrono e coleta erros por item. Também há helpers legados com token na URL, listados na seção 9. |
 | `meta-sync-products/index.ts` **[CÓDIGO]** | Verifica posse da loja; trava de concorrência; renova token próximo do vencimento; aguarda o lote; propaga **CREATE/UPDATE/DELETE** via `items_batch`; grava `items_total`, `items_created`, `items_updated`, `items_deleted`, `items_failed` e detalhes de erro no log. DELETE é gerado para mapeamentos cujo produto não existe mais na loja. |
 | `meta-sync-status/index.ts` **[CÓDIGO]** | Exige `catalog.user_id === auth.uid()` e devolve `mapping_stats` (sincronizados/pendentes/erros/excluídos). |
-| `meta-disconnect/index.ts` **[CÓDIGO]** | Confere posse; revoga o token na Meta (best-effort) antes de apagar o token local; mantém os itens já publicados, conforme aviso da UI. |
+| `meta-disconnect/index.ts` **[CÓDIGO]** | Confere posse; tenta revogar o token na Meta antes de apagar o token local; **distingue** `revoked` / `failed` / `skipped`, grava o resultado e o instante em `remote_revocation_status` / `remote_revocation_attempted_at` e avisa no painel quando a revogação remota falhou (sem reter o token). Mantém os itens já publicados, conforme aviso da UI. |
 | `src/lib/meta.ts` / `useMetaCatalog.ts` **[CÓDIGO]** | `completeOAuth` envia `{code, state}` (não `catalog_id`); cache invalidado pelo `catalog_id` devolvido pelo callback; hook `useMetaSyncStatus`. |
 | `src/routes/painel.whatsapp.tsx` **[CÓDIGO]** | Callback one-shot; remove `code`/`state` da URL antes de usar; trata `?error=`; mostra número, catálogo, produtos sincronizados, última sincronização e histórico; traz aviso de que o app ainda está em desenvolvimento e links para `/privacidade` e `/exclusao-de-dados`. |
 | `src/routes/privacidade.tsx`, `src/routes/exclusao-de-dados.tsx`, `src/routes/termos.tsx`, `src/components/LegalPage.tsx`, `src/i18n/namespaces/legal.ts` **[CÓDIGO]** | Páginas públicas de privacidade, termos de serviço e exclusão de dados em pt/en/es, com layout compartilhado responsivo e seletor de idioma. **Publicação em produção: PENDENTE DE CONFIRMAÇÃO.** |
-| `supabase/migrations/20261128000000_meta_live_readiness.sql` + `supabase/fixes/blocos_meta_live/*.sql` **[CÓDIGO]** | Tabela `meta_oauth_states`, RPC `consume_meta_oauth_state`, índice único de catálogo Meta ativo, RLS/grants sem token no navegador e trigger de dono da loja. **Aplicação em produção: PENDENTE.** |
+| `supabase/migrations/20261128000000_meta_live_readiness.sql` + `supabase/fixes/blocos_meta_live/01-03` **[CÓDIGO]** | Tabela `meta_oauth_states`, RPC `consume_meta_oauth_state`, índice único de catálogo Meta ativo, RLS/grants sem token no navegador e trigger de dono da loja. **Aplicação em produção: PENDENTE.** |
+| `supabase/migrations/20261130000000_meta_oauth_rate_limit.sql` + `blocos_meta_live/04_oauth_rate_limit.sql` **[CÓDIGO — aplicado em homologação]** | Tabela `meta_oauth_attempts` (RLS, sem acesso a anon/authenticated), RPC atômica `check_meta_oauth_rate_limit` com lock transacional por usuário/loja/IP e RPC `cleanup_meta_oauth_attempts`. **Aplicação em produção: PENDENTE.** |
+| `supabase/migrations/20261130000100_meta_revocation_status.sql` + `blocos_meta_live/05_revocation_status.sql` **[CÓDIGO — aplicado em homologação]** | Colunas `remote_revocation_status` e `remote_revocation_attempted_at`. **Aplicação em produção: PENDENTE.** |
+| `supabase/functions/_shared/meta-token-migrate.ts` **[CÓDIGO]** | Planejador puro e idempotente de recriptografia em lotes: só cifra tokens em texto puro, nunca reescreve `v1:`, verifica a descriptografia antes de aceitar e devolve apenas identificador/estado (nunca o token). **Não executado em massa** — homologação tem 0 conexões Meta. |
 
 **O que a interface atual NÃO mostra:** nome do negócio, ID do negócio, lista de permissões concedidas, `config_id`, contador de itens excluídos, contador de itens com falha ou token. O histórico mostra os últimos 5 logs; em logs concluídos exibe apenas `{{created}} criados, {{updated}} atualizados`; em logs falhados exibe a primeira mensagem de erro. O toast de sincronização também mostra apenas criados/atualizados. Qualquer roteiro de revisão deve respeitar isso.
 
@@ -180,16 +183,13 @@ Este documento descreve fielmente a implementação atual do repositório, separ
 
 ---
 
-## 9. Segurança — tokens na URL e helpers a revisar
+## 9. Segurança — tokens na URL e helpers revisados
 
-- **[CÓDIGO — caminhos efetivamente usados]** `graphGetJson()` e `sendBatch()` enviam o token de acesso no header `Authorization: Bearer ...`; o token de acesso não é colocado na URL do navegador.
-- **[CÓDIGO — caminhos efetivamente usados]** A troca de código e a obtenção/renovação de token de longa duração usam query string nos endpoints OAuth da Graph API (`/oauth/access_token`), feitos de servidor para servidor. Isso é diferente de expor o token na URL pública da aplicação.
+- **[CÓDIGO — todos os caminhos]** `graphGetJson()` e `sendBatch()` enviam o token de acesso no header `Authorization: Bearer ...`; o token de acesso não é colocado na URL da aplicação.
+- **[CÓDIGO — corrigido na Etapa 16]** a troca de código, a obtenção/renovação de token de longa duração e os dois helpers legados agora usam `buildMetaTokenRequest()` (`_shared/meta-token-request.ts`): `POST` form-urlencoded com `client_secret`/token no corpo, nunca na query string. `refreshLongLivedToken()` também valida `res.ok`, erro da API, tipo do token e `expires_in` antes de qualquer gravação.
 - **[CÓDIGO]** `code` e `state` retornam na URL do navegador após o consentimento; `painel.whatsapp.tsx` remove ambos com `history.replaceState` antes de qualquer chamada, e o `state` é de uso único.
-- **[CÓDIGO — pendente de revisão]** `refreshLongLivedToken()` em `_shared/meta-api.ts` ainda monta a URL com `client_secret` e `fb_exchange_token` em query string; é usado pela renovação em `meta-sync-products` e permanece como chamada server-to-server a endpoint OAuth.
-- **[CÓDIGO — legados não usados pelo fluxo novo]** `getBusinessCatalogs()` e `getCatalogsForBusiness()` em `_shared/meta-api.ts` ainda anexam `access_token=` à URL da Graph API. Não são chamados pelo fluxo atual, mas precisam de revisão/remoção em etapa de código separada, com testes e deploy próprios.
 - **[CÓDIGO]** `checkBatchStatus()` inclui apenas o `handle` do lote na URL; o token continua no header.
-
-> Correção aplicada a este documento: a versão anterior afirmava genericamente que o token “nunca” ia na URL. A afirmação correta é: **no fluxo novo, o token de acesso da Graph vai no header; os endpoints OAuth e os helpers legados citados acima usam query string em chamadas server-to-server e exigem revisão separada.**
+- **[CÓDIGO — Etapa 16]** `meta-oauth-start` valida o `phone_number` também no servidor (`/^\+\d{12,15}$/`), além da validação do painel.
 
 ---
 
@@ -294,7 +294,7 @@ As pendências jurídicas continuam relacionadas na Seção 11; nenhuma delas fo
 
 ### 13.4 Validação
 
-- `npm test`: **683/683 passando** (inclui o novo teste de precedência do cookie sobre o `localStorage`).
+- `npm test`: **697/697 passando** na Etapa 16 (inclui o teste de precedência do cookie sobre o `localStorage` e os testes de segurança OAuth adicionados nesta etapa).
 - `npx tsc --noEmit`: limpo.
 - ESLint nos arquivos modificados: **0 erros**; restam 2 warnings preexistentes de `react-refresh/only-export-components` em `src/i18n/context.tsx` (não relacionados a esta mudança).
 - `npm run build`: limpo, com as três rotas no manifesto do worker.
@@ -306,3 +306,47 @@ As pendências jurídicas continuam relacionadas na Seção 11; nenhuma delas fo
 - As três URLs ainda **não estão publicadas** em produção; `/termos` existe só em código até o deploy autorizado.
 - Pendências jurídicas e de App Dashboard da Seção 11 seguem dependendo de decisão humana/Meta.
 - `<title>`/`description` não acompanham o idioma escolhido (não bloqueante).
+
+---
+
+## 14. Etapa 18 — segurança OAuth, tokens legados, rate limit e App Review (30/11/2026)
+
+Escopo executado **somente em homologação** (`ardpqimdllzbbdvwamkh`, via Management API com `project-ref` explícito; **nenhum** uso de `--linked`). Nenhuma operação em produção, nenhuma conexão real alterada, nenhum secret modificado, nenhum OAuth real executado e nenhuma conta de cliente usada como tester.
+
+### 14.1 Auditoria de tokens legados em homologação
+
+Consulta somente-leitura (`/database/query/read-only`) retornou: `meta_catalog_connections` = **0 linhas**; `v1:` = 0, texto puro = 0, vazio = 0. Ou seja, **não há tokens legados em homologação** e não havia o que recriptografar. As tabelas/RPCs da Etapa 15 estavam presentes (`meta_oauth_states`, índice único, `consume_meta_oauth_state`, `cleanup_meta_oauth_states`, trigger de dono e policy `meta_conn_owner_all`); `meta_sync_logs`, `meta_product_mapping` e `meta_oauth_states` também vazias.
+
+**Não foi feita migração em massa.** A rotina `meta-token-migrate.ts` está preparada para ser executada em lotes, com `dryRun`/plano explícito, idempotente e com sucesso/falha por identificador; só cifra texto puro, pula `v1:`, não sobrescreve cifrado ilegível (para não destruir o único acesso) e verifica a descriptografia antes de aceitar. Nenhum token aparece em logs ou registros.
+
+### 14.2 Rate limit persistente do OAuth
+
+- Migration/bloco `04_oauth_rate_limit.sql` aplicados em homologação: `meta_oauth_attempts` por **usuário + loja + IP**, RLS sem acesso a anon/authenticated, RPC atômica `check_meta_oauth_rate_limit` com `pg_advisory_xact_lock` (serializa tentativas simultâneas) e janela deslizante configurável (padrão **5 tentativas / 10 min**), mais `cleanup_meta_oauth_attempts`.
+- O callback chama a RPC **antes** de consumir o `state`, conta também as tentativas que falham depois e responde `429` genérico com `Retry-After` — sem revelar escopo bloqueado, IP ou contagem. Falha de schema devolve `503` com orientação de suporte.
+- Só o IP injetado pela Cloudflare (`cf-connecting-ip`) é confiável; `X-Forwarded-For` é ignorado para evitar bucket escolhido pelo atacante. O IP é armazenado como hash com domínio separado, nunca em claro.
+- **Teste real em homologação** com identificadores sintéticos: 5 chamadas permitidas, 6ª bloqueada com `retry_after_seconds=599`, contagem 5/5/5 por escopo, usuário diferente bloqueado pelo escopo de loja/IP, janela expirada liberou, limpeza removeu 100% dos registros de teste (`restantes=0`).
+
+### 14.3 Revogação remota
+
+`revokeMetaToken()` agora devolve `{ ok, status }` e não engole a falha; não loga a resposta da Meta (pode ecoar o token). `meta-disconnect` grava `revoked` / `failed` / `skipped` e o instante da tentativa, e o painel mostra aviso específico quando a revogação falha — orientando remover o app em Configurações → Apps e sites. Limpeza local e revogação remota são reportadas como resultados distintos. O painel também passou a explicar, em pt/en/es, para que servem `catalog_management` e `business_management` e como encerrar o acesso (útil para a justificativa do App Review).
+
+### 14.4 Requisitos oficiais confirmados na pesquisa (30/11/2026)
+
+Pesquisa pública, sem login/credenciais, em documentação oficial Meta/WhatsApp. Quando a fonte não afirma, o item está marcado como não confirmado em vez de presumido.
+
+- **Development Mode:** só permite pedir permissões a usuários com papel no app; alternar para Live antes da aprovação não resolve e expõe dados criados em Development. Fontes: [App Modes](https://developers.facebook.com/documentation/development/build-and-test/app-modes), [App Roles](https://developers.facebook.com/documentation/development/build-and-test/app-roles), [Submission guide](https://developers.facebook.com/documentation/resp-plat-initiatives/individual-processes/app-review/submission-guide).
+- **Advanced Access:** necessário para lojistas sem papel no app; exige Business Verification, justificativa por permissão, vídeo por permissão e **pelo menos 1 chamada bem-sucedida por permissão nos 30 dias anteriores** ao envio. Limites: 3 submissões em andamento, 15/30 dias por desenvolvedor e 30/30 dias por business. Fontes: [App Review](https://developers.facebook.com/docs/apps/review/), [Conteúdo](https://developers.facebook.com/documentation/resp-plat-initiatives/individual-processes/app-review/content), [Data Handling](https://developers.facebook.com/documentation/resp-plat-initiatives/individual-processes/data-handling-questions).
+- **Business Verification:** obrigatória para Advanced Access e para outros businesses concederem permissão. Feita no Business Manager/Security Center por Admin do business, com razão legal, endereço, telefone, site e confirmação por e-mail/telefone/SMS/WhatsApp/domínio; documentos oficiais aceitos incluem estatuto, registro/licença comercial, documento tributário governamental, extrato bancário comercial e conta de utilidade pública (somente endereço/telefone). Decisão em até 14 dias úteis. **Não confirmado:** elegibilidade atual do business `1125237153552589` nem quais documentos serão pedidos. Fontes: [Business Verification para apps](https://developers.facebook.com/documentation/development/release/business-verification), [Como verificar](https://www.facebook.com/business/help/2058515294227817), [Documentos oficiais](https://www.facebook.com/business/help/159334372093366).
+- **App Purpose = Clients** é o valor documentado para app usado por pessoas sem papel no app; **não confirmado:** App Type atual nem exigência de `config_id` neste app específico. Fontes: [Basic Settings](https://developers.facebook.com/documentation/development/create-an-app/app-dashboard/basic-settings), [Login for Business](https://developers.facebook.com/documentation/facebook-login/facebook-login-for-business).
+- **OAuth:** HTTPS, `state` único, redirect com correspondência exata (`https://vitrine.meellcriativa.workers.dev/painel/whatsapp`), Strict Mode e segredo do app apenas no servidor. **Não confirmado:** valores já cadastrados no painel. Fontes: [Login Security](https://developers.facebook.com/documentation/facebook-login/security), [Redirect URIs](https://developers.facebook.com/documentation/facebook-login/guides/redirect-uris).
+- **Revisor:** usa as próprias contas de teste; vídeo por permissão, 1080p+, sem áudio, cursor visível, login do estado deslogado até o uso real. Testers devem ser funcionários ou agir em nome do desenvolvedor — reforça a decisão de **não** usar contas de clientes. Fontes: [Submission guide](https://developers.facebook.com/documentation/resp-plat-initiatives/individual-processes/app-review/submission-guide), [Screen Recordings](https://developers.facebook.com/docs/app-review/submission-guide/screen-recordings), [App Roles](https://developers.facebook.com/documentation/development/build-and-test/app-roles).
+- **Privacidade/exclusão:** Privacy Policy e Terms of Service são exigidas para Live; para exclusão basta **instruções públicas** ou callback HTTPS com `signed_request` e JSON `{url, confirmation_code}`. A opção registrada aqui continua sendo a página de instruções `/exclusao-de-dados`; **não confirmado:** se o painel pedirá callback. Fontes: [Privacy Policy Expectations](https://developers.facebook.com/documentation/development/terms-and-policies/privacy-policy), [Data Deletion Callback](https://developers.facebook.com/documentation/development/create-an-app/app-dashboard/data-deletion-callback).
+- **Tech Provider / WABA / Embedded Signup:** documentados para mensageria/onboarding da WhatsApp Business Platform; **não confirmado** como pré-requisito para catálogo conectado no app. A FAQ oficial diz que a conexão é feita no próprio app WhatsApp Business com Página associada e que atualizações refletem no WhatsApp Web em até 24h. Fontes: [Solution Providers](https://developers.facebook.com/documentation/business-messaging/whatsapp/solution-providers/overview), [FAQ: connected catalogs](https://faq.whatsapp.com/1057141349534704?locale=en_US).
+
+### 14.5 Validação da Etapa 18
+
+- `npm test`: **720/720 passando** (11 testes novos em `tests/meta-etapa18.test.ts`: recriptografia idempotente/lotes/sem vazamento, janela e escopos do rate limit, hash do IP, presença/atomo/RPC do SQL, ordem de aplicação no callback, revogação remota, textos do painel e rotas legais).
+- `npx tsc --noEmit`: limpo. ESLint nos arquivos alterados: **0 erros**. `npm run build`: limpo, com as três rotas legais no manifesto do worker.
+- As cinco funções Meta seguem publicadas em homologação; nenhuma foi publicada em produção nesta etapa.
+- **Não alterado:** migrations da Etapa 15, SQL de produção, secrets, conexão da `meell-criativa`, app Meta, Worker de produção, dados de clientes.
+- **Pendências que continuam externas:** Business Verification, App Purpose/App Type, URLs legais publicadas e validadas em produção, App Review/Advanced Access e teste com conta externa sem papel no app. Nada disso foi feito ou simulado nesta etapa.

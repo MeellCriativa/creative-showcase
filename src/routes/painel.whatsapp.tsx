@@ -151,8 +151,12 @@ function WhatsAppPage() {
   function handleDisconnect() {
     if (!catalogId) return;
     disconnectMeta.mutate(undefined, {
-      onSuccess: () => {
-        toast.success(t("whatsapp.disconnectedToast"));
+      onSuccess: (data: { revocation?: string }) => {
+        if (data?.revocation === "failed") {
+          toast.warning(t("whatsapp.revocationFailedToast"));
+        } else {
+          toast.success(t("whatsapp.disconnectedToast"));
+        }
         setShowDisconnectConfirm(false);
       },
       onError: (err: Error) => {
@@ -394,6 +398,18 @@ function WhatsAppPage() {
             {t("whatsapp.dataDeletion")}
           </Link>
         </p>
+      </div>
+
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
+        <p className="text-sm font-semibold text-foreground">{t("whatsapp.reviewInfoTitle")}</p>
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          {t("whatsapp.reviewInfoText")}
+        </p>
+        <ul className="list-disc space-y-1 pl-5 text-xs text-muted-foreground">
+          <li>{t("whatsapp.permissionCatalog")}</li>
+          <li>{t("whatsapp.permissionBusiness")}</li>
+        </ul>
+        <p className="text-xs leading-relaxed text-muted-foreground">{t("whatsapp.syncHint")}</p>
       </div>
 
       {showDisconnectConfirm && (

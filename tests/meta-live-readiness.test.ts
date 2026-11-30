@@ -3,12 +3,16 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+import { buildMetaTokenRequest } from "../supabase/functions/_shared/meta-token-request.ts";
 import {
   createMetaOAuthState,
   decryptMetaToken,
   encryptMetaToken,
   getMetaRedirectUri,
   hashMetaOAuthState,
+  isMetaUniqueViolation,
+  isMissingMetaSchema,
+  isValidMetaPhoneNumber,
   readMetaOAuthState,
 } from "../supabase/functions/_shared/meta-oauth.ts";
 
@@ -235,4 +239,99 @@ test("páginas de privacidade e exclusão são públicas e traduzidas", () => {
     const occurrences = legal.match(new RegExp(`^\\s{4}${key}:`, "gm")) ?? [];
     assert.equal(occurrences.length, 3, `${key} deve existir nas 3 línguas`);
   }
+});
+
+test("troca e renovação de token mantêm segredos fora da URL", async () => {
+  await withEnv({ ...secrets, META_CATALOG_API_VERSION: "v23.0" }, () => {
+    const { url, init } = buildMetaTokenRequest({
+      grant_type: "fb_exchange_token",
+      client_id: secrets.META_APP_ID,
+      client_secret: secrets.META_APP_SECRET,
+      fb_exchange_token: "EAAQtokenDeTeste",
+    });
+    assert.equal(url, "https://graph.facebook.com/v23.0/oauth/access_token");
+    assert.doesNotMatch(url, /client_secret|fb_exchange_token|EAAQtokenDeTeste/);
+    assert.equal(init.method, "POST");
+    assert.equal(init.headers["Content-Type"], "application/x-www-form-urlencoded");
+    const body = new URLSearchParams(init.body);
+    assert.equal(body.get("grant_type"), "fb_exchange_token");
+    assert.equal(body.get("client_secret"), secrets.META_APP_SECRET);
+    assert.equal(body.get("fb_exchange_token"), "EAAQtokenDeTeste");
+  });
+});
+
+test("caminhos ativos e legados não anexam segredos à URL da Graph", () => {
+  const api = read("supabase/functions/_shared/meta-api.ts");
+  const callback = read("supabase/functions/meta-oauth-callback/index.ts");
+  assert.match(api, /buildMetaTokenRequest\(/);
+  assert.match(callback, /buildMetaTokenRequest\(/);
+  assert.doesNotMatch(api, /access_token=/);
+  assert.doesNotMatch(api, /client_secret=\$\{/);
+  assert.doesNotMatch(callback, /client_secret=\$\{/);
+  assert.match(api, /!res\.ok \|\|[\s\S]{0,40}apiError/);
+  assert.match(callback, /!res\.ok \|\|[\s\S]{0,40}apiError/);
+});
+
+test("número do WhatsApp é validado também no servidor", () => {
+  assert.equal(isValidMetaPhoneNumber("+5551985165608"), true);
+  assert.equal(isValidMetaPhoneNumber("+5511985165608"), true);
+  assert.equal(isValidMetaPhoneNumber("51985165608"), false);
+  assert.equal(isValidMetaPhoneNumber("+55abc"), false);
+  assert.equal(isValidMetaPhoneNumber(null), false);
+  const start = read("supabase/functions/meta-oauth-start/index.ts");
+  assert.match(start, /isValidMetaPhoneNumber\(phoneNumber\)/);
+  assert.match(start, /json\(400, \{ error: "Número de WhatsApp inválido\." \}\)/);
+});
+
+test("helpers OAuth classificam erros do banco sem expor segredos", () => {
+  assert.equal(isMetaUniqueViolation({ code: "23505" }), true);
+  assert.equal(isMetaUniqueViolation({ code: "42501" }), false);
+  for (const code of ["42P01", "42883", "42501", "PGRST202"]) {
+    assert.equal(isMissingMetaSchema({ code }), true, code);
+  }
+  assert.equal(isMissingMetaSchema({ code: "500" }), false);
+});
+
+test("as cinco funções respondem 401 sem usuário autenticado", () => {
+  for (const file of [
+    "meta-oauth-start",
+    "meta-oauth-callback",
+    "meta-sync-products",
+    "meta-sync-status",
+    "meta-disconnect",
+  ]) {
+    const source = read(`supabase/functions/${file}/index.ts`);
+    assert.match(source, /if \(!user\) \{\s*return json\(401,/, file);
+  }
+});
+
+test("callback bloqueia replay, estado de outro usuário e catálogo duplicado", () => {
+  const callback = read("supabase/functions/meta-oauth-callback/index.ts");
+  assert.match(callback, /stateData\.userId !== user\.id/);
+  assert.match(callback, /consumed\.catalog_id !== catalogId \|\| consumed\.user_id !== user\.id/);
+  assert.match(callback, /boundToOtherStore/);
+  assert.match(callback, /isMetaUniqueViolation\(upsertError\)/);
+  assert.match(callback, /json\(409,/);
+});
+
+test("sincronização bloqueia catálogo desconectado, expirado e em andamento", () => {
+  const sync = read("supabase/functions/meta-sync-products/index.ts");
+  assert.match(sync, /sync_status === "disconnected"/);
+  assert.match(sync, /sync_status === "expired"/);
+  assert.match(sync, /sync_status === "syncing"/);
+});
+
+test("colunas liberadas ao navegador não incluem tokens nem identificadores sensíveis", () => {
+  const client = read("src/lib/meta.ts");
+  const safe = client.match(/SAFE_CONNECTION_COLUMNS = \[[\s\S]*?\]\.join/)?.[0] ?? "";
+  assert.ok(safe);
+  for (const column of [
+    "facebook_access_token",
+    "refresh_token",
+    "token_expires_at",
+    "facebook_user_id",
+  ]) {
+    assert.doesNotMatch(safe, new RegExp(column), column);
+  }
+  assert.match(safe, /whatsapp_business_id/);
 });

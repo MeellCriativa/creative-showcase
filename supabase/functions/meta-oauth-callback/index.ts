@@ -2,6 +2,12 @@ import { serve } from "https://deno.land/std@0.208.0/http/server.ts";
 import { corsHeaders } from "../_shared/cors.ts";
 import { getSupabaseAdmin, graphGetJson, verifyUser } from "../_shared/meta-api.ts";
 import {
+  getMetaOAuthClientIpHash,
+  META_OAUTH_RATE_LIMIT,
+  META_OAUTH_RATE_WINDOW_MS,
+} from "../_shared/meta-rate-limit.ts";
+import { buildMetaTokenRequest } from "../_shared/meta-token-request.ts";
+import {
   decryptMetaToken,
   encryptMetaToken,
   getMetaCredentials,
@@ -12,13 +18,14 @@ import {
   readMetaOAuthState,
 } from "../_shared/meta-oauth.ts";
 
-const META_API_VERSION = Deno.env.get("META_CATALOG_API_VERSION") || "v23.0";
-const GRAPH_URL = `https://graph.facebook.com/${META_API_VERSION}`;
-
-function json(status: number, body: Record<string, unknown>) {
+function json(
+  status: number,
+  body: Record<string, unknown>,
+  extraHeaders: Record<string, string> = {},
+) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    headers: { ...corsHeaders, "Content-Type": "application/json", ...extraHeaders },
   });
 }
 
@@ -27,13 +34,13 @@ async function exchangeCode(
   appId: string,
   appSecret: string,
 ): Promise<string | null> {
-  const params = new URLSearchParams({
+  const { url, init } = buildMetaTokenRequest({
     client_id: appId,
     redirect_uri: getMetaRedirectUri(),
     client_secret: appSecret,
     code,
   });
-  const res = await fetch(`${GRAPH_URL}/oauth/access_token?${params.toString()}`);
+  const res = await fetch(url, init);
   const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   const apiError = data["error"] as { message?: string } | undefined;
   if (!res.ok || apiError || typeof data["access_token"] !== "string") {
@@ -48,13 +55,13 @@ async function exchangeLongLivedToken(
   appId: string,
   appSecret: string,
 ): Promise<{ accessToken: string; expiresAt: string } | null> {
-  const params = new URLSearchParams({
+  const { url, init } = buildMetaTokenRequest({
     grant_type: "fb_exchange_token",
     client_id: appId,
     client_secret: appSecret,
     fb_exchange_token: shortToken,
   });
-  const res = await fetch(`${GRAPH_URL}/oauth/access_token?${params.toString()}`);
+  const res = await fetch(url, init);
   const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   const apiError = data["error"] as { message?: string } | undefined;
   const accessToken = data["access_token"];
@@ -112,6 +119,40 @@ serve(async (req) => {
       .single();
     if (!catalog) {
       return json(404, { error: "Catalog not found" });
+    }
+
+    // Limite persistente e atômico: user + loja + IP confiável (Cloudflare).
+    // Conta tentativas que chegaram até aqui, inclusive as que falham depois.
+    const { data: rateLimit, error: rateLimitError } = await admin.rpc(
+      "check_meta_oauth_rate_limit",
+      {
+        p_user_id: user.id,
+        p_catalog_id: catalogId,
+        p_ip_hash: await getMetaOAuthClientIpHash(req.headers),
+        p_limit: META_OAUTH_RATE_LIMIT,
+        p_window_seconds: Math.floor(META_OAUTH_RATE_WINDOW_MS / 1000),
+      },
+    );
+    if (rateLimitError) {
+      console.error("[meta-oauth-callback] rate limit error:", rateLimitError);
+      if (isMissingMetaSchema(rateLimitError)) {
+        return json(503, {
+          error: "A proteção do OAuth da Meta ainda não foi aplicada no banco. Contate o suporte.",
+        });
+      }
+      return json(500, { error: "Não foi possível validar a autorização." });
+    }
+    const decision = Array.isArray(rateLimit) ? rateLimit[0] : rateLimit;
+    if (decision && decision.allowed === false) {
+      // Resposta genérica: não revela qual escopo bloqueou nem o IP do ator.
+      const retryAfter = Math.max(1, Math.ceil(Number(decision.retry_after_seconds) || 60));
+      return json(
+        429,
+        { error: "Muitas tentativas de conexão. Aguarde alguns minutos." },
+        {
+          "Retry-After": String(retryAfter),
+        },
+      );
     }
 
     const { data: consumedRows, error: consumeError } = await admin.rpc(

@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { buildMetaTokenRequest } from "./meta-token-request.ts";
 import { sanitizeForMeta, truncateForMeta } from "./meta-text.ts";
 
 const META_API_VERSION = Deno.env.get("META_CATALOG_API_VERSION") || "v23.0";
@@ -34,12 +35,18 @@ export async function graphGetJson(
   return data;
 }
 
-/** Revoga a autorização na Meta quando o lojista desconecta a loja. */
+export type MetaRevokeResult = { ok: boolean; status: number };
+
+/**
+ * Revoga a autorização na Meta quando o lojista desconecta a loja.
+ * Devolve o resultado em vez de engolir a falha: o chamador precisa saber se
+ * pode afirmar que a revogação remota aconteceu. Nunca registra o token.
+ */
 export async function revokeMetaToken(
   accessToken: string,
   appId: string,
   appSecret: string,
-): Promise<void> {
+): Promise<MetaRevokeResult> {
   const body = new URLSearchParams({
     client_id: appId,
     client_secret: appSecret,
@@ -51,10 +58,10 @@ export async function revokeMetaToken(
     body,
   });
   if (!res.ok) {
-    const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-    const apiError = data["error"] as { message?: string } | undefined;
-    console.error("[meta-api] revoke falhou:", apiError?.message || res.status);
+    // Só o código HTTP é registrado: a resposta pode ecoar dados do token.
+    console.error("[meta-api] revoke falhou com status", res.status);
   }
+  return { ok: res.ok, status: res.status };
 }
 
 export async function refreshLongLivedToken(
@@ -62,26 +69,38 @@ export async function refreshLongLivedToken(
   appId: string,
   appSecret: string,
 ): Promise<{ access_token: string; expires_in: number }> {
-  const url = `${GRAPH_URL}/oauth/access_token?grant_type=fb_exchange_token&client_id=${appId}&client_secret=${appSecret}&fb_exchange_token=${refreshToken}`;
-  const res = await fetch(url);
-  const data = await res.json();
-  if (data.error) throw new Error(data.error.message);
-  return { access_token: data.access_token, expires_in: data.expires_in };
+  const { url, init } = buildMetaTokenRequest({
+    grant_type: "fb_exchange_token",
+    client_id: appId,
+    client_secret: appSecret,
+    fb_exchange_token: refreshToken,
+  });
+  const res = await fetch(url, init);
+  const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+  const apiError = data["error"] as { message?: string } | undefined;
+  const expiresIn = Number(data["expires_in"]);
+  if (
+    !res.ok ||
+    apiError ||
+    typeof data["access_token"] !== "string" ||
+    !Number.isFinite(expiresIn) ||
+    expiresIn <= 0
+  ) {
+    throw new Error(apiError?.message || `Graph API ${res.status}`);
+  }
+  return { access_token: data["access_token"] as string, expires_in: expiresIn };
 }
 
 export async function getBusinessCatalogs(accessToken: string) {
-  const url = `${GRAPH_URL}/me/accounts?fields=id,name,access_token&access_token=${accessToken}`;
-  const res = await fetch(url);
-  const data = await res.json();
-  if (data.error) throw new Error(data.error.message);
+  const data = await graphGetJson("me/accounts?fields=id,name,access_token", accessToken);
   return data.data ?? [];
 }
 
 export async function getCatalogsForBusiness(businessId: string, accessToken: string) {
-  const url = `${GRAPH_URL}/${businessId}/owned_product_catalogs?fields=id,name&access_token=${accessToken}`;
-  const res = await fetch(url);
-  const data = await res.json();
-  if (data.error) throw new Error(data.error.message);
+  const data = await graphGetJson(
+    `${businessId}/owned_product_catalogs?fields=id,name,access_token`,
+    accessToken,
+  );
   return data.data ?? [];
 }
 

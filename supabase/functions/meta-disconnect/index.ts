@@ -50,20 +50,22 @@ serve(async (req) => {
       return json(404, { error: "Conexão não encontrada" });
     }
 
-    // Best-effort: revoga na Meta antes de apagar o token local. Se a Meta
-    // estiver fora do ar, a desconexão local ainda acontece.
+    // Desconexão local e revogação remota são resultados distintos. A falha da
+    // Meta nunca impede a limpeza local, mas também nunca é chamada de sucesso.
+    const revocationAttemptedAt = new Date().toISOString();
+    let revocationStatus: "revoked" | "failed" | "skipped" = "skipped";
     const credentials = getMetaCredentials();
-    if (credentials) {
-      const token = await decryptMetaToken(conn.facebook_access_token);
-      if (token) {
-        try {
-          await revokeMetaToken(token, credentials.appId, credentials.appSecret);
-        } catch (err) {
-          console.error(
-            "[meta-disconnect] falha ao revogar token:",
-            err instanceof Error ? err.message : "erro desconhecido",
-          );
-        }
+    const token = credentials ? await decryptMetaToken(conn.facebook_access_token) : null;
+    if (credentials && token) {
+      try {
+        const result = await revokeMetaToken(token, credentials.appId, credentials.appSecret);
+        revocationStatus = result.ok ? "revoked" : "failed";
+      } catch (err) {
+        revocationStatus = "failed";
+        console.error(
+          "[meta-disconnect] falha ao revogar token:",
+          err instanceof Error ? err.message : "erro desconhecido",
+        );
       }
     }
 
@@ -80,6 +82,8 @@ serve(async (req) => {
         token_expires_at: new Date(0).toISOString(),
         sync_status: "disconnected",
         last_sync_error: null,
+        remote_revocation_status: revocationStatus,
+        remote_revocation_attempted_at: revocationAttemptedAt,
       })
       .eq("catalog_id", catalogId)
       .eq("user_id", user.id);
@@ -99,13 +103,26 @@ serve(async (req) => {
       items_updated: 0,
       items_deleted: 0,
       items_failed: 0,
-      error_details: [],
+      error_details:
+        revocationStatus === "failed"
+          ? [
+              {
+                code: "remote_revocation_failed",
+                message:
+                  "A autorização foi removida localmente, mas a revogação na Meta falhou. Remova o app em Configurações → Apps e sites.",
+              },
+            ]
+          : [],
       completed_at: new Date().toISOString(),
     });
 
     return json(200, {
       success: true,
-      message: "Desconectado. Produtos no catálogo Meta foram mantidos.",
+      revocation: revocationStatus,
+      message:
+        revocationStatus === "failed"
+          ? "Desconectado, mas não foi possível revogar a autorização na Meta. Remova o app em Configurações → Apps e sites."
+          : "Desconectado. Produtos no catálogo Meta foram mantidos.",
     });
   } catch (err) {
     console.error("[meta-disconnect]", err);

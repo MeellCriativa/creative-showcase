@@ -60,6 +60,16 @@ export const whatsapp = defineNamespace({
     syncError: "Erro na sincronização. Tente novamente.",
     disconnectedToast: "Desconectado. Produtos no catálogo do WhatsApp foram mantidos.",
     disconnectError: "Erro ao desconectar. Tente novamente.",
+    revocationFailedToast:
+      "Desconectado da loja, mas a autorização na Meta não pôde ser revogada. Remova o app em Configurações → Apps e sites.",
+    reviewInfoTitle: "Sobre a conexão e as permissões",
+    reviewInfoText:
+      "A Vitrine Criativa usa o acesso concedido apenas para manter o catálogo da sua loja atualizado. Nada é publicado sem a sua autorização.",
+    permissionCatalog:
+      "Catálogo: ler, criar, atualizar e remover produtos do catálogo conectado ao WhatsApp.",
+    permissionBusiness: "Negócio: identificar o negócio e o catálogo que você escolheu conectar.",
+    syncHint:
+      "Após alterar produtos, use “Sincronizar agora”. Para encerrar o acesso, desconecte aqui e remova o app também nas configurações da sua conta Meta.",
   },
   en: {
     metaTitle: "WhatsApp Business — Vitrine Criativa",
@@ -118,6 +128,16 @@ export const whatsapp = defineNamespace({
     syncError: "Sync failed. Please try again.",
     disconnectedToast: "Disconnected. Products in the WhatsApp catalog were kept.",
     disconnectError: "Could not disconnect. Please try again.",
+    revocationFailedToast:
+      "Disconnected from your store, but the Meta authorization could not be revoked. Remove the app in Settings → Apps and Websites.",
+    reviewInfoTitle: "About the connection and permissions",
+    reviewInfoText:
+      "Vitrine Criativa uses the access you grant only to keep your store catalog up to date. Nothing is published without your authorization.",
+    permissionCatalog:
+      "Catalog: read, create, update, and remove products in the catalog connected to WhatsApp.",
+    permissionBusiness: "Business: identify the business and the catalog you chose to connect.",
+    syncHint:
+      "After changing products, use “Sync now”. To end access, disconnect here and also remove the app in your Meta account settings.",
   },
   es: {
     metaTitle: "WhatsApp Business — Vitrine Criativa",
@@ -178,5 +198,15 @@ export const whatsapp = defineNamespace({
     syncError: "Error en la sincronización. Inténtalo de nuevo.",
     disconnectedToast: "Desconectado. Los productos del catálogo de WhatsApp se mantuvieron.",
     disconnectError: "Error al desconectar. Inténtalo de nuevo.",
+    revocationFailedToast:
+      "Desconectado de la tienda, pero no se pudo revocar la autorización en Meta. Elimina la app en Configuración → Aplicaciones y sitios web.",
+    reviewInfoTitle: "Sobre la conexión y los permisos",
+    reviewInfoText:
+      "Vitrine Criativa usa el acceso que concedes solo para mantener actualizado el catálogo de tu tienda. No se publica nada sin tu autorización.",
+    permissionCatalog:
+      "Catálogo: leer, crear, actualizar y eliminar productos del catálogo conectado a WhatsApp.",
+    permissionBusiness: "Negocio: identificar el negocio y el catálogo que elegiste conectar.",
+    syncHint:
+      "Tras cambiar productos, usa “Sincronizar ahora”. Para cerrar el acceso, desconecta aquí y elimina también la app en la configuración de tu cuenta de Meta.",
   },
 });

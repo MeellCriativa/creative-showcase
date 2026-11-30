@@ -128,6 +128,11 @@ export function getMetaCredentials(): { appId: string; appSecret: string } | nul
   return appId && appSecret ? { appId, appSecret } : null;
 }
 
+/** Número do WhatsApp no formato E.164 exigido pelo fluxo da Meta. */
+export function isValidMetaPhoneNumber(value: string | null | undefined): boolean {
+  return typeof value === "string" && /^\+\d{12,15}$/.test(value);
+}
+
 /** Grava tokens cifrados em repouso. Aceita o formato antigo sem alterá-lo. */
 export async function encryptMetaToken(value: string | null | undefined): Promise<string | null> {
   if (!value) return null;
