@@ -48,7 +48,7 @@ export const whatsapp = defineNamespace({
     reconnect: "Reconectar",
     disconnectTitle: "Desconectar WhatsApp Business?",
     disconnectText:
-      "A autorização será removida, mas os produtos já sincronizados no catálogo do WhatsApp serão mantidos. Você pode reconectar a qualquer momento.",
+      "Sua loja será desconectada. Os produtos já sincronizados serão mantidos no catálogo do WhatsApp. Você pode reconectar a qualquer momento.",
     disconnect: "Desconectar",
     connectedToast: "WhatsApp Business conectado com sucesso!",
     connectError: "Não foi possível conectar. Verifique sua conta Meta e tente novamente.",
@@ -60,6 +60,7 @@ export const whatsapp = defineNamespace({
     syncError: "Erro na sincronização. Tente novamente.",
     disconnectedToast: "Desconectado. Produtos no catálogo do WhatsApp foram mantidos.",
     disconnectError: "Erro ao desconectar. Tente novamente.",
+    revocationSkippedToast: "Loja desconectada. Nenhuma autorização foi revogada na Meta.",
     revocationFailedToast:
       "Desconectado da loja, mas a autorização na Meta não pôde ser revogada. Remova o app em Configurações → Apps e sites.",
     reviewInfoTitle: "Sobre a conexão e as permissões",
@@ -117,7 +118,7 @@ export const whatsapp = defineNamespace({
     reconnect: "Reconnect",
     disconnectTitle: "Disconnect WhatsApp Business?",
     disconnectText:
-      "The authorization will be removed, but products already synced to the WhatsApp catalog will be kept. You can reconnect at any time.",
+      "Your store will be disconnected. Products already synced to the WhatsApp catalog will be kept. You can reconnect at any time.",
     disconnect: "Disconnect",
     connectedToast: "WhatsApp Business connected successfully!",
     connectError: "Could not connect. Check your Meta account and try again.",
@@ -128,6 +129,7 @@ export const whatsapp = defineNamespace({
     syncError: "Sync failed. Please try again.",
     disconnectedToast: "Disconnected. Products in the WhatsApp catalog were kept.",
     disconnectError: "Could not disconnect. Please try again.",
+    revocationSkippedToast: "Store disconnected. No authorization was revoked on Meta.",
     revocationFailedToast:
       "Disconnected from your store, but the Meta authorization could not be revoked. Remove the app in Settings → Apps and Websites.",
     reviewInfoTitle: "About the connection and permissions",
@@ -186,7 +188,7 @@ export const whatsapp = defineNamespace({
     reconnect: "Volver a conectar",
     disconnectTitle: "¿Desconectar WhatsApp Business?",
     disconnectText:
-      "Se eliminará la autorización, pero los productos ya sincronizados en el catálogo de WhatsApp se mantendrán. Puedes volver a conectar en cualquier momento.",
+      "Se desconectará tu tienda. Los productos ya sincronizados se mantendrán en el catálogo de WhatsApp. Puedes volver a conectar en cualquier momento.",
     disconnect: "Desconectar",
     connectedToast: "¡WhatsApp Business conectado con éxito!",
     connectError: "No fue posible conectar. Verifica tu cuenta de Meta e inténtalo de nuevo.",
@@ -198,6 +200,7 @@ export const whatsapp = defineNamespace({
     syncError: "Error en la sincronización. Inténtalo de nuevo.",
     disconnectedToast: "Desconectado. Los productos del catálogo de WhatsApp se mantuvieron.",
     disconnectError: "Error al desconectar. Inténtalo de nuevo.",
+    revocationSkippedToast: "Tienda desconectada. No se revocó ninguna autorización en Meta.",
     revocationFailedToast:
       "Desconectado de la tienda, pero no se pudo revocar la autorización en Meta. Elimina la app en Configuración → Aplicaciones y sitios web.",
     reviewInfoTitle: "Sobre la conexión y los permisos",

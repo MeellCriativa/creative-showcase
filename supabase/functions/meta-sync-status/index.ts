@@ -65,8 +65,8 @@ serve(async (req) => {
     }
 
     return json(200, { logs: logs ?? [], mapping_stats: stats });
-  } catch (err) {
-    console.error("[meta-sync-status]", err);
+  } catch {
+    console.error("[meta-sync-status] internal error");
     return json(500, { error: "Internal error" });
   }
 });

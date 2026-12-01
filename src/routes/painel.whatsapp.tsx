@@ -154,6 +154,8 @@ function WhatsAppPage() {
       onSuccess: (data: { revocation?: string }) => {
         if (data?.revocation === "failed") {
           toast.warning(t("whatsapp.revocationFailedToast"));
+        } else if (data?.revocation === "skipped") {
+          toast.info(t("whatsapp.revocationSkippedToast"));
         } else {
           toast.success(t("whatsapp.disconnectedToast"));
         }
@@ -269,6 +271,40 @@ function WhatsAppPage() {
           </button>
         </div>
 
+        {showDisconnectConfirm && (
+          <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-5">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={t("whatsapp.disconnectTitle")}
+              className="w-full max-w-sm rounded-2xl bg-card p-6 space-y-4 shadow-xl"
+            >
+              <p className="font-semibold text-foreground">{t("whatsapp.disconnectTitle")}</p>
+              <p className="text-sm text-muted-foreground">{t("whatsapp.disconnectText")}</p>
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  onClick={() => setShowDisconnectConfirm(false)}
+                  className="flex-1 rounded-xl border border-border px-4 py-2.5 text-sm font-medium"
+                >
+                  {t("common.cancel")}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDisconnect}
+                  disabled={disconnectMeta.isPending}
+                  className="flex-1 rounded-xl bg-red-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-600 disabled:opacity-60"
+                >
+                  {disconnectMeta.isPending ? (
+                    <Loader2 className="mx-auto size-4 animate-spin" />
+                  ) : (
+                    t("whatsapp.disconnect")
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
         {syncLogs && syncLogs.length > 0 && (
           <div className="rounded-2xl border border-border p-5 space-y-3">
             <p className="text-sm font-semibold text-foreground">{t("whatsapp.history")}</p>
@@ -411,36 +447,6 @@ function WhatsAppPage() {
         </ul>
         <p className="text-xs leading-relaxed text-muted-foreground">{t("whatsapp.syncHint")}</p>
       </div>
-
-      {showDisconnectConfirm && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-5">
-          <div className="w-full max-w-sm rounded-2xl bg-card p-6 space-y-4 shadow-xl">
-            <p className="font-semibold text-foreground">{t("whatsapp.disconnectTitle")}</p>
-            <p className="text-sm text-muted-foreground">{t("whatsapp.disconnectText")}</p>
-            <div className="flex gap-3">
-              <button
-                type="button"
-                onClick={() => setShowDisconnectConfirm(false)}
-                className="flex-1 rounded-xl border border-border px-4 py-2.5 text-sm font-medium"
-              >
-                {t("common.cancel")}
-              </button>
-              <button
-                type="button"
-                onClick={handleDisconnect}
-                disabled={disconnectMeta.isPending}
-                className="flex-1 rounded-xl bg-red-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-600 disabled:opacity-60"
-              >
-                {disconnectMeta.isPending ? (
-                  <Loader2 className="mx-auto size-4 animate-spin" />
-                ) : (
-                  t("whatsapp.disconnect")
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

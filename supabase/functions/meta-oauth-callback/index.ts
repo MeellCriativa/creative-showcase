@@ -8,7 +8,6 @@ import {
 } from "../_shared/meta-rate-limit.ts";
 import { buildMetaTokenRequest } from "../_shared/meta-token-request.ts";
 import {
-  decryptMetaToken,
   encryptMetaToken,
   getMetaCredentials,
   getMetaRedirectUri,
@@ -44,7 +43,7 @@ async function exchangeCode(
   const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   const apiError = data["error"] as { message?: string } | undefined;
   if (!res.ok || apiError || typeof data["access_token"] !== "string") {
-    console.error("[meta-oauth-callback] falha ao trocar código:", apiError?.message || res.status);
+    console.error("[meta-oauth-callback] falha ao trocar código:", res.status);
     return null;
   }
   return data["access_token"];
@@ -74,10 +73,7 @@ async function exchangeLongLivedToken(
     expiresIn <= 0
   ) {
     // Nunca persistir o token de curta duração como se fosse de longa duração.
-    console.error(
-      "[meta-oauth-callback] falha ao obter token de longa duração:",
-      apiError?.message || res.status,
-    );
+    console.error("[meta-oauth-callback] falha ao obter token de longa duração:", res.status);
     return null;
   }
   return {
@@ -134,7 +130,7 @@ serve(async (req) => {
       },
     );
     if (rateLimitError) {
-      console.error("[meta-oauth-callback] rate limit error:", rateLimitError);
+      console.error("[meta-oauth-callback] rate limit error");
       if (isMissingMetaSchema(rateLimitError)) {
         return json(503, {
           error: "A proteção do OAuth da Meta ainda não foi aplicada no banco. Contate o suporte.",
@@ -143,7 +139,10 @@ serve(async (req) => {
       return json(500, { error: "Não foi possível validar a autorização." });
     }
     const decision = Array.isArray(rateLimit) ? rateLimit[0] : rateLimit;
-    if (decision && decision.allowed === false) {
+    if (typeof decision?.allowed !== "boolean") {
+      return json(503, { error: "Não foi possível validar a autorização." });
+    }
+    if (!decision.allowed) {
       // Resposta genérica: não revela qual escopo bloqueou nem o IP do ator.
       const retryAfter = Math.max(1, Math.ceil(Number(decision.retry_after_seconds) || 60));
       return json(
@@ -151,6 +150,7 @@ serve(async (req) => {
         { error: "Muitas tentativas de conexão. Aguarde alguns minutos." },
         {
           "Retry-After": String(retryAfter),
+          "Access-Control-Expose-Headers": "Retry-After",
         },
       );
     }
@@ -160,7 +160,7 @@ serve(async (req) => {
       { p_state_hash: await hashMetaOAuthState(state) },
     );
     if (consumeError) {
-      console.error("[meta-oauth-callback] consume state error:", consumeError);
+      console.error("[meta-oauth-callback] consume state error");
       if (isMissingMetaSchema(consumeError)) {
         return json(503, {
           error: "A proteção do OAuth da Meta ainda não foi aplicada no banco. Contate o suporte.",
@@ -203,11 +203,8 @@ serve(async (req) => {
     try {
       meData = await graphGetJson("me?fields=id,name", longToken.accessToken);
       bizData = await graphGetJson("me/businesses?fields=id,name", longToken.accessToken);
-    } catch (err) {
-      console.error(
-        "[meta-oauth-callback] falha ao consultar conta Meta:",
-        err instanceof Error ? err.message : "erro desconhecido",
-      );
+    } catch {
+      console.error("[meta-oauth-callback] falha ao consultar conta Meta");
       return json(400, { error: "Não foi possível ler sua conta Meta. Tente novamente." });
     }
 
@@ -234,11 +231,8 @@ serve(async (req) => {
         if (Array.isArray(catData["data"])) {
           catalogs = catData["data"] as Array<Record<string, unknown>>;
         }
-      } catch (err) {
-        console.error(
-          "[meta-oauth-callback] falha ao listar catálogos:",
-          err instanceof Error ? err.message : "erro desconhecido",
-        );
+      } catch {
+        console.error("[meta-oauth-callback] falha ao listar catálogos");
         continue;
       }
       if (catalogs.length > 0) {
@@ -273,11 +267,11 @@ serve(async (req) => {
 
     const { data: existingConn, error: lookupError } = await admin
       .from("meta_catalog_connections")
-      .select("phone_number, facebook_access_token")
+      .select("phone_number")
       .eq("catalog_id", catalogId)
       .maybeSingle();
     if (lookupError) {
-      console.error("[meta-oauth-callback] lookup error:", lookupError);
+      console.error("[meta-oauth-callback] lookup error");
       return json(500, { error: "Não foi possível salvar a conexão com a Meta." });
     }
 
@@ -301,13 +295,15 @@ serve(async (req) => {
         catalog_id_meta: bestCatalogIdMeta,
         catalog_name: bestCatalogName,
         sync_status: "connected",
+        remote_revocation_status: null,
+        remote_revocation_attempted_at: null,
         last_sync_error: null,
         phone_number: existingConn?.phone_number || null,
       },
       { onConflict: "catalog_id" },
     );
     if (upsertError) {
-      console.error("[meta-oauth-callback] upsert error:", upsertError);
+      console.error("[meta-oauth-callback] upsert error");
       if (isMetaUniqueViolation(upsertError)) {
         return json(409, {
           error: "Este catálogo da Meta já está conectado a outra loja.",
@@ -321,7 +317,7 @@ serve(async (req) => {
       .update({ meta_catalog_connected: true })
       .eq("id", catalogId);
     if (catalogUpdateError) {
-      console.error("[meta-oauth-callback] catalog update error:", catalogUpdateError);
+      console.error("[meta-oauth-callback] catalog update error");
     }
 
     // Usado pelo frontend para invalidar o cache: `state` não é mais o catalog_id.
@@ -332,8 +328,8 @@ serve(async (req) => {
       catalog_name: bestCatalogName,
       facebook_user_name: facebookUserName,
     });
-  } catch (err) {
-    console.error("[meta-oauth-callback]", err);
+  } catch {
+    console.error("[meta-oauth-callback] internal error");
     return json(500, { error: "Internal error" });
   }
 });

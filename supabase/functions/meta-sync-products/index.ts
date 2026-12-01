@@ -69,7 +69,7 @@ async function ensureAccessToken(
       throw new Error("Não foi possível proteger o token renovado da Meta.");
     }
     const nextExpiresAt = new Date(Date.now() + refreshed.expires_in * 1000).toISOString();
-    await admin
+    const { error: saveError } = await admin
       .from("meta_catalog_connections")
       .update({
         facebook_access_token: stored,
@@ -77,8 +77,9 @@ async function ensureAccessToken(
         token_expires_at: nextExpiresAt,
       })
       .eq("catalog_id", catalogId);
+    if (saveError) throw new Error("Não foi possível salvar o token renovado.");
     return refreshed.access_token;
-  } catch (err) {
+  } catch {
     await admin
       .from("meta_catalog_connections")
       .update({
@@ -86,10 +87,7 @@ async function ensureAccessToken(
         last_sync_error: "Autorização da Meta expirada. Reconecte a loja.",
       })
       .eq("catalog_id", catalogId);
-    console.error(
-      "[meta-sync-products] falha ao renovar token:",
-      err instanceof Error ? err.message : "erro desconhecido",
-    );
+    console.error("[meta-sync-products] falha ao renovar token");
     throw new Error("A conexão com a Meta expirou. Reconecte para sincronizar.");
   }
 }
@@ -141,11 +139,16 @@ serve(async (req) => {
       return json(409, { error: "Já existe uma sincronização em andamento." });
     }
 
-    await admin
+    const { data: claimed, error: claimError } = await admin
       .from("meta_catalog_connections")
       .update({ sync_status: "syncing", last_sync_error: null })
       .eq("catalog_id", catalogId)
-      .eq("user_id", user.id);
+      .eq("user_id", user.id)
+      .eq("updated_at", conn.updated_at)
+      .select("id")
+      .maybeSingle();
+    if (claimError) return json(503, { error: "Não foi possível iniciar a sincronização." });
+    if (!claimed) return json(409, { error: "A conexão mudou. Atualize a página." });
 
     const logEntry = {
       catalog_id: catalogId,
@@ -172,15 +175,16 @@ serve(async (req) => {
       const catalogUrl = `${vitrineUrl}/c/${catalog?.slug}`;
       const storeName = catalog?.store_name || "Vitrine Criativa";
 
-      const { data: products } = await admin
+      const { data: products, error: productsError } = await admin
         .from("products")
         .select("id, name, description, price, sale_price, images, available")
         .eq("catalog_id", catalogId);
 
-      const { data: existingMappings } = await admin
+      const { data: existingMappings, error: mappingsError } = await admin
         .from("meta_product_mapping")
         .select("product_id, meta_retailer_id, sync_state")
         .eq("catalog_id", catalogId);
+      if (productsError || mappingsError) throw new Error("Falha na leitura do catálogo.");
 
       const mappingByProductId = new Map((existingMappings ?? []).map((m) => [m.product_id, m]));
 
@@ -226,7 +230,7 @@ serve(async (req) => {
         if (mappingError) {
           logEntry.error_details.push({
             retailer_id: `vc-${product.id}`,
-            message: mappingError.message,
+            message: "Falha ao registrar produto.",
           });
         }
       }
@@ -240,10 +244,7 @@ serve(async (req) => {
       }
 
       const batchErrors: string[] = [];
-      for (const [operation, requests] of [
-        ["create_update", [...toCreate, ...toUpdate]],
-        ["delete", toDelete],
-      ] as const) {
+      for (const requests of [[...toCreate, ...toUpdate], toDelete]) {
         if (requests.length === 0) continue;
         for (const batch of chunk(requests, 5000)) {
           const result = await batchWithRetry(conn.catalog_id_meta, accessToken, batch);
@@ -329,9 +330,11 @@ serve(async (req) => {
         items_failed: logEntry.items_failed,
       });
     } catch (syncErr) {
-      console.error("[meta-sync-products] sync error:", syncErr);
-      const errorMsg = syncErr instanceof Error ? syncErr.message : "Sync failed";
-      const expired = /expir|reconecte|autorização/i.test(errorMsg);
+      console.error("[meta-sync-products] sync error");
+      const expired =
+        syncErr instanceof Error &&
+        syncErr.message === "A conexão com a Meta expirou. Reconecte para sincronizar.";
+      const errorMsg = expired ? syncErr.message : "Falha ao sincronizar o catálogo com a Meta.";
 
       logEntry.status = "failed";
       logEntry.error_details = [{ message: errorMsg }];
@@ -364,8 +367,8 @@ serve(async (req) => {
 
       return json(500, { error: errorMsg });
     }
-  } catch (err) {
-    console.error("[meta-sync-products]", err);
+  } catch {
+    console.error("[meta-sync-products] internal error");
     return json(500, { error: "Internal error" });
   }
 });

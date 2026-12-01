@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { revokeMetaToken } from "../supabase/functions/_shared/meta-revocation.ts";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -202,20 +203,49 @@ test("callback aplica o limite antes de consumir o state e responde de forma gen
 
 test("desconexão distingue revogação remota de limpeza local", () => {
   const disconnect = read("supabase/functions/meta-disconnect/index.ts");
-  assert.match(disconnect, /revocationStatus = result\.ok \? "revoked" : "failed"/);
+  const sql = read("supabase/migrations/20261201000000_meta_validation.sql");
   assert.match(disconnect, /revocationStatus: "revoked" \| "failed" \| "skipped"/);
-  assert.match(disconnect, /remote_revocation_status: revocationStatus/);
-  assert.match(disconnect, /remote_revocation_attempted_at/);
-  assert.match(disconnect, /revocation: revocationStatus/);
-  assert.match(disconnect, /remote_revocation_failed/);
+  assert.match(disconnect, /p_revocation: revocationStatus/);
+  assert.match(sql, /remote_revocation_status = p_revocation/);
+  assert.match(sql, /remote_revocation_attempted_at/);
+  assert.match(disconnect, /revocation: saved/);
+  assert.match(sql, /remote_revocation_failed/);
   assert.doesNotMatch(disconnect, /facebook_access_token: token/);
   const response = disconnect.match(/return json\(200, \{[\s\S]*?\n {4}\}\);/)?.[0] ?? "";
   assert.ok(response);
   assert.doesNotMatch(response, /access_token/i);
+});
 
-  const api = read("supabase/functions/_shared/meta-api.ts");
-  assert.match(api, /Promise<MetaRevokeResult>/);
-  assert.match(api, /return \{ ok: res\.ok, status: res\.status \}/);
+test("revogação exige confirmação explícita da Graph; erros e respostas ambíguas falham", async () => {
+  for (const [status, body, expected] of [
+    [200, "true", true],
+    [200, '{"success":true}', true],
+    [200, "false", false],
+    [200, '{"error":{}}', false],
+    [200, "", false],
+    [503, "true", false],
+  ] as const) {
+    const calls: Request[] = [];
+    const revoked = await revokeMetaToken(
+      "https://graph.invalid/v23.0",
+      "fixture",
+      async (url, init) => {
+        calls.push(new Request(url, init));
+        return new Response(body, { status });
+      },
+    );
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].method, "DELETE");
+    assert.equal(calls[0].url, "https://graph.invalid/v23.0/me/permissions");
+    assert.equal(calls[0].headers.get("Authorization"), "Bearer fixture");
+    assert.equal(revoked, expected);
+  }
+  assert.equal(
+    await revokeMetaToken("https://graph.invalid", "fixture", async () => {
+      throw new Error();
+    }),
+    false,
+  );
 });
 
 test("painel explica permissões e avisa quando a revogação remota falhou", () => {

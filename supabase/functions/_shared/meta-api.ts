@@ -3,7 +3,7 @@ import { buildMetaTokenRequest } from "./meta-token-request.ts";
 import { sanitizeForMeta, truncateForMeta } from "./meta-text.ts";
 
 const META_API_VERSION = Deno.env.get("META_CATALOG_API_VERSION") || "v23.0";
-const GRAPH_URL = `https://graph.facebook.com/${META_API_VERSION}`;
+export const GRAPH_URL = `https://graph.facebook.com/${META_API_VERSION}`;
 
 export function getSupabaseAdmin() {
   return createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -30,38 +30,9 @@ export async function graphGetJson(
   const data = (await res.json()) as Record<string, unknown>;
   const apiError = data["error"] as { message?: string } | undefined;
   if (!res.ok || apiError) {
-    throw new Error(apiError?.message || `Graph API ${res.status}`);
+    throw new Error(`Graph API ${res.status}`);
   }
   return data;
-}
-
-export type MetaRevokeResult = { ok: boolean; status: number };
-
-/**
- * Revoga a autorização na Meta quando o lojista desconecta a loja.
- * Devolve o resultado em vez de engolir a falha: o chamador precisa saber se
- * pode afirmar que a revogação remota aconteceu. Nunca registra o token.
- */
-export async function revokeMetaToken(
-  accessToken: string,
-  appId: string,
-  appSecret: string,
-): Promise<MetaRevokeResult> {
-  const body = new URLSearchParams({
-    client_id: appId,
-    client_secret: appSecret,
-    token: accessToken,
-  });
-  const res = await fetch(`${GRAPH_URL}/oauth/revoke`, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body,
-  });
-  if (!res.ok) {
-    // Só o código HTTP é registrado: a resposta pode ecoar dados do token.
-    console.error("[meta-api] revoke falhou com status", res.status);
-  }
-  return { ok: res.ok, status: res.status };
 }
 
 export async function refreshLongLivedToken(
@@ -86,7 +57,7 @@ export async function refreshLongLivedToken(
     !Number.isFinite(expiresIn) ||
     expiresIn <= 0
   ) {
-    throw new Error(apiError?.message || `Graph API ${res.status}`);
+    throw new Error(`Graph API ${res.status}`);
   }
   return { access_token: data["access_token"] as string, expires_in: expiresIn };
 }
@@ -165,7 +136,7 @@ export async function sendBatch(
     body: new TextEncoder().encode(JSON.stringify({ item_type: "PRODUCT_ITEM", requests })),
   });
   const data = await res.json();
-  if (data.error) throw new Error(data.error.message);
+  if (!res.ok || data.error) throw new Error(`Graph API ${Number(data.error?.code) || res.status}`);
   return data;
 }
 
@@ -199,7 +170,9 @@ export function collectBatchErrors(value: unknown, out: string[] = []): string[]
   }
   const record = asRecord(value);
   if (!record) return out;
-  if (typeof record["message"] === "string") out.push(record["message"]);
+  if (typeof record["message"] === "string") {
+    out.push(`Validação da Meta (código ${Number(record["code"]) || "indisponível"}).`);
+  }
   for (const key of ["errors", "error", "validation_status"]) {
     if (record[key] !== undefined) collectBatchErrors(record[key], out);
   }
@@ -235,7 +208,7 @@ export async function waitForBatch(
       return { status, errors };
     }
     if (["failed", "error", "canceled", "cancelled"].includes(status) || errors.length > 0) {
-      throw new Error(errors[0] || `Lote da Meta terminou com status ${status || "inválido"}`);
+      throw new Error(errors[0] || "Falha ao confirmar o lote na Meta.");
     }
   }
 

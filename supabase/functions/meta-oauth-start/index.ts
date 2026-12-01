@@ -75,7 +75,7 @@ serve(async (req) => {
       expires_at: new Date(stateData.expiresAt).toISOString(),
     });
     if (stateError) {
-      console.error("[meta-oauth-start] state save error:", stateError);
+      console.error("[meta-oauth-start] state save error");
       if (isMissingMetaSchema(stateError)) {
         return json(503, {
           error: "A proteção do OAuth da Meta ainda não foi aplicada no banco. Contate o suporte.",
@@ -91,7 +91,7 @@ serve(async (req) => {
         .eq("catalog_id", catalogId)
         .maybeSingle();
       if (lookupError) {
-        console.error("[meta-oauth-start] connection lookup error:", lookupError);
+        console.error("[meta-oauth-start] connection lookup error");
         return json(500, {
           error: "Não foi possível salvar o número do WhatsApp. Tente novamente.",
         });
@@ -122,7 +122,7 @@ serve(async (req) => {
         phoneSaveError = insert.error;
       }
       if (phoneSaveError) {
-        console.error("[meta-oauth-start] phone save error:", phoneSaveError);
+        console.error("[meta-oauth-start] phone save error");
         return json(500, {
           error: "Não foi possível salvar o número do WhatsApp. Tente novamente.",
         });
@@ -140,8 +140,8 @@ serve(async (req) => {
     const oauthUrl = `https://www.facebook.com/${apiVersion}/dialog/oauth?${params.toString()}`;
 
     return json(200, { url: oauthUrl });
-  } catch (err) {
-    console.error("[meta-oauth-start]", err);
+  } catch {
+    console.error("[meta-oauth-start] internal error");
     return json(500, { error: "Internal error" });
   }
 });

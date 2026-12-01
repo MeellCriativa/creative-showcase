@@ -202,7 +202,11 @@ test("desconexão revoga a autorização na Meta antes de apagar o token local",
   const disconnect = read("supabase/functions/meta-disconnect/index.ts");
   assert.match(disconnect, /revokeMetaToken\(/);
   assert.match(disconnect, /decryptMetaToken\(/);
-  assert.match(disconnect, /facebook_access_token: ..,/);
+  assert.match(disconnect, /finish_meta_disconnect/);
+  assert.match(
+    read("supabase/migrations/20261201000000_meta_validation.sql"),
+    /facebook_access_token = ''/,
+  );
 });
 
 test("painel trata erro do OAuth e não repete a troca de código", () => {
