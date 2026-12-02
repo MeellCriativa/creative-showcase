@@ -184,18 +184,25 @@ test("callbacks não confiam em catalog_id do cliente nem devolvem tokens", () =
   assert.doesNotMatch(connectionQuery, /\.select\(."\\\*".\)/);
 });
 
-test("sincronização espera o lote, propaga DELETE e registra erros por item", () => {
+test("sincronização só conclui após a confirmação de handles/finished da Meta", () => {
+  const batch = read("supabase/functions/_shared/meta-batch.ts");
+  assert.match(batch, /export async function confirmMetaBatch/);
+  assert.match(batch, /result\.handles/);
+  assert.match(batch, /status === "finished"/);
+  assert.match(batch, /ids_of_invalid_requests/);
+  assert.match(batch, /A Meta não confirmou a ingestão do lote/);
+
   const shared = read("supabase/functions/_shared/meta-api.ts");
-  assert.match(shared, /export async function waitForBatch/);
   assert.match(shared, /check_batch_request_status\?handle=\$\{encodeURIComponent\(handle\)\}/);
   assert.match(shared, /Authorization: `Bearer \$\{accessToken\}`/);
-  assert.match(shared, /export function collectBatchErrors/);
 
   const sync = read("supabase/functions/meta-sync-products/index.ts");
-  assert.match(sync, /toDelete\.push\(\{ method: .DELETE./);
-  assert.match(sync, /waitForBatch\(/);
+  assert.match(sync, /toDelete|deleteRequests/);
+  assert.match(sync, /confirmMetaBatch\(/);
+  assert.match(sync, /metaPages</);
   assert.match(sync, /items_failed/);
-  assert.match(sync, /sync_status: .syncing./);
+  assert.match(sync, /sync_status: "syncing"/);
+  assert.doesNotMatch(sync, /items_failed > 0 \? 0 :/);
 });
 
 test("desconexão revoga a autorização na Meta antes de apagar o token local", () => {
@@ -246,14 +253,14 @@ test("páginas de privacidade e exclusão são públicas e traduzidas", () => {
 });
 
 test("troca e renovação de token mantêm segredos fora da URL", async () => {
-  await withEnv({ ...secrets, META_CATALOG_API_VERSION: "v23.0" }, () => {
+  await withEnv({ ...secrets, META_CATALOG_API_VERSION: "v25.0" }, () => {
     const { url, init } = buildMetaTokenRequest({
       grant_type: "fb_exchange_token",
       client_id: secrets.META_APP_ID,
       client_secret: secrets.META_APP_SECRET,
       fb_exchange_token: "EAAQtokenDeTeste",
     });
-    assert.equal(url, "https://graph.facebook.com/v23.0/oauth/access_token");
+    assert.equal(url, "https://graph.facebook.com/v25.0/oauth/access_token");
     assert.doesNotMatch(url, /client_secret|fb_exchange_token|EAAQtokenDeTeste/);
     assert.equal(init.method, "POST");
     assert.equal(init.headers["Content-Type"], "application/x-www-form-urlencoded");

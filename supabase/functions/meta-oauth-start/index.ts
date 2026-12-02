@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.208.0/http/server.ts";
 import { corsHeaders } from "../_shared/cors.ts";
 import { verifyUser, getSupabaseAdmin } from "../_shared/meta-api.ts";
+import { getMetaApiVersion } from "../_shared/meta-token-request.ts";
 import {
   createMetaOAuthState,
   getMetaCredentials,
@@ -129,7 +130,7 @@ serve(async (req) => {
       }
     }
 
-    const apiVersion = Deno.env.get("META_CATALOG_API_VERSION") || "v23.0";
+    const apiVersion = getMetaApiVersion();
     const params = new URLSearchParams({
       client_id: credentials.appId,
       redirect_uri: getMetaRedirectUri(),

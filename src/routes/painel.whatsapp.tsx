@@ -135,6 +135,14 @@ function WhatsAppPage() {
     if (!catalogId) return;
     syncProducts.mutate(undefined, {
       onSuccess: (data) => {
+        if (data.items_failed > 0) {
+          toast.warning(
+            t("whatsapp.syncPartialToast", {
+              failed: formatNumber(data.items_failed),
+            }),
+          );
+          return;
+        }
         toast.success(
           t("whatsapp.syncDoneToast", {
             created: formatNumber(data.items_created),

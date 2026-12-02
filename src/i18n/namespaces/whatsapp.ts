@@ -23,6 +23,8 @@ export const whatsapp = defineNamespace({
     operationDisconnect: "Desconexão",
     syncResult: "{{created}} criados, {{updated}} atualizados",
     syncDoneToast: "Sincronização concluída: {{created}} criados, {{updated}} atualizados",
+    syncPartialToast:
+      "Sincronização parcial: {{failed}} item(ns) não foram confirmados pela Meta. Tente novamente.",
     subtitle:
       "Conecte seu WhatsApp Business para que os produtos do seu catálogo apareçam automaticamente na vitrine do WhatsApp.",
     newsTitle: "Como funciona",
@@ -93,6 +95,8 @@ export const whatsapp = defineNamespace({
     operationDisconnect: "Disconnection",
     syncResult: "{{created}} created, {{updated}} updated",
     syncDoneToast: "Sync complete: {{created}} created, {{updated}} updated",
+    syncPartialToast:
+      "Partial sync: {{failed}} item(s) were not confirmed by Meta. Please try again.",
     subtitle:
       "Connect your WhatsApp Business so your catalog products show up automatically in the WhatsApp storefront.",
     newsTitle: "How it works",
@@ -162,6 +166,8 @@ export const whatsapp = defineNamespace({
     operationDisconnect: "Desconexión",
     syncResult: "{{created}} creados, {{updated}} actualizados",
     syncDoneToast: "Sincronización completada: {{created}} creados, {{updated}} actualizados",
+    syncPartialToast:
+      "Sincronización parcial: {{failed}} elemento(s) no fueron confirmados por Meta. Inténtalo de nuevo.",
     subtitle:
       "Conecta tu WhatsApp Business para que los productos de tu catálogo aparezcan automáticamente en la vitrina de WhatsApp.",
     newsTitle: "Cómo funciona",
