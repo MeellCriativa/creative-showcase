@@ -122,7 +122,8 @@ test("blur da capa volta a ficar atrás do avatar sem cobrir o círculo", () => 
 
 test("botão flutuante do carrinho fica no topo, abaixo do seletor de idioma", () => {
   const catalog = read("src/routes/c.$slug.tsx");
-  assert.match(catalog, /cart-bump btn-elevated fixed right-4 top-14 z-40/);
+  const styles = read("src/styles.css");
+  assert.match(catalog, /cart-cta btn-elevated fixed right-4 top-14 z-40/);
   assert.doesNotMatch(catalog, /cart-bump btn-elevated fixed bottom-6/);
   // O rodapé com os termos não precisa mais de espaço reservado ao botão.
   assert.doesNotMatch(catalog, /app-shell pb-28/);
@@ -131,4 +132,21 @@ test("botão flutuante do carrinho fica no topo, abaixo do seletor de idioma", (
     catalog,
     /pointer-events-none fixed inset-x-0 top-0 z-40 flex justify-end px-4 pt-3/,
   );
+});
+
+test("botão do carrinho tem brilho dinâmico e halo na cor da loja", () => {
+  const catalog = read("src/routes/c.$slug.tsx");
+  const styles = read("src/styles.css");
+  // Faixa de luz que atravessa o botão.
+  assert.match(styles, /\.cart-cta::after \{[\s\S]*cart-cta-sheen 3\.4s/);
+  assert.match(styles, /@keyframes cart-cta-sheen/);
+  // Halo pulsante na cor principal da loja.
+  assert.match(styles, /@keyframes cart-cta-glow/);
+  assert.match(styles, /var\(--cart-glow, var\(--primary-glow\)\)/);
+  assert.match(catalog, /"--cart-glow": `\$\{primary\}66`/);
+  // Quem prefere menos movimento não recebe as animações.
+  assert.match(styles, /\.cart-cta \{ animation: none; \}/);
+  assert.match(styles, /\.cart-cta::after \{ animation: none; \}/);
+  // A classe não pode fixar `position`, senão derruba o `fixed` do Tailwind.
+  assert.doesNotMatch(styles, /\.cart-cta \{[^}]*position:/);
 });
