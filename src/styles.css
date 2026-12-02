@@ -222,8 +222,72 @@
   50% { transform: scale(1.18); }
 }
 
-.cart-bump {
-  animation: cart-bump 300ms ease;
+/* ── CTA do carrinho da vitrine: brilho que atravessa + halo pulsante ──
+   Combina o "pulinho" ao entrar no carrinho com uma faixa de luz que
+   cruza o botão (::after) e um halo na cor principal da loja. */
+.cart-cta {
+  overflow: hidden;
+  isolation: isolate;
+  animation:
+    cart-bump 300ms ease,
+    cart-cta-glow 3.4s ease-in-out infinite;
+}
+
+.cart-cta::after {
+  content: "";
+  position: absolute;
+  top: -25%;
+  bottom: -25%;
+  left: -60%;
+  width: 42%;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgb(255 255 255 / 0.06) 28%,
+    rgb(255 255 255 / 0.72) 50%,
+    rgb(255 255 255 / 0.06) 72%,
+    transparent 100%
+  );
+  transform: translateX(-170%) skewX(-16deg);
+  animation: cart-cta-sheen 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes cart-cta-sheen {
+  0%, 12% {
+    transform: translateX(-170%) skewX(-16deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  62% {
+    transform: translateX(430%) skewX(-16deg);
+    opacity: 1;
+  }
+  72%, 100% {
+    transform: translateX(430%) skewX(-16deg);
+    opacity: 0;
+  }
+}
+
+@keyframes cart-cta-glow {
+  0%, 100% {
+    box-shadow:
+      0 2px 4px rgb(0 0 0 / 0.14),
+      0 8px 20px -8px var(--cart-glow, var(--primary-glow)),
+      0 0 18px 0 transparent;
+  }
+  50% {
+    box-shadow:
+      0 2px 4px rgb(0 0 0 / 0.1),
+      0 16px 34px -8px var(--cart-glow, var(--primary-glow)),
+      0 0 26px 6px var(--cart-glow, var(--primary-glow));
+  }
+}
+
+.cart-cta:active {
+  animation: none;
 }
 
 /* ── Shimmer / glint effect for CTA buttons ── */
@@ -278,7 +342,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .btn-float { animation: none; }
-  .cart-bump { animation: none; }
+  .cart-cta { animation: none; }
+  .cart-cta::after { animation: none; }
   .btn-shimmer::after { animation: none; }
   .whatsapp-float { animation: none; }
 }

@@ -1678,8 +1678,13 @@ function PublicCatalog() {
         <button
           key={cartBump}
           onClick={() => setCartOpen(true)}
-          className="cart-bump btn-elevated fixed right-4 top-14 z-40 flex items-center gap-3 rounded-full px-5 py-4 text-white shadow-xl"
-          style={{ background: loadedCatalog.primary_color ?? "#8b5cf6" }}
+          className="cart-cta btn-elevated fixed right-4 top-14 z-40 flex items-center gap-3 rounded-full px-5 py-4 text-white shadow-xl"
+          style={
+            {
+              background: primary,
+              "--cart-glow": `${primary}66`,
+            } as React.CSSProperties
+          }
         >
           <CartIcon style={loadedCatalog.cart_style ?? "carrinho"} className="size-5" />
           <span className="text-sm font-semibold">{tp("common.itemsCount", count)}</span>
