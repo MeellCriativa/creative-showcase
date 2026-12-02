@@ -27,6 +27,7 @@
 - User runs SQL manually in Supabase SQL Editor (small blocks; Node.removeChild browser bug)
 - PowerShell: cannot use `&&`; use `; if ($?)`; no `head` — use `Select-Object -First N`
 - User requires: always commit and push without asking
+- **Cadastros de vitrines em produção**: para toda nova vitrine que o usuário pedir para cadastrar, ativar o plano **Vitalício** (`catalogs.plan = 'vitalicio'`) e confirmar o plano no cadastro antes de entregar o acesso. Não é necessário perguntar o plano a cada novo pedido.
 - **PAINEL — manter PERMANENTEMENTE (decisão do usuário, 19/11/2026)**: o `/painel` deve SEMPRE conter (1) o campo **"Editar link da loja"** com o prefixo `/c/` e o botão **Salvar** no card "Link da minha loja", e (2) o card **"Moeda principal da loja"** com `CurrencyPicker` + botão Salvar **logo acima do atalho "Conversor de moedas"**. Restaurados do commit `16e37d1` em `src/routes/painel.index.tsx` (com chaves i18n em `panel.ts`). Não remover, não mover de lugar e não substituir por controle equivalente em Personalizar. Qualquer alteração futura no painel deve preservar esses dois recursos.
 - **Push auth gotcha**: `gh` is logged in as `geansilveiraprodartivs-tech` (no push rights) and its credential helper overrides git. A plain `git push` fails 403. Push with the `agendacreator-pro` credential stored in Windows Credential Manager: `git -c credential.https://github.com.helper=manager push https://agendacreator-pro@github.com/MeellCriativa/creative-showcase.git main`
 - **Melhor Envio tokens**: `status` now validates/refreshes the token; any call (incl. public `quote`) auto-refreshes if within the 45d refresh window. If a store is fully idle >45d both tokens die → owner must reconnect OAuth in `/painel/envio` (panel shows "Conexão expirada"). On refresh failure the account is auto-marked `connected=false`.
@@ -104,5 +105,4 @@
 11. **(User, com autorização explícita)** Aplicar os 3 blocos de `supabase/fixes/blocos_meta_live/` em produção; publicar as 5 funções Meta sem alterar secrets; fazer build/deploy do worker; validar conexão existente da `meell-criativa` e token antigo em texto puro antes de mexer no app Meta.
 12. **(User)** No App Dashboard: Business Verification, App Purpose = Clients, Privacy Policy `/privacidade`, exclusão `/exclusao-de-dados`, redirect exato `/painel/whatsapp`, App Review pedindo Advanced Access de `catalog_management` e `business_management`. **Não adicionar contas de clientes como tester nem reutilizar token do administrador.**
 13. **(Gate de liberação)** Só considerar liberado após aprovação + teste real com conta Facebook externa, sem papel no app e de outro business: OAuth → sync → produto visível no catálogo do WhatsApp, sem interromper a conexão atual.
-
 
