@@ -119,3 +119,16 @@ test("blur da capa volta a ficar atrás do avatar sem cobrir o círculo", () => 
   // O avatar continua inteiro abaixo da capa.
   assert.equal(catalog.split("mt-2 flex items-end gap-3").length - 1, 2);
 });
+
+test("botão flutuante do carrinho fica no topo, abaixo do seletor de idioma", () => {
+  const catalog = read("src/routes/c.$slug.tsx");
+  assert.match(catalog, /cart-bump btn-elevated fixed right-4 top-14 z-40/);
+  assert.doesNotMatch(catalog, /cart-bump btn-elevated fixed bottom-6/);
+  // O rodapé com os termos não precisa mais de espaço reservado ao botão.
+  assert.doesNotMatch(catalog, /app-shell pb-28/);
+  // A bandeira continua fixa no topo direito, acima do carrinho.
+  assert.match(
+    catalog,
+    /pointer-events-none fixed inset-x-0 top-0 z-40 flex justify-end px-4 pt-3/,
+  );
+});

@@ -1353,7 +1353,7 @@ function PublicCatalog() {
   }
 
   return (
-    <div className="app-shell pb-28" style={{ ...theme, backgroundColor: bgColor }}>
+    <div className="app-shell" style={{ ...theme, backgroundColor: bgColor }}>
       {pixReminderCard}
       {/* Seletor de idioma: barra fixa no topo direito, sobre a capa e sem
           bloquear cliques (o wrapper não captura eventos). */}
@@ -1678,7 +1678,7 @@ function PublicCatalog() {
         <button
           key={cartBump}
           onClick={() => setCartOpen(true)}
-          className="cart-bump btn-elevated fixed bottom-6 right-6 z-40 flex items-center gap-3 rounded-full px-5 py-4 text-white shadow-xl"
+          className="cart-bump btn-elevated fixed right-4 top-14 z-40 flex items-center gap-3 rounded-full px-5 py-4 text-white shadow-xl"
           style={{ background: loadedCatalog.primary_color ?? "#8b5cf6" }}
         >
           <CartIcon style={loadedCatalog.cart_style ?? "carrinho"} className="size-5" />
