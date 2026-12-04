@@ -220,8 +220,15 @@ serve(async (req) => {
       if (!order || !(await getOwnedCatalog(user.id, String(order.catalog_id)))) {
         return json({ success: false, error: "Pedido não encontrado." }, 404);
       }
-      if (order.status !== "novo") {
-        return json({ success: false, error: "Somente pedidos novos podem ser descartados." }, 409);
+      const pendingManualPix =
+        order.payment_method === "pix_manual" &&
+        order.payment_status === "pending" &&
+        order.status !== "cancelado";
+      if (order.status !== "novo" && !pendingManualPix) {
+        return json(
+          { success: false, error: "Este pedido não pode mais ser descartado." },
+          409,
+        );
       }
 
       // Para Pix manual ainda pendente, encerra também o estado financeiro.
@@ -231,7 +238,7 @@ serve(async (req) => {
           .from("orders")
           .update({ status: "cancelado", payment_status: "cancelled" })
           .eq("id", orderId)
-          .eq("status", "novo")
+          .eq("status", order.status)
           .eq("payment_status", "pending")
           .select("id")
           .maybeSingle();
@@ -245,7 +252,7 @@ serve(async (req) => {
         .from("orders")
         .update({ status: "cancelado" })
         .eq("id", orderId)
-        .eq("status", "novo")
+        .eq("status", order.status)
         .select("id")
         .maybeSingle();
       if (error) {

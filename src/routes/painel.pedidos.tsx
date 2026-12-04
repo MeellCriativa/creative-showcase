@@ -429,6 +429,11 @@ function OrderCard({
     return "orders.digital.statusPending";
   }
   const statusLabelKey = STATUS_LABEL_KEYS[order.status];
+  const pendingManualPix =
+    order.payment_method === "pix_manual" &&
+    order.payment_status === "pending" &&
+    order.status !== "cancelado";
+  const showDecisionActions = order.status === "novo" || pendingManualPix;
   const pixStatusClass =
     order.payment_status === "approved"
       ? "border-emerald-200 bg-emerald-50 text-emerald-900"
@@ -447,7 +452,8 @@ function OrderCard({
           return;
         }
       }
-      if (await onStatusChange(order.id, "confirmado")) {
+      const nextStatus = order.status === "novo" ? "confirmado" : order.status;
+      if (await onStatusChange(order.id, nextStatus)) {
         toast.success(t("orders.actions.confirmed"));
         if (order.payment_method === "pix_manual") onDeliveryChanged();
       }
@@ -856,7 +862,7 @@ function OrderCard({
         </p>
       )}
 
-      {order.status === "novo" ? (
+      {showDecisionActions ? (
         <div className="mt-3 grid grid-cols-2 gap-2">
           <button
             type="button"

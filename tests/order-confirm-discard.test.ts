@@ -16,13 +16,22 @@ const catalogTranslations = read("src/i18n/namespaces/catalog.ts");
 const catalogPage = read("src/routes/c.$slug.tsx");
 
 test("pedido novo oferece confirmar ou descartar, preservando o andamento depois", () => {
-  assert.match(panel, /order\.status === "novo" \? \(/);
+  assert.match(panel, /order\.status === "novo" \|\| pendingManualPix/);
   assert.match(panel, /orders\.actions\.confirmOrder/);
   assert.match(panel, /orders\.actions\.discardOrder/);
   assert.match(panel, /order\.status !== "cancelado" \? \(/);
   assert.match(panel, /onDiscardOrder\(order\.id\)/);
   assert.match(panel, /discardOrderRequest/);
   assert.match(panel, /orders\.actions\.confirmDiscard/);
+});
+
+test("pedidos antigos com Pix manual pendente também oferecem confirmar ou descartar", () => {
+  assert.match(panel, /const pendingManualPix =\s*order\.payment_method === "pix_manual"/);
+  assert.match(panel, /order\.payment_status === "pending"/);
+  assert.match(panel, /const showDecisionActions = order\.status === "novo" \|\| pendingManualPix/);
+  const discard = pixFunction.slice(pixFunction.indexOf('if (action === "discard")'));
+  assert.match(discard, /order\.status !== "novo" && !pendingManualPix/);
+  assert.match(discard, /\.eq\("status", order\.status\)/);
 });
 
 test("confirmar Pix não depende da declaração do comprador e marca pagamento aprovado", () => {
