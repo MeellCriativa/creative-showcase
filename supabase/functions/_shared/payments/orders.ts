@@ -201,7 +201,15 @@ export async function createSecureOrder(input: SecureOrderInput): Promise<Secure
   let shippingZip: string | null = null;
 
   if (deliveryMethod) {
-    if (deliveryMethods.length > 0 && !deliveryMethods.includes(deliveryMethod)) {
+    if (deliveryMethod === "digital_email" && !orderAllDigital) {
+      return {
+        ok: false,
+        status: 400,
+        code: "invalid_delivery_method",
+        error: "A entrega por e-mail está disponível somente para pedidos com produtos digitais.",
+      };
+    }
+    if (!deliveryMethods.includes(deliveryMethod)) {
       /**
        * O checkout oferece frete automaticamente para produtos físicos quando
        * a loja conectou o Melhor Envio, mesmo que "Envio" não esteja marcado

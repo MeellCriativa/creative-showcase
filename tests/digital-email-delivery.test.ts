@@ -9,6 +9,9 @@ const read = (path: string) => readFileSync(`${root}${path}`, "utf8");
 const checkout = read("src/routes/c.$slug.tsx");
 const catalog = read("src/lib/catalog.ts");
 const orders = read("supabase/functions/_shared/payments/orders.ts");
+const pixClient = read("src/lib/pixManual.ts");
+const pixFunction = read("supabase/functions/pix-manual/index.ts");
+const digitalDelivery = read("supabase/functions/_shared/digital_delivery.ts");
 const ordersPanel = read("src/routes/painel.pedidos.tsx");
 const catalogTranslations = read("src/i18n/namespaces/catalog.ts");
 const ordersTranslations = read("src/i18n/namespaces/orders.ts");
@@ -35,9 +38,25 @@ test("carrinho só com produtos digitais oferece receber o produto por e-mail", 
 test("backend aceita entrega digital por e-mail sem a loja configurar a modalidade", () => {
   assert.match(orders, /const orderAllDigital =/);
   assert.match(orders, /deliveryMethod === "digital_email" && orderAllDigital/);
+  assert.match(orders, /if \(deliveryMethod === "digital_email" && !orderAllDigital\)/);
   assert.match(orders, /if \(!meEnabled && !digitalEmailEnabled\) \{/);
   // Entrega por e-mail nunca cobra frete.
   assert.match(orders, /if \(deliveryMethod === "melhor_envio"\) \{/);
+});
+
+test("Pix manual preserva a modalidade e envia o link só depois da confirmação do lojista", () => {
+  assert.match(pixClient, /delivery_method: input\.deliveryMethod \?\? null/);
+  assert.match(pixFunction, /deliveryMethod: body\.delivery_method/);
+  const confirmation = pixFunction.slice(pixFunction.indexOf('if (action === "confirm")'));
+  const confirmedAt = confirmation.indexOf("confirm_manual_payment");
+  const deliveryAt = confirmation.indexOf("await deliverDigitalOrder");
+  assert.ok(confirmedAt >= 0 && deliveryAt > confirmedAt);
+  assert.match(confirmation, /payment_status: "approved"/);
+
+  // O link segue para o e-mail do pedido e a entrega exige pagamento aprovado.
+  assert.match(digitalDelivery, /normalizeEmail\(String\(record\.customer_email/);
+  assert.match(digitalDelivery, /isPaidPaymentStatus\(effectiveStatus\)/);
+  assert.match(digitalDelivery, /to: customerEmail/);
 });
 
 test("pedido mostra a entrega por e-mail e os textos existem em pt/en/es", () => {
