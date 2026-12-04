@@ -51,6 +51,12 @@ export const orders = defineNamespace({
       cancelado: "Cancelado",
       test: "Teste",
     },
+    pix: {
+      buyerDeclared: "O comprador declarou o pagamento em {{time}}.",
+      verifyBeforeConfirm: "Confira o recebimento no Pix e confirme o pedido abaixo.",
+      paymentConfirmed: "Pagamento confirmado ✓",
+      orderDiscarded: "Pedido descartado. O pagamento não foi confirmado.",
+    },
     shipping: {
       melhorEnvio: "📦 Envio (Correios e transportadoras)",
       localPickup: "🏪 Retirada no local",
@@ -84,6 +90,12 @@ export const orders = defineNamespace({
       actionFailed: "Não foi possível concluir a ação.",
     },
     actions: {
+      confirmOrder: "Confirmar pedido",
+      discardOrder: "Descartar pedido",
+      confirmDiscard:
+        "Descartar este pedido? Ele ficará cancelado, mas não haverá cancelamento nem estorno automático de pagamentos externos.",
+      confirmed: "Pedido confirmado.",
+      discarded: "Pedido descartado.",
       create: "Criar envio",
       pay: "Pagar envio",
       generateLabel: "Gerar etiqueta",
@@ -163,6 +175,12 @@ export const orders = defineNamespace({
       cancelado: "Canceled",
       test: "Test",
     },
+    pix: {
+      buyerDeclared: "The buyer declared the payment at {{time}}.",
+      verifyBeforeConfirm: "Check your Pix account and confirm the order below.",
+      paymentConfirmed: "Payment confirmed ✓",
+      orderDiscarded: "Order discarded. Payment was not confirmed.",
+    },
     shipping: {
       melhorEnvio: "📦 Shipping (Correios and carriers)",
       localPickup: "🏪 Local pickup",
@@ -196,6 +214,12 @@ export const orders = defineNamespace({
       actionFailed: "Could not complete the action.",
     },
     actions: {
+      confirmOrder: "Confirm order",
+      discardOrder: "Discard order",
+      confirmDiscard:
+        "Discard this order? It will be canceled, but external payments won't be canceled or refunded automatically.",
+      confirmed: "Order confirmed.",
+      discarded: "Order discarded.",
       create: "Create shipment",
       pay: "Pay shipping",
       generateLabel: "Generate label",
@@ -275,6 +299,12 @@ export const orders = defineNamespace({
       cancelado: "Cancelado",
       test: "Teste",
     },
+    pix: {
+      buyerDeclared: "El comprador declaró el pago a las {{time}}.",
+      verifyBeforeConfirm: "Verifica el pago Pix y confirma el pedido a continuación.",
+      paymentConfirmed: "Pago confirmado ✓",
+      orderDiscarded: "Pedido descartado. El pago no se confirmó.",
+    },
     shipping: {
       melhorEnvio: "📦 Envío (Correios y transportistas)",
       localPickup: "🏪 Retiro en el local",
@@ -308,6 +338,12 @@ export const orders = defineNamespace({
       actionFailed: "No se pudo completar la acción.",
     },
     actions: {
+      confirmOrder: "Confirmar pedido",
+      discardOrder: "Descartar pedido",
+      confirmDiscard:
+        "¿Descartar este pedido? Quedará cancelado, pero no se cancelarán ni reembolsarán automáticamente los pagos externos.",
+      confirmed: "Pedido confirmado.",
+      discarded: "Pedido descartado.",
       create: "Crear envío",
       pay: "Pagar envío",
       generateLabel: "Generar etiqueta",

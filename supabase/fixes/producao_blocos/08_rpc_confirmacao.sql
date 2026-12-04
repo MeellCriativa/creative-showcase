@@ -17,11 +17,11 @@ begin
      set payment_status = 'approved',
          pix_confirmed_at = now(),
          pix_confirmed_by = p_actor
-   where o.id = p_order_id
-     and o.payment_method = 'pix_manual'
-     and o.payment_status = 'pending'
-     and o.pix_declared_at is not null
-  returning o.catalog_id, o.pix_declared_at into v_catalog, v_declared;
+    where o.id = p_order_id
+      and o.payment_method = 'pix_manual'
+      and o.payment_status = 'pending'
+      and o.status is distinct from 'cancelado'
+   returning o.catalog_id, o.pix_declared_at into v_catalog, v_declared;
 
   if v_catalog is null then
     return false;

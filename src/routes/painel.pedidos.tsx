@@ -16,7 +16,7 @@ import {
 } from "@/lib/digitalDelivery";
 import type { DigitalDelivery } from "@/lib/catalog";
 import { meApi } from "@/lib/shipping";
-import { confirmPixPayment } from "@/lib/pixManual";
+import { confirmPixPayment, discardOrderRequest } from "@/lib/pixManual";
 import { OrderPushOptIn } from "@/components/OrderPushOptIn";
 import { EmptyCatalog } from "./painel.categorias";
 
@@ -94,7 +94,7 @@ const STATUS_LABEL_KEYS: Record<string, MessageKey> = {
 
 const STATUS_CLASSES: Record<string, string> = {
   novo: "bg-blue-100 text-blue-700",
-  confirmado: "bg-amber-100 text-amber-700",
+  confirmado: "bg-green-100 text-green-700",
   em_preparacao: "bg-purple-100 text-purple-700",
   pronto: "bg-green-100 text-green-700",
   finalizado: "bg-muted text-muted-foreground",
@@ -171,12 +171,30 @@ function PedidosPage() {
   }
   const revenueEntries = [...revenueByCurrency.entries()].sort((a, b) => b[1] - a[1]);
 
-  async function updateStatus(orderId: string, status: string) {
+  async function updateStatus(orderId: string, status: string): Promise<boolean> {
     const { error } = await supabase.from("orders").update({ status }).eq("id", orderId);
     if (error) {
       toast.error(t("orders.updateError"));
+      return false;
     } else {
       void queryClient.invalidateQueries({ queryKey: ["orders", catalog?.id] });
+      return true;
+    }
+  }
+
+  async function discardOrder(orderId: string): Promise<boolean> {
+    try {
+      const result = await discardOrderRequest(orderId);
+      if (!result.success) {
+        toast.error(String(result.error ?? t("orders.updateError")));
+        return false;
+      }
+      void queryClient.invalidateQueries({ queryKey: ["orders", catalog?.id] });
+      toast.success(t("orders.actions.discarded"));
+      return true;
+    } catch {
+      toast.error(t("orders.updateError"));
+      return false;
     }
   }
 
@@ -284,6 +302,7 @@ function PedidosPage() {
             order={order}
             deliveries={(deliveries ?? []).filter((d) => d.order_id === order.id)}
             onStatusChange={updateStatus}
+            onDiscardOrder={discardOrder}
             onDeliveryChanged={() => {
               void queryClient.invalidateQueries({
                 queryKey: ["digital-deliveries", catalog?.id],
@@ -309,11 +328,13 @@ function OrderCard({
   order,
   deliveries,
   onStatusChange,
+  onDiscardOrder,
   onDeliveryChanged,
 }: {
   order: OrderRow;
   deliveries: DigitalDelivery[];
-  onStatusChange: (id: string, status: string) => void;
+  onStatusChange: (id: string, status: string) => Promise<boolean>;
+  onDiscardOrder: (id: string) => Promise<boolean>;
   onDeliveryChanged: () => void;
 }) {
   const { t, formatDate, formatDateTime } = useI18n();
@@ -324,7 +345,7 @@ function OrderCard({
   const formattedTime = formatDateTime(dt, { hour: "2-digit", minute: "2-digit" });
   const [meBusy, setMeBusy] = useState<string | null>(null);
   const [deliveryBusy, setDeliveryBusy] = useState<string | null>(null);
-  const [pixBusy, setPixBusy] = useState(false);
+  const [orderActionBusy, setOrderActionBusy] = useState<"confirm" | "discard" | null>(null);
   const [testBusy, setTestBusy] = useState(false);
   const cardQueryClient = useQueryClient();
 
@@ -408,21 +429,44 @@ function OrderCard({
     return "orders.digital.statusPending";
   }
   const statusLabelKey = STATUS_LABEL_KEYS[order.status];
+  const pixStatusClass =
+    order.payment_status === "approved"
+      ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+      : order.status === "cancelado"
+        ? "border-red-200 bg-red-50 text-red-900"
+        : "border-amber-200 bg-amber-50 text-amber-900";
 
-  async function confirmPix() {
-    if (pixBusy) return;
-    setPixBusy(true);
+  async function confirmOrder() {
+    if (orderActionBusy) return;
+    setOrderActionBusy("confirm");
     try {
-      const res = await confirmPixPayment(order.id);
-      if (!res.success) {
-        toast.error(String(res.error ?? "Não foi possível confirmar o Pix."));
-        return;
+      if (order.payment_method === "pix_manual" && order.payment_status !== "approved") {
+        const res = await confirmPixPayment(order.id);
+        if (!res.success) {
+          toast.error(String(res.error ?? t("orders.updateError")));
+          return;
+        }
       }
-      toast.success("Pagamento Pix confirmado.");
-      onStatusChange(order.id, "confirmado");
-      onDeliveryChanged();
+      if (await onStatusChange(order.id, "confirmado")) {
+        toast.success(t("orders.actions.confirmed"));
+        if (order.payment_method === "pix_manual") onDeliveryChanged();
+      }
+    } catch {
+      toast.error(t("orders.updateError"));
     } finally {
-      setPixBusy(false);
+      setOrderActionBusy(null);
+    }
+  }
+
+  async function discardOrder() {
+    if (orderActionBusy || !window.confirm(t("orders.actions.confirmDiscard"))) return;
+    setOrderActionBusy("discard");
+    try {
+      await onDiscardOrder(order.id);
+    } catch {
+      toast.error(t("orders.updateError"));
+    } finally {
+      setOrderActionBusy(null);
     }
   }
 
@@ -562,27 +606,20 @@ function OrderCard({
       </div>
 
       {order.payment_method === "pix_manual" && (
-        <div className="mt-3 space-y-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+        <div className={`mt-3 space-y-2 rounded-xl border p-3 text-xs ${pixStatusClass}`}>
           <p className="font-semibold">Pix manual · {money(order.total)}</p>
           {order.payment_status === "approved" ? (
-            <p className="font-medium text-emerald-700">Pagamento confirmado ✓</p>
+            <p className="font-medium text-emerald-700">{t("orders.pix.paymentConfirmed")}</p>
+          ) : order.status === "cancelado" ? (
+            <p className="font-medium text-destructive">{t("orders.pix.orderDiscarded")}</p>
           ) : order.pix_declared_at ? (
-            <>
-              <p>
-                O comprador declarou o pagamento em{" "}
-                {new Date(order.pix_declared_at).toLocaleString("pt-BR")}.
-              </p>
-              <button
-                type="button"
-                disabled={pixBusy}
-                onClick={() => void confirmPix()}
-                className="rounded-lg bg-emerald-600 px-3 py-1.5 font-semibold text-white disabled:opacity-50"
-              >
-                {pixBusy ? "Confirmando..." : "Confirmar recebimento"}
-              </button>
-            </>
+            <p>
+              {t("orders.pix.buyerDeclared", {
+                time: new Date(order.pix_declared_at).toLocaleString(),
+              })}
+            </p>
           ) : (
-            <p>Aguardando o comprador declarar o pagamento.</p>
+            <p>{t("orders.pix.verifyBeforeConfirm")}</p>
           )}
         </div>
       )}
@@ -819,22 +856,45 @@ function OrderCard({
         </p>
       )}
 
-      <div className="mt-3">
-        <select
-          value={order.status}
-          onChange={(e) => onStatusChange(order.id, e.target.value)}
-          className="w-full rounded-xl border border-border bg-card px-3 py-2 text-sm outline-none focus:border-primary"
-        >
-          {STATUSES.map((s) => {
-            const labelKey = STATUS_LABEL_KEYS[s];
-            return (
-              <option key={s} value={s}>
-                {labelKey ? t(labelKey) : s}
-              </option>
-            );
-          })}
-        </select>
-      </div>
+      {order.status === "novo" ? (
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            disabled={orderActionBusy !== null}
+            onClick={() => void confirmOrder()}
+            className="flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+          >
+            {orderActionBusy === "confirm" && <Loader2 className="size-4 animate-spin" />}
+            {t("orders.actions.confirmOrder")}
+          </button>
+          <button
+            type="button"
+            disabled={orderActionBusy !== null}
+            onClick={() => void discardOrder()}
+            className="flex items-center justify-center gap-2 rounded-xl border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-sm font-semibold text-destructive disabled:opacity-50"
+          >
+            {orderActionBusy === "discard" && <Loader2 className="size-4 animate-spin" />}
+            {t("orders.actions.discardOrder")}
+          </button>
+        </div>
+      ) : order.status !== "cancelado" ? (
+        <div className="mt-3">
+          <select
+            value={order.status}
+            onChange={(e) => void onStatusChange(order.id, e.target.value)}
+            className="w-full rounded-xl border border-border bg-card px-3 py-2 text-sm outline-none focus:border-primary"
+          >
+            {STATUSES.filter((status) => status !== "novo").map((status) => {
+              const labelKey = STATUS_LABEL_KEYS[status];
+              return (
+                <option key={status} value={status}>
+                  {labelKey ? t(labelKey) : status}
+                </option>
+              );
+            })}
+          </select>
+        </div>
+      ) : null}
 
       <div className="mt-2 flex flex-wrap gap-2">
         <button

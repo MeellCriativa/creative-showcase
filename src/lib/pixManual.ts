@@ -97,10 +97,15 @@ export function getPixOrderStatus(orderId: string, checkoutToken: string) {
     payment_status?: string;
     pix_declared_at?: string | null;
     pix_confirmed_at?: string | null;
+    status?: string;
     error?: string;
   }>("status", { order_id: orderId, checkout_token: checkoutToken });
 }
 
 export function confirmPixPayment(orderId: string) {
   return callPix<{ success: boolean; error?: string }>("confirm", { order_id: orderId }, true);
+}
+
+export function discardOrderRequest(orderId: string) {
+  return callPix<{ success: boolean; error?: string }>("discard", { order_id: orderId }, true);
 }

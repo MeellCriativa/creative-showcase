@@ -356,13 +356,15 @@ function PixReminderCard({
   }, []);
 
   useEffect(() => {
-    if (reminder.declared) return;
     let active = true;
     const check = async () => {
       const status = await getPixOrderStatus(reminder.orderId, reminder.token);
       if (!active || !status.success) return;
-      if (status.payment_status === "approved") onDismiss();
-      else if (status.pix_declared_at) onUpdate({ declared: true });
+      if (status.payment_status === "approved" || status.payment_status === "cancelled") {
+        onDismiss();
+      } else if (!reminder.declared && status.pix_declared_at) {
+        onUpdate({ declared: true });
+      }
     };
     void check();
     const id = window.setInterval(() => void check(), 5000);
@@ -2469,6 +2471,7 @@ function CartSheet({
   const [qrZoom, setQrZoom] = useState(false);
   const [pixDeclared, setPixDeclared] = useState(false);
   const [pixApproved, setPixApproved] = useState(false);
+  const [pixCancelled, setPixCancelled] = useState(false);
   /** Contador de 5 minutos do Pix (ISO absoluto, como no retorno do MP). */
   const [pixExpiresAt, setPixExpiresAt] = useState<string | null>(null);
   const [pixNow, setPixNow] = useState(() => Date.now());
@@ -2514,12 +2517,14 @@ function CartSheet({
     .join(";");
 
   useEffect(() => {
-    if (!pixOrder) return;
+    if (!pixOrder || pixCancelled || pixApproved) return;
     let active = true;
     const check = async () => {
       const status = await getPixOrderStatus(pixOrder.order_id, pixOrder.checkout_token);
       if (!active || !status.success) return;
-      if (status.payment_status === "approved") setPixApproved(true);
+      if (status.status === "cancelado" || status.payment_status === "cancelled") {
+        setPixCancelled(true);
+      } else if (status.payment_status === "approved") setPixApproved(true);
       else if (status.pix_declared_at) setPixDeclared(true);
     };
     void check();
@@ -2528,7 +2533,7 @@ function CartSheet({
       active = false;
       window.clearInterval(id);
     };
-  }, [pixOrder]);
+  }, [pixOrder, pixCancelled, pixApproved]);
 
   useEffect(() => {
     if (deliveryMethod) return;
@@ -2579,11 +2584,11 @@ function CartSheet({
   }, [cep, hasMelhorEnvio, itemSignature]);
 
   useEffect(() => {
-    if (!pixExpiresAt || pixApproved || pixDeclared) return;
+    if (!pixExpiresAt || pixApproved || pixCancelled || pixDeclared) return;
     setPixNow(Date.now());
     const id = window.setInterval(() => setPixNow(Date.now()), 1000);
     return () => window.clearInterval(id);
-  }, [pixExpiresAt, pixApproved, pixDeclared]);
+  }, [pixExpiresAt, pixApproved, pixCancelled, pixDeclared]);
 
   async function handleQuote(zip = cep) {
     if (!isValidCep(zip)) {
@@ -2746,6 +2751,9 @@ function CartSheet({
         setQrZoom(false);
         setPixKeyCopied(false);
         const expiresAt = new Date(Date.now() + PAYMENT_WINDOW_MS).toISOString();
+        setPixDeclared(false);
+        setPixApproved(false);
+        setPixCancelled(false);
         setPixExpiresAt(expiresAt);
         setPixOrder(result);
         // O lembrete fica na vitrine mesmo se a janela de pagamento for fechada.
@@ -2943,7 +2951,11 @@ function CartSheet({
                 </div>
               )}
 
-              {pixApproved ? (
+              {pixCancelled ? (
+                <p className="rounded-xl bg-destructive/10 p-3 text-sm font-semibold text-destructive">
+                  {t("catalog.pix.cancelled")}
+                </p>
+              ) : pixApproved ? (
                 <p className="rounded-xl bg-emerald-500/10 p-3 text-sm font-semibold text-emerald-700">
                   {t("catalog.pix.approved")}
                 </p>
@@ -2959,7 +2971,7 @@ function CartSheet({
             <div className="space-y-2 border-t border-border p-4">
               <button
                 type="button"
-                disabled={pixDeclared || pixApproved}
+                disabled={pixDeclared || pixApproved || pixCancelled}
                 onClick={() => void handleDeclarePix()}
                 className="w-full rounded-2xl bg-primary py-3.5 font-semibold text-primary-foreground disabled:opacity-50"
               >

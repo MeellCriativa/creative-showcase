@@ -181,11 +181,14 @@ serve(async (req) => {
       }
       const { data: order } = await admin
         .from("orders")
-        .select("id, catalog_id, payment_method, payment_status, pix_declared_at")
+        .select("id, catalog_id, payment_method, payment_status, pix_declared_at, status")
         .eq("id", orderId)
         .maybeSingle();
       if (!order || order.payment_method !== "pix_manual") {
         return json({ success: false, error: "Pedido Pix não encontrado." }, 404);
+      }
+      if (order.status === "cancelado") {
+        return json({ success: false, error: "Este pedido foi descartado." }, 409);
       }
       if (order.payment_status !== "pending") {
         return json({ success: true, already_finalized: true, payment_status: order.payment_status });
@@ -202,16 +205,72 @@ serve(async (req) => {
       return json({ success: true, payment_status: "pending", message: "Aguardando confirmação da loja." });
     }
 
+    // ── Vendedor descarta um pedido novo (sem estorno de provedor externo) ──
+    if (action === "discard") {
+      const user = await verifyUser(req);
+      if (!user) return json({ success: false, error: "Não autorizado." }, 401);
+      const orderId = text(body.order_id ?? url.searchParams.get("order_id"));
+      if (!UUID.test(orderId)) return json({ success: false, error: "Pedido inválido." }, 400);
+
+      const { data: order } = await admin
+        .from("orders")
+        .select("id, catalog_id, status, payment_method, payment_status")
+        .eq("id", orderId)
+        .maybeSingle();
+      if (!order || !(await getOwnedCatalog(user.id, String(order.catalog_id)))) {
+        return json({ success: false, error: "Pedido não encontrado." }, 404);
+      }
+      if (order.status !== "novo") {
+        return json({ success: false, error: "Somente pedidos novos podem ser descartados." }, 409);
+      }
+
+      // Para Pix manual ainda pendente, encerra também o estado financeiro.
+      // Nenhum estorno é feito aqui; pagamentos de provedores externos não são alterados.
+      if (order.payment_method === "pix_manual" && order.payment_status === "pending") {
+        const { data: discarded, error } = await admin
+          .from("orders")
+          .update({ status: "cancelado", payment_status: "cancelled" })
+          .eq("id", orderId)
+          .eq("status", "novo")
+          .eq("payment_status", "pending")
+          .select("id")
+          .maybeSingle();
+        if (error) {
+          return json({ success: false, error: "Não foi possível descartar o pedido." }, 500);
+        }
+        if (discarded) return json({ success: true, order_id: orderId });
+      }
+
+      const { data: discarded, error } = await admin
+        .from("orders")
+        .update({ status: "cancelado" })
+        .eq("id", orderId)
+        .eq("status", "novo")
+        .select("id")
+        .maybeSingle();
+      if (error) {
+        return json({ success: false, error: "Não foi possível descartar o pedido." }, 500);
+      }
+      if (!discarded) {
+        return json({ success: false, error: "O pedido já foi atualizado." }, 409);
+      }
+      return json({ success: true, order_id: orderId });
+    }
+
     // ── Consulta de status para o comprador ─────────────────────────────────
     if (action === "status") {
       const orderId = text(body.order_id ?? url.searchParams.get("order_id"));
       const token = text(body.checkout_token ?? url.searchParams.get("checkout_token"), 500);
       if (!UUID.test(orderId)) return json({ success: false, error: "Pedido inválido." }, 400);
       const session = await validateCheckoutSession(orderId, token, { allowConsumed: true });
-      if (!session.ok) return json({ success: false, error: session.reason ?? "Sessão inválida." }, 403);
+      if (!session.ok) {
+        return json({ success: false, error: session.reason ?? "Sessão inválida." }, 403);
+      }
       const { data: order } = await admin
         .from("orders")
-        .select("id, total, currency, payment_status, payment_method, pix_declared_at, pix_confirmed_at")
+        .select(
+          "id, total, currency, payment_status, payment_method, pix_declared_at, pix_confirmed_at, status",
+        )
         .eq("id", orderId)
         .maybeSingle();
       if (!order || order.payment_method !== "pix_manual") {
@@ -229,7 +288,7 @@ serve(async (req) => {
 
       const { data: order } = await admin
         .from("orders")
-        .select("id, catalog_id, payment_method, payment_status, pix_declared_at, total, currency")
+        .select("id, catalog_id, payment_method, payment_status, status, total, currency")
         .eq("id", orderId)
         .maybeSingle();
       if (!order || !(await getOwnedCatalog(user.id, String(order.catalog_id)))) {
@@ -241,11 +300,8 @@ serve(async (req) => {
       if (order.payment_status !== "pending") {
         return json({ success: false, error: "Este pedido já foi finalizado." }, 409);
       }
-      if (!order.pix_declared_at) {
-        return json(
-          { success: false, error: "O comprador ainda não declarou o pagamento." },
-          409,
-        );
+      if (order.status === "cancelado") {
+        return json({ success: false, error: "Este pedido foi descartado." }, 409);
       }
 
       const { data: confirmed, error: rpcError } = await admin.rpc("confirm_manual_payment", {
