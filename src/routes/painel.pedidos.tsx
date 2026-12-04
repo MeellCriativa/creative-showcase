@@ -610,6 +610,9 @@ function OrderCard({
           {order.delivery_method === "local_delivery" && (
             <p className="font-semibold text-foreground">{t("orders.shipping.localDelivery")}</p>
           )}
+          {order.delivery_method === "digital_email" && (
+            <p className="font-semibold text-foreground">{t("orders.shipping.digitalEmail")}</p>
+          )}
           {order.shipping_service_name && (
             <p>{t("orders.shipping.service", { name: order.shipping_service_name })}</p>
           )}

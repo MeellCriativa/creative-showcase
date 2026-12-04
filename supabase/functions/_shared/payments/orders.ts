@@ -189,6 +189,9 @@ export async function createSecureOrder(input: SecureOrderInput): Promise<Secure
     ? (catalog.delivery_methods as string[])
     : [];
   const deliveryMethod = cleanText(input.deliveryMethod, 40);
+  /** Carrinho só com itens digitais pode ser entregue por e-mail sem configurar a loja. */
+  const orderAllDigital =
+    priced.items.length > 0 && priced.items.every((item) => item.product_type === "digital");
 
   let shippingMinor = 0;
   let shippingService: string | null = null;
@@ -214,7 +217,9 @@ export async function createSecureOrder(input: SecureOrderInput): Promise<Secure
           .eq("catalog_id", catalog.id)
           .maybeSingle()
           .then(({ data }) => !!data?.connected));
-      if (!meEnabled) {
+      /** A entrega por e-mail é oferecida pelo checkout para carrinhos digitais. */
+      const digitalEmailEnabled = deliveryMethod === "digital_email" && orderAllDigital;
+      if (!meEnabled && !digitalEmailEnabled) {
         return {
           ok: false,
           status: 400,

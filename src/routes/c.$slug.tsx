@@ -37,6 +37,7 @@ import {
   whatsappLink,
   PAYMENT_METHODS,
   DELIVERY_METHODS,
+  DIGITAL_DELIVERY_METHOD,
   formatCep,
   isValidCep,
   type Banner,
@@ -197,6 +198,7 @@ const DELIVERY_LABEL_KEYS: Record<string, MessageKey> = {
   local_pickup: "catalog.deliveryMethods.localPickup",
   local_delivery: "catalog.deliveryMethods.localDelivery",
   melhor_envio: "catalog.deliveryMethods.melhorEnvio",
+  digital_email: "catalog.deliveryMethods.digitalEmail",
 };
 
 /** Rótulos do sistema das formas de pagamento. */
@@ -214,7 +216,14 @@ type Translate = (key: MessageKey, values?: Record<string, string | number>) => 
 function deliveryMethodLabel(key: string, t: Translate, fallback?: string | undefined) {
   const labelKey = DELIVERY_LABEL_KEYS[key];
   if (labelKey) return t(labelKey);
-  return fallback ?? DELIVERY_METHODS.find((d) => d.key === key)?.label ?? key;
+  const digital = DIGITAL_DELIVERY_METHOD.key === key ? DIGITAL_DELIVERY_METHOD : null;
+  return fallback ?? digital?.label ?? DELIVERY_METHODS.find((d) => d.key === key)?.label ?? key;
+}
+
+/** Ícone de uma forma de entrega (inclui a entrega digital por e-mail). */
+function deliveryMethodIcon(key: string) {
+  if (key === DIGITAL_DELIVERY_METHOD.key) return DIGITAL_DELIVERY_METHOD.icon;
+  return DELIVERY_METHODS.find((d) => d.key === key)?.icon ?? "📦";
 }
 
 /** Rótulo traduzido de uma forma de pagamento; cai no rótulo original se desconhecida. */
@@ -2486,6 +2495,16 @@ function CartSheet({
 
   const hasMelhorEnvio = deliveryMethods.includes("melhor_envio");
   const hasDigital = items.some((i) => i.product_type === "digital");
+  /** Carrinho só com produtos digitais: o link pode ser enviado por e-mail. */
+  const allDigital = items.length > 0 && items.every((i) => i.product_type === "digital");
+  /** A entrega por e-mail entra sozinha nas opções, sem configuração da loja. */
+  const availableDeliveryMethods = useMemo(
+    () =>
+      allDigital && !deliveryMethods.includes(DIGITAL_DELIVERY_METHOD.key)
+        ? [...deliveryMethods, DIGITAL_DELIVERY_METHOD.key]
+        : deliveryMethods,
+    [allDigital, deliveryMethods],
+  );
   const pixCountdown = countdownParts(pixExpiresAt, pixNow);
   const itemSignature = items
     .map(
@@ -2519,8 +2538,21 @@ function CartSheet({
       setDeliveryMethod("melhor_envio");
       return;
     }
-    if (deliveryMethods.length === 1) setDeliveryMethod(deliveryMethods[0]!);
-  }, [deliveryMethods, deliveryMethod, hasMelhorEnvio]);
+    // Carrinho digital: o padrão é receber o produto por e-mail.
+    if (allDigital) {
+      setDeliveryMethod(DIGITAL_DELIVERY_METHOD.key);
+      return;
+    }
+    if (availableDeliveryMethods.length === 1) setDeliveryMethod(availableDeliveryMethods[0]!);
+  }, [allDigital, availableDeliveryMethods, deliveryMethod, hasMelhorEnvio]);
+
+  // Carrinho deixou de ser só digital (ou a modalidade saiu da lista): limpa a
+  // escolha para o comprador não finalizar com uma entrega que não existe mais.
+  useEffect(() => {
+    if (deliveryMethod && !availableDeliveryMethods.includes(deliveryMethod)) {
+      setDeliveryMethod("");
+    }
+  }, [availableDeliveryMethods, deliveryMethod]);
 
   useEffect(() => {
     onShippingChange(shippingCost);
@@ -3032,13 +3064,13 @@ function CartSheet({
 
           {items.length > 0 && (
             <div className="space-y-3 rounded-2xl border border-border p-4">
-              {deliveryMethods.length > 1 && (
+              {availableDeliveryMethods.length > 1 && (
                 <div>
                   <label className="mb-2 block text-sm font-semibold text-foreground">
                     {t("catalog.cart.deliveryQuestion")}
                   </label>
                   <div className="grid grid-cols-1 gap-2">
-                    {deliveryMethods.map((m) => {
+                    {availableDeliveryMethods.map((m) => {
                       const meta = DELIVERY_METHODS.find((d) => d.key === m);
                       return (
                         <button
@@ -3051,7 +3083,7 @@ function CartSheet({
                               : "border-border bg-card text-muted-foreground"
                           }`}
                         >
-                          <span className="text-lg">{meta?.icon ?? "📦"}</span>
+                          <span className="text-lg">{deliveryMethodIcon(m)}</span>
                           {deliveryMethodLabel(m, t, meta?.label)}
                         </button>
                       );
@@ -3059,13 +3091,16 @@ function CartSheet({
                   </div>
                 </div>
               )}
-              {deliveryMethods.length === 1 && (
+              {availableDeliveryMethods.length === 1 && (
                 <div className="flex items-center gap-3 rounded-xl border border-border bg-card px-3 py-2 text-sm font-medium text-foreground">
-                  <span className="text-lg">
-                    {DELIVERY_METHODS.find((d) => d.key === deliveryMethod)?.icon ?? "📦"}
-                  </span>
+                  <span className="text-lg">{deliveryMethodIcon(deliveryMethod)}</span>
                   {deliveryMethodLabel(deliveryMethod, t)}
                 </div>
+              )}
+              {deliveryMethod === DIGITAL_DELIVERY_METHOD.key && hasDigital && (
+                <p className="rounded-xl bg-[var(--shop-accent)]/60 px-3 py-2 text-xs text-foreground/80">
+                  {t("catalog.cart.digitalDeliveryHint")}
+                </p>
               )}
 
               {deliveryMethod === "melhor_envio" && (

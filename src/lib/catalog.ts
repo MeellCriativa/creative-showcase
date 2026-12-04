@@ -65,6 +65,20 @@ export const DELIVERY_METHODS = [
   { key: "melhor_envio", label: "Envio (Correios e transportadoras)", icon: "📦" },
 ] as const;
 
+/**
+ * Entrega digital por e-mail.
+ *
+ * Não é configurada pela loja: aparece no checkout automaticamente quando
+ * todos os itens do carrinho são digitais, para o comprador receber o link
+ * de download no e-mail informado. Fica fora de `DELIVERY_METHODS` de
+ * propósito, porque não faz sentido para produtos físicos.
+ */
+export const DIGITAL_DELIVERY_METHOD = {
+  key: "digital_email",
+  label: "Receber por e-mail",
+  icon: "✉️",
+} as const;
+
 /** Metadados do arquivo digital devolvidos pelo upload no painel. */
 export type DigitalFileMeta = {
   path: string;

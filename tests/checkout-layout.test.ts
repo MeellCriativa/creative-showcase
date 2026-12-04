@@ -59,7 +59,7 @@ test("layout compacto preserva moeda, valores e formas de recebimento/pagamento"
   assert.match(sheet, /catalog\.cart\.currencyNoRate/);
   assert.match(sheet, /money\(subtotal\)/);
   assert.match(sheet, /money\(grandTotal\)/);
-  assert.match(sheet, /deliveryMethods\.map/);
+  assert.match(sheet, /availableDeliveryMethods\.map/);
   assert.match(sheet, /paymentMethods\.map/);
   assert.match(sheet, /pix_manual/);
   assert.match(sheet, /handleFinish/);

@@ -75,7 +75,7 @@ test("backend aceita Melhor Envio sem a loja ter marcado a modalidade, mas exige
   assert.match(orders, /\.from\("melhor_envio_accounts"\)/);
   assert.match(orders, /\.eq\("catalog_id", catalog\.id\)/);
   assert.match(orders, /!!data\?\.connected/);
-  assert.match(orders, /if \(!meEnabled\) \{/);
+  assert.match(orders, /if \(!meEnabled && !digitalEmailEnabled\) \{/);
   // A recotação oficial continua obrigatória antes de gravar o pedido.
   assert.match(orders, /const requote = await reQuoteShipping\(\{/);
 });

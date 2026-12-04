@@ -80,6 +80,7 @@ export const catalog = defineNamespace({
       localPickup: "Retirada no local",
       localDelivery: "Entrega local",
       melhorEnvio: "Envio (Correios e transportadoras)",
+      digitalEmail: "Receber por e-mail",
       fallback: "Envio",
     },
     cart: {
@@ -111,6 +112,8 @@ export const catalog = defineNamespace({
       confirmEmailLabel: "Confirme seu e-mail",
       confirmEmailPlaceholder: "Repita o e-mail",
       digitalEmailHint: "Enviaremos o link de download deste produto para este e-mail.",
+      digitalDeliveryHint:
+        "Você receberá o link de download no e-mail informado assim que o pagamento for confirmado.",
       noteLabel: "Observação (opcional)",
       notePlaceholder: "Alguma preferência ou informação extra...",
       paymentQuestion: "Como você quer pagar?",
@@ -296,6 +299,7 @@ export const catalog = defineNamespace({
       localPickup: "Local pickup",
       localDelivery: "Local delivery",
       melhorEnvio: "Shipping (Correios and carriers)",
+      digitalEmail: "Receive by e-mail",
       fallback: "Shipping",
     },
     cart: {
@@ -327,6 +331,8 @@ export const catalog = defineNamespace({
       confirmEmailLabel: "Confirm your e-mail",
       confirmEmailPlaceholder: "Type the e-mail again",
       digitalEmailHint: "We'll send the download link for this product to this e-mail.",
+      digitalDeliveryHint:
+        "You'll receive the download link at the e-mail provided as soon as the payment is confirmed.",
       noteLabel: "Note (optional)",
       notePlaceholder: "Any preference or extra information...",
       paymentQuestion: "How would you like to pay?",
@@ -509,6 +515,7 @@ export const catalog = defineNamespace({
       localPickup: "Retiro en el local",
       localDelivery: "Entrega local",
       melhorEnvio: "Envío (Correios y transportistas)",
+      digitalEmail: "Recibir por correo",
       fallback: "Envío",
     },
     cart: {
@@ -540,6 +547,8 @@ export const catalog = defineNamespace({
       confirmEmailLabel: "Confirma tu correo",
       confirmEmailPlaceholder: "Repite el correo",
       digitalEmailHint: "Enviaremos el enlace de descarga de este producto a este correo.",
+      digitalDeliveryHint:
+        "Recibirás el enlace de descarga en el correo indicado en cuanto se confirme el pago.",
       noteLabel: "Observación (opcional)",
       notePlaceholder: "Alguna preferencia o información adicional...",
       paymentQuestion: "¿Cómo quieres pagar?",
