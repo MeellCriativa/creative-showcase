@@ -1,0 +1,3717 @@
+{
+  "created_at": "2026-12-05T09:05:47.758Z",
+  "project_ref": "wdcufpvlbisnqtvmbyso",
+  "bucket": "catalog-images",
+  "mode": "local-only preparation; no production or homologation mutation",
+  "backup_root": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z",
+  "backup_manifest_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\batch-25-backup-manifest.json",
+  "backup_security": {
+    "storage_independent": true,
+    "repository_independent": true,
+    "windows_acl_checked": true,
+    "access_summary": "backup directory owner/current user and SYSTEM have FullControl",
+    "total_files": 25,
+    "total_bytes": 102084374
+  },
+  "output_root": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443",
+  "stage10_reconciliation": {
+    "report_generated_at": "2026-12-05T07:24:26.374Z",
+    "at_selection_inventory_objects": 1304,
+    "at_selection_referenced_paths": 836,
+    "at_selection_reference_pairs": 847
+  },
+  "live_drift_check_before_backup": {
+    "fetched_at": "2026-12-05T08:50:53.033Z",
+    "storage_object_count": 1313,
+    "storage_total_bytes": 1479812112,
+    "current_referenced_paths": 845,
+    "current_reference_pairs": 856,
+    "new_paths_since_stage10": 9,
+    "new_referenced_paths_since_stage10": 9,
+    "selected_25_paths_and_reference_sets_unchanged": true
+  },
+  "final_live_read_only_snapshot": {
+    "fetched_at": "2026-12-05T09:03:07.744Z",
+    "storage_object_count": 1315,
+    "storage_total_bytes": 1482115115,
+    "referenced_paths": 847,
+    "reference_pairs": 858,
+    "selected_paths_still_exist_and_match_metadata": true,
+    "selected_reference_sets_unchanged": true,
+    "new_objects_since_stage10": 11,
+    "new_referenced_paths_since_stage10": 11
+  },
+  "selection_policy": {
+    "exact_count": 25,
+    "quotas": [
+      {
+        "role": "product_image",
+        "extension": ".png",
+        "count": 6
+      },
+      {
+        "role": "product_image",
+        "extension": ".jpg",
+        "count": 10
+      },
+      {
+        "role": "product_image",
+        "extension": ".jpeg",
+        "count": 4
+      },
+      {
+        "role": "banner",
+        "extension": ".png",
+        "count": 2
+      },
+      {
+        "role": "banner",
+        "extension": ".jpg",
+        "count": 1
+      },
+      {
+        "role": "profile_photo",
+        "extension": ".png",
+        "count": 1
+      },
+      {
+        "role": "profile_photo",
+        "extension": ".jpeg",
+        "count": 1
+      }
+    ],
+    "format_counts": {
+      ".png": 9,
+      ".jpg": 11,
+      ".jpeg": 5
+    },
+    "role_counts": {
+      "product_image": 20,
+      "banner": 3,
+      "profile_photo": 2
+    },
+    "max_per_owner_folder": 6,
+    "unique_original_sha256": 25,
+    "exclude_stage3_category_a": true,
+    "exclude_stage3_preserved_paths_and_binary_hashes": true,
+    "exclude_pix_qr": true,
+    "exclude_order_snapshot": true,
+    "exclude_share_image": true,
+    "exclude_digital_product_preview": true,
+    "exclude_possible_alpha": true,
+    "max_pixels": 15000000,
+    "require_existing_q82_full_resolution_size_saving_estimate": true,
+    "quality_warning": "q=82 is used only as a prefilter for a possible smaller WebP; it is not the selected conversion quality or visual approval.",
+    "rationale": "Prioritize larger objects while distributing formats and safe image roles; do not include OG/share, Pix, historical order, digital-product, transparent, or multi-role objects."
+  },
+  "quality_policy": {
+    "encoder": "Chrome Canvas WebP",
+    "qualities_tested_descending": [
+      1,
+      0.98,
+      0.95,
+      0.92,
+      0.9
+    ],
+    "minimum_full_resolution_psnr_db": 45,
+    "alpha": "If decoded source has any transparent pixel, output alpha must be exact for all pixels.",
+    "dimensions": "No resize; decoded WebP width/height must exactly equal original decoded width/height.",
+    "orientation": "Decode using EXIF orientation; output pixels preserve displayed orientation without crop/reframe.",
+    "savings": "Output must be smaller than original; otherwise retain original.",
+    "status": "Quality gates are automated; separate human visual approval is still required before any future production migration."
+  },
+  "summary": {
+    "selected": 25,
+    "converted_to_webp_locally": 19,
+    "originals_kept": 6,
+    "original_bytes": 102084374,
+    "final_local_bytes": 72215229,
+    "real_local_savings_bytes": 29869145,
+    "real_local_savings_percent": 29.26,
+    "pixel_identical_webps": 11,
+    "lossy_webps_with_finite_psnr": 8,
+    "minimum_finite_psnr_db": 46.0152,
+    "maximum_rgb_delta": 15,
+    "alpha_detected_in_source_images": 0,
+    "selected_sources_with_possible_alpha": 0,
+    "verified_independent_backups": 25,
+    "same_sha256_original_to_backup": true,
+    "all_local_webps_pass_quality_and_visual": true,
+    "urls_tested_old_object_http_200": true,
+    "imgproxy_old_url_returns_webp": true,
+    "new_webp_urls_uploaded": 0,
+    "storage_uploads": 0,
+    "production_object_replacements": 0,
+    "production_deletions": 0,
+    "database_writes": 0,
+    "production_url_changes": 0,
+    "migrations": 0,
+    "deploys": 0,
+    "stage3_backups_modified": 0,
+    "digital_products_bucket_read_or_write": 0
+  },
+  "images": [
+    {
+      "index": 0,
+      "path": "a30b5605-6e02-4463-a45a-653f16598c54/7199b724-de8e-476b-bc75-92de66a7aff8.png",
+      "full_path": "catalog-images/a30b5605-6e02-4463-a45a-653f16598c54/7199b724-de8e-476b-bc75-92de66a7aff8.png",
+      "new_webp_path": "a30b5605-6e02-4463-a45a-653f16598c54/7199b724-de8e-476b-bc75-92de66a7aff8.webp",
+      "new_webp_full_path": "catalog-images/a30b5605-6e02-4463-a45a-653f16598c54/7199b724-de8e-476b-bc75-92de66a7aff8.webp",
+      "roles": [
+        "product_image"
+      ],
+      "references": [
+        {
+          "source": "products.id=ee495d20-f5b7-481e-8357-ff00f1e4c05f.images[0]",
+          "role": "product_image"
+        }
+      ],
+      "reference_count": 1,
+      "original_format": ".png",
+      "original_extension": ".png",
+      "original_mime": "image/png",
+      "final_format": "webp",
+      "final_mime": "image/webp",
+      "original_width": 1170,
+      "original_height": 2532,
+      "final_width": 1170,
+      "final_height": 2532,
+      "dimensions_exact": true,
+      "original_pixels": 2962440,
+      "alpha_possible_in_inventory": false,
+      "alpha_detected_during_conversion": false,
+      "alpha_preserved": true,
+      "original_bytes": 7306567,
+      "webp_candidate_bytes": 2158394,
+      "final_bytes": 2158394,
+      "savings_bytes": 5148173,
+      "savings_percent": 70.46,
+      "original_sha256": "74c534395ae6e3d5fb33198eca08b6f39749fde40c4e3c636fe3bbd94e1aeb52",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\a30b5605-6e02-4463-a45a-653f16598c54\\7199b724-de8e-476b-bc75-92de66a7aff8.png",
+      "backup_bytes": 7306567,
+      "backup_sha256": "74c534395ae6e3d5fb33198eca08b6f39749fde40c4e3c636fe3bbd94e1aeb52",
+      "backup_verified": true,
+      "webp_local_path": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\converted\\catalog-images\\a30b5605-6e02-4463-a45a-653f16598c54\\7199b724-de8e-476b-bc75-92de66a7aff8.webp",
+      "webp_candidate_sha256": "9f2578532ca57117360b55faa3776fe2100e4d2ce0bf06488da9e781a7bf36cc",
+      "quality": {
+        "tested": [
+          {
+            "quality": 1,
+            "outputBytes": 2158394,
+            "psnrDb": null,
+            "psnrInfinite": true,
+            "maeRgb": 0,
+            "maxRgbDelta": 0,
+            "pixelsOver8": 0,
+            "pixelsOver16": 0,
+            "pixelsTotal": 2962440,
+            "percentPixelsOver8": 0,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": true,
+            "accepted": true
+          }
+        ],
+        "chosen": 1,
+        "full_resolution_psnr_db": null,
+        "full_resolution_psnr_infinite": true,
+        "full_resolution_mae_rgb": 0,
+        "max_rgb_delta": 0,
+        "pixels_over_8_delta": 0,
+        "percent_pixels_over_8_delta": 0,
+        "minimum_psnr_db": 45,
+        "algorithmic_gate_passed": true
+      },
+      "visual": {
+        "decision": "pass",
+        "notes": "Side-by-side local comparison showed no perceptible crop, framing, color shift, blur, pixelization or other artifact; fine product/art details remained visually consistent at the reviewed display scale. This is a screening decision, not seller sign-off.",
+        "evidence_sheet": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\review-sheets\\sheet-01.png",
+        "review_scale": "two-image side-by-side contact sheet, up to 568x420 per image",
+        "production_replacement_approved": false
+      },
+      "url": {
+        "original_public_url": "https://wdcufpvlbisnqtvmbyso.supabase.co/storage/v1/object/public/catalog-images/a30b5605-6e02-4463-a45a-653f16598c54/7199b724-de8e-476b-bc75-92de66a7aff8.png",
+        "original_http_status": 200,
+        "original_content_type": "image/png",
+        "original_cache_control": "private, no-cache",
+        "current_imgproxy_status": 200,
+        "current_imgproxy_content_type": "image/webp",
+        "current_imgproxy_is_webp": true,
+        "new_webp_url": null,
+        "new_webp_url_status": "not uploaded; no production URL exists",
+        "new_path_collision_in_live_inventory": false,
+        "storage_reference_update_required_for_future_migration": true,
+        "old_external_url_stays_original_while_object_is_untouched": true
+      },
+      "compatibility": {
+        "app_surfaces": [
+          "vitrine pública",
+          "editor de produtos",
+          "checkout/carrinho",
+          "zoom"
+        ],
+        "meta_mapping_found": false,
+        "external_public_url_usage": "unknown; current public URL may already exist in external messages/caches",
+        "future_database_reference_source": [
+          {
+            "source": "products.id=ee495d20-f5b7-481e-8357-ff00f1e4c05f.images[0]",
+            "role": "product_image"
+          }
+        ],
+        "migration_strategy": "new .webp path + update exactly listed references only after separate authorization; retain original path for external URLs/rollback"
+      },
+      "local_status": "webp_local_visual_pass"
+    },
+    {
+      "index": 1,
+      "path": "a30b5605-6e02-4463-a45a-653f16598c54/98a03a75-5bcb-4443-88ff-4bb70d6913aa.png",
+      "full_path": "catalog-images/a30b5605-6e02-4463-a45a-653f16598c54/98a03a75-5bcb-4443-88ff-4bb70d6913aa.png",
+      "new_webp_path": "a30b5605-6e02-4463-a45a-653f16598c54/98a03a75-5bcb-4443-88ff-4bb70d6913aa.webp",
+      "new_webp_full_path": "catalog-images/a30b5605-6e02-4463-a45a-653f16598c54/98a03a75-5bcb-4443-88ff-4bb70d6913aa.webp",
+      "roles": [
+        "product_image"
+      ],
+      "references": [
+        {
+          "source": "products.id=c5b63cad-1326-43a5-b99c-bd9be7bf3887.images[0]",
+          "role": "product_image"
+        }
+      ],
+      "reference_count": 1,
+      "original_format": ".png",
+      "original_extension": ".png",
+      "original_mime": "image/png",
+      "final_format": "webp",
+      "final_mime": "image/webp",
+      "original_width": 1170,
+      "original_height": 2532,
+      "final_width": 1170,
+      "final_height": 2532,
+      "dimensions_exact": true,
+      "original_pixels": 2962440,
+      "alpha_possible_in_inventory": false,
+      "alpha_detected_during_conversion": false,
+      "alpha_preserved": true,
+      "original_bytes": 6524788,
+      "webp_candidate_bytes": 2513208,
+      "final_bytes": 2513208,
+      "savings_bytes": 4011580,
+      "savings_percent": 61.48,
+      "original_sha256": "59ae5d48562a4a1039e9d6c2cf4a7b9bf342e7e432329fdf9403e6563401fe45",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\a30b5605-6e02-4463-a45a-653f16598c54\\98a03a75-5bcb-4443-88ff-4bb70d6913aa.png",
+      "backup_bytes": 6524788,
+      "backup_sha256": "59ae5d48562a4a1039e9d6c2cf4a7b9bf342e7e432329fdf9403e6563401fe45",
+      "backup_verified": true,
+      "webp_local_path": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\converted\\catalog-images\\a30b5605-6e02-4463-a45a-653f16598c54\\98a03a75-5bcb-4443-88ff-4bb70d6913aa.webp",
+      "webp_candidate_sha256": "8b87b760e7d914629c2c0b459495ab0a7873d4d3c24462a615a5c2891162b9e1",
+      "quality": {
+        "tested": [
+          {
+            "quality": 1,
+            "outputBytes": 2513208,
+            "psnrDb": null,
+            "psnrInfinite": true,
+            "maeRgb": 0,
+            "maxRgbDelta": 0,
+            "pixelsOver8": 0,
+            "pixelsOver16": 0,
+            "pixelsTotal": 2962440,
+            "percentPixelsOver8": 0,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": true,
+            "accepted": true
+          }
+        ],
+        "chosen": 1,
+        "full_resolution_psnr_db": null,
+        "full_resolution_psnr_infinite": true,
+        "full_resolution_mae_rgb": 0,
+        "max_rgb_delta": 0,
+        "pixels_over_8_delta": 0,
+        "percent_pixels_over_8_delta": 0,
+        "minimum_psnr_db": 45,
+        "algorithmic_gate_passed": true
+      },
+      "visual": {
+        "decision": "pass",
+        "notes": "Side-by-side local comparison showed no perceptible crop, framing, color shift, blur, pixelization or other artifact; fine product/art details remained visually consistent at the reviewed display scale. This is a screening decision, not seller sign-off.",
+        "evidence_sheet": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\review-sheets\\sheet-01.png",
+        "review_scale": "two-image side-by-side contact sheet, up to 568x420 per image",
+        "production_replacement_approved": false
+      },
+      "url": {
+        "original_public_url": "https://wdcufpvlbisnqtvmbyso.supabase.co/storage/v1/object/public/catalog-images/a30b5605-6e02-4463-a45a-653f16598c54/98a03a75-5bcb-4443-88ff-4bb70d6913aa.png",
+        "original_http_status": 200,
+        "original_content_type": "image/png",
+        "original_cache_control": "private, no-cache",
+        "current_imgproxy_status": 200,
+        "current_imgproxy_content_type": "image/webp",
+        "current_imgproxy_is_webp": true,
+        "new_webp_url": null,
+        "new_webp_url_status": "not uploaded; no production URL exists",
+        "new_path_collision_in_live_inventory": false,
+        "storage_reference_update_required_for_future_migration": true,
+        "old_external_url_stays_original_while_object_is_untouched": true
+      },
+      "compatibility": {
+        "app_surfaces": [
+          "vitrine pública",
+          "editor de produtos",
+          "checkout/carrinho",
+          "zoom"
+        ],
+        "meta_mapping_found": false,
+        "external_public_url_usage": "unknown; current public URL may already exist in external messages/caches",
+        "future_database_reference_source": [
+          {
+            "source": "products.id=c5b63cad-1326-43a5-b99c-bd9be7bf3887.images[0]",
+            "role": "product_image"
+          }
+        ],
+        "migration_strategy": "new .webp path + update exactly listed references only after separate authorization; retain original path for external URLs/rollback"
+      },
+      "local_status": "webp_local_visual_pass"
+    },
+    {
+      "index": 2,
+      "path": "a30b5605-6e02-4463-a45a-653f16598c54/b9d0feeb-c8ab-4800-ad99-ddb0dc3c5ac4.png",
+      "full_path": "catalog-images/a30b5605-6e02-4463-a45a-653f16598c54/b9d0feeb-c8ab-4800-ad99-ddb0dc3c5ac4.png",
+      "new_webp_path": "a30b5605-6e02-4463-a45a-653f16598c54/b9d0feeb-c8ab-4800-ad99-ddb0dc3c5ac4.webp",
+      "new_webp_full_path": "catalog-images/a30b5605-6e02-4463-a45a-653f16598c54/b9d0feeb-c8ab-4800-ad99-ddb0dc3c5ac4.webp",
+      "roles": [
+        "product_image"
+      ],
+      "references": [
+        {
+          "source": "products.id=f12f2ce8-e187-4265-ba2b-97638000537f.images[0]",
+          "role": "product_image"
+        }
+      ],
+      "reference_count": 1,
+      "original_format": ".png",
+      "original_extension": ".png",
+      "original_mime": "image/png",
+      "final_format": "webp",
+      "final_mime": "image/webp",
+      "original_width": 1170,
+      "original_height": 2532,
+      "final_width": 1170,
+      "final_height": 2532,
+      "dimensions_exact": true,
+      "original_pixels": 2962440,
+      "alpha_possible_in_inventory": false,
+      "alpha_detected_during_conversion": false,
+      "alpha_preserved": true,
+      "original_bytes": 4350193,
+      "webp_candidate_bytes": 1911580,
+      "final_bytes": 1911580,
+      "savings_bytes": 2438613,
+      "savings_percent": 56.06,
+      "original_sha256": "1aedf7e58b269f4f14bbbdae45625ba7f00b12521770520ea78525261fbad858",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\a30b5605-6e02-4463-a45a-653f16598c54\\b9d0feeb-c8ab-4800-ad99-ddb0dc3c5ac4.png",
+      "backup_bytes": 4350193,
+      "backup_sha256": "1aedf7e58b269f4f14bbbdae45625ba7f00b12521770520ea78525261fbad858",
+      "backup_verified": true,
+      "webp_local_path": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\converted\\catalog-images\\a30b5605-6e02-4463-a45a-653f16598c54\\b9d0feeb-c8ab-4800-ad99-ddb0dc3c5ac4.webp",
+      "webp_candidate_sha256": "b975e5bf259f6b586606a990868b85a3fafa2688bd0e4b78bb5414c2d8b6b8ba",
+      "quality": {
+        "tested": [
+          {
+            "quality": 1,
+            "outputBytes": 1911580,
+            "psnrDb": null,
+            "psnrInfinite": true,
+            "maeRgb": 0,
+            "maxRgbDelta": 0,
+            "pixelsOver8": 0,
+            "pixelsOver16": 0,
+            "pixelsTotal": 2962440,
+            "percentPixelsOver8": 0,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": true,
+            "accepted": true
+          }
+        ],
+        "chosen": 1,
+        "full_resolution_psnr_db": null,
+        "full_resolution_psnr_infinite": true,
+        "full_resolution_mae_rgb": 0,
+        "max_rgb_delta": 0,
+        "pixels_over_8_delta": 0,
+        "percent_pixels_over_8_delta": 0,
+        "minimum_psnr_db": 45,
+        "algorithmic_gate_passed": true
+      },
+      "visual": {
+        "decision": "pass",
+        "notes": "Side-by-side local comparison showed no perceptible crop, framing, color shift, blur, pixelization or other artifact; fine product/art details remained visually consistent at the reviewed display scale. This is a screening decision, not seller sign-off.",
+        "evidence_sheet": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\review-sheets\\sheet-02.png",
+        "review_scale": "two-image side-by-side contact sheet, up to 568x420 per image",
+        "production_replacement_approved": false
+      },
+      "url": {
+        "original_public_url": "https://wdcufpvlbisnqtvmbyso.supabase.co/storage/v1/object/public/catalog-images/a30b5605-6e02-4463-a45a-653f16598c54/b9d0feeb-c8ab-4800-ad99-ddb0dc3c5ac4.png",
+        "original_http_status": 200,
+        "original_content_type": "image/png",
+        "original_cache_control": "private, no-cache",
+        "current_imgproxy_status": 200,
+        "current_imgproxy_content_type": "image/webp",
+        "current_imgproxy_is_webp": true,
+        "new_webp_url": null,
+        "new_webp_url_status": "not uploaded; no production URL exists",
+        "new_path_collision_in_live_inventory": false,
+        "storage_reference_update_required_for_future_migration": true,
+        "old_external_url_stays_original_while_object_is_untouched": true
+      },
+      "compatibility": {
+        "app_surfaces": [
+          "vitrine pública",
+          "editor de produtos",
+          "checkout/carrinho",
+          "zoom"
+        ],
+        "meta_mapping_found": false,
+        "external_public_url_usage": "unknown; current public URL may already exist in external messages/caches",
+        "future_database_reference_source": [
+          {
+            "source": "products.id=f12f2ce8-e187-4265-ba2b-97638000537f.images[0]",
+            "role": "product_image"
+          }
+        ],
+        "migration_strategy": "new .webp path + update exactly listed references only after separate authorization; retain original path for external URLs/rollback"
+      },
+      "local_status": "webp_local_visual_pass"
+    },
+    {
+      "index": 3,
+      "path": "6c8e20d2-bc0a-4136-a7cb-332b44af1755/eede73fb-ec97-4601-8b95-976a18399c91.png",
+      "full_path": "catalog-images/6c8e20d2-bc0a-4136-a7cb-332b44af1755/eede73fb-ec97-4601-8b95-976a18399c91.png",
+      "new_webp_path": "6c8e20d2-bc0a-4136-a7cb-332b44af1755/eede73fb-ec97-4601-8b95-976a18399c91.webp",
+      "new_webp_full_path": "catalog-images/6c8e20d2-bc0a-4136-a7cb-332b44af1755/eede73fb-ec97-4601-8b95-976a18399c91.webp",
+      "roles": [
+        "product_image"
+      ],
+      "references": [
+        {
+          "source": "products.id=96066dd5-a4e3-4ac5-a960-d943bd1934ab.images[3]",
+          "role": "product_image"
+        }
+      ],
+      "reference_count": 1,
+      "original_format": ".png",
+      "original_extension": ".png",
+      "original_mime": "image/png",
+      "final_format": "webp",
+      "final_mime": "image/webp",
+      "original_width": 1728,
+      "original_height": 2304,
+      "final_width": 1728,
+      "final_height": 2304,
+      "dimensions_exact": true,
+      "original_pixels": 3981312,
+      "alpha_possible_in_inventory": false,
+      "alpha_detected_during_conversion": false,
+      "alpha_preserved": true,
+      "original_bytes": 3954688,
+      "webp_candidate_bytes": 2556056,
+      "final_bytes": 2556056,
+      "savings_bytes": 1398632,
+      "savings_percent": 35.37,
+      "original_sha256": "66361b1939e1948762a4f4a733e57f5ca41a6b2e0d5201b3270295357b548f22",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\6c8e20d2-bc0a-4136-a7cb-332b44af1755\\eede73fb-ec97-4601-8b95-976a18399c91.png",
+      "backup_bytes": 3954688,
+      "backup_sha256": "66361b1939e1948762a4f4a733e57f5ca41a6b2e0d5201b3270295357b548f22",
+      "backup_verified": true,
+      "webp_local_path": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\converted\\catalog-images\\6c8e20d2-bc0a-4136-a7cb-332b44af1755\\eede73fb-ec97-4601-8b95-976a18399c91.webp",
+      "webp_candidate_sha256": "0d11585d04495ae7e04838d55996761faac77a07bfb28c451899ef6186dbe71d",
+      "quality": {
+        "tested": [
+          {
+            "quality": 1,
+            "outputBytes": 2556056,
+            "psnrDb": null,
+            "psnrInfinite": true,
+            "maeRgb": 0,
+            "maxRgbDelta": 0,
+            "pixelsOver8": 0,
+            "pixelsOver16": 0,
+            "pixelsTotal": 3981312,
+            "percentPixelsOver8": 0,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": true,
+            "accepted": true
+          }
+        ],
+        "chosen": 1,
+        "full_resolution_psnr_db": null,
+        "full_resolution_psnr_infinite": true,
+        "full_resolution_mae_rgb": 0,
+        "max_rgb_delta": 0,
+        "pixels_over_8_delta": 0,
+        "percent_pixels_over_8_delta": 0,
+        "minimum_psnr_db": 45,
+        "algorithmic_gate_passed": true
+      },
+      "visual": {
+        "decision": "pass",
+        "notes": "Side-by-side local comparison showed no perceptible crop, framing, color shift, blur, pixelization or other artifact; fine product/art details remained visually consistent at the reviewed display scale. This is a screening decision, not seller sign-off.",
+        "evidence_sheet": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\review-sheets\\sheet-02.png",
+        "review_scale": "two-image side-by-side contact sheet, up to 568x420 per image",
+        "production_replacement_approved": false
+      },
+      "url": {
+        "original_public_url": "https://wdcufpvlbisnqtvmbyso.supabase.co/storage/v1/object/public/catalog-images/6c8e20d2-bc0a-4136-a7cb-332b44af1755/eede73fb-ec97-4601-8b95-976a18399c91.png",
+        "original_http_status": 200,
+        "original_content_type": "image/png",
+        "original_cache_control": "private, no-cache",
+        "current_imgproxy_status": 200,
+        "current_imgproxy_content_type": "image/webp",
+        "current_imgproxy_is_webp": true,
+        "new_webp_url": null,
+        "new_webp_url_status": "not uploaded; no production URL exists",
+        "new_path_collision_in_live_inventory": false,
+        "storage_reference_update_required_for_future_migration": true,
+        "old_external_url_stays_original_while_object_is_untouched": true
+      },
+      "compatibility": {
+        "app_surfaces": [
+          "vitrine pública",
+          "editor de produtos",
+          "checkout/carrinho",
+          "zoom"
+        ],
+        "meta_mapping_found": false,
+        "external_public_url_usage": "unknown; current public URL may already exist in external messages/caches",
+        "future_database_reference_source": [
+          {
+            "source": "products.id=96066dd5-a4e3-4ac5-a960-d943bd1934ab.images[3]",
+            "role": "product_image"
+          }
+        ],
+        "migration_strategy": "new .webp path + update exactly listed references only after separate authorization; retain original path for external URLs/rollback"
+      },
+      "local_status": "webp_local_visual_pass"
+    },
+    {
+      "index": 4,
+      "path": "e8e4c333-7e14-4263-baa0-0d5a95b46175/570f30f7-4bdf-43d8-b432-4327f0d54bd7.png",
+      "full_path": "catalog-images/e8e4c333-7e14-4263-baa0-0d5a95b46175/570f30f7-4bdf-43d8-b432-4327f0d54bd7.png",
+      "new_webp_path": "e8e4c333-7e14-4263-baa0-0d5a95b46175/570f30f7-4bdf-43d8-b432-4327f0d54bd7.webp",
+      "new_webp_full_path": "catalog-images/e8e4c333-7e14-4263-baa0-0d5a95b46175/570f30f7-4bdf-43d8-b432-4327f0d54bd7.webp",
+      "roles": [
+        "product_image"
+      ],
+      "references": [
+        {
+          "source": "products.id=396b0f08-38f7-40b9-bbf5-4df8e97c840c.images[1]",
+          "role": "product_image"
+        }
+      ],
+      "reference_count": 1,
+      "original_format": ".png",
+      "original_extension": ".png",
+      "original_mime": "image/png",
+      "final_format": "webp",
+      "final_mime": "image/webp",
+      "original_width": 1086,
+      "original_height": 1448,
+      "final_width": 1086,
+      "final_height": 1448,
+      "dimensions_exact": true,
+      "original_pixels": 1572528,
+      "alpha_possible_in_inventory": false,
+      "alpha_detected_during_conversion": false,
+      "alpha_preserved": true,
+      "original_bytes": 3554676,
+      "webp_candidate_bytes": 2643968,
+      "final_bytes": 2643968,
+      "savings_bytes": 910708,
+      "savings_percent": 25.62,
+      "original_sha256": "cafb89f1f6181c8e7b51f961301ea45982a10fb7067572abc1633fb6635f7e59",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\e8e4c333-7e14-4263-baa0-0d5a95b46175\\570f30f7-4bdf-43d8-b432-4327f0d54bd7.png",
+      "backup_bytes": 3554676,
+      "backup_sha256": "cafb89f1f6181c8e7b51f961301ea45982a10fb7067572abc1633fb6635f7e59",
+      "backup_verified": true,
+      "webp_local_path": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\converted\\catalog-images\\e8e4c333-7e14-4263-baa0-0d5a95b46175\\570f30f7-4bdf-43d8-b432-4327f0d54bd7.webp",
+      "webp_candidate_sha256": "ad34e70dac728423ed00eb9e556249335fb5e295360bc175f60eb4911ffe2c9a",
+      "quality": {
+        "tested": [
+          {
+            "quality": 1,
+            "outputBytes": 2643968,
+            "psnrDb": null,
+            "psnrInfinite": true,
+            "maeRgb": 0,
+            "maxRgbDelta": 0,
+            "pixelsOver8": 0,
+            "pixelsOver16": 0,
+            "pixelsTotal": 1572528,
+            "percentPixelsOver8": 0,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": true,
+            "accepted": true
+          }
+        ],
+        "chosen": 1,
+        "full_resolution_psnr_db": null,
+        "full_resolution_psnr_infinite": true,
+        "full_resolution_mae_rgb": 0,
+        "max_rgb_delta": 0,
+        "pixels_over_8_delta": 0,
+        "percent_pixels_over_8_delta": 0,
+        "minimum_psnr_db": 45,
+        "algorithmic_gate_passed": true
+      },
+      "visual": {
+        "decision": "pass",
+        "notes": "Side-by-side local comparison showed no perceptible crop, framing, color shift, blur, pixelization or other artifact; fine product/art details remained visually consistent at the reviewed display scale. This is a screening decision, not seller sign-off.",
+        "evidence_sheet": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\review-sheets\\sheet-03.png",
+        "review_scale": "two-image side-by-side contact sheet, up to 568x420 per image",
+        "production_replacement_approved": false
+      },
+      "url": {
+        "original_public_url": "https://wdcufpvlbisnqtvmbyso.supabase.co/storage/v1/object/public/catalog-images/e8e4c333-7e14-4263-baa0-0d5a95b46175/570f30f7-4bdf-43d8-b432-4327f0d54bd7.png",
+        "original_http_status": 200,
+        "original_content_type": "image/png",
+        "original_cache_control": "private, no-cache",
+        "current_imgproxy_status": 200,
+        "current_imgproxy_content_type": "image/webp",
+        "current_imgproxy_is_webp": true,
+        "new_webp_url": null,
+        "new_webp_url_status": "not uploaded; no production URL exists",
+        "new_path_collision_in_live_inventory": false,
+        "storage_reference_update_required_for_future_migration": true,
+        "old_external_url_stays_original_while_object_is_untouched": true
+      },
+      "compatibility": {
+        "app_surfaces": [
+          "vitrine pública",
+          "editor de produtos",
+          "checkout/carrinho",
+          "zoom"
+        ],
+        "meta_mapping_found": false,
+        "external_public_url_usage": "unknown; current public URL may already exist in external messages/caches",
+        "future_database_reference_source": [
+          {
+            "source": "products.id=396b0f08-38f7-40b9-bbf5-4df8e97c840c.images[1]",
+            "role": "product_image"
+          }
+        ],
+        "migration_strategy": "new .webp path + update exactly listed references only after separate authorization; retain original path for external URLs/rollback"
+      },
+      "local_status": "webp_local_visual_pass"
+    },
+    {
+      "index": 5,
+      "path": "6c8e20d2-bc0a-4136-a7cb-332b44af1755/befcc2c6-3613-4499-86ca-765d25197af9.png",
+      "full_path": "catalog-images/6c8e20d2-bc0a-4136-a7cb-332b44af1755/befcc2c6-3613-4499-86ca-765d25197af9.png",
+      "new_webp_path": "6c8e20d2-bc0a-4136-a7cb-332b44af1755/befcc2c6-3613-4499-86ca-765d25197af9.webp",
+      "new_webp_full_path": "catalog-images/6c8e20d2-bc0a-4136-a7cb-332b44af1755/befcc2c6-3613-4499-86ca-765d25197af9.webp",
+      "roles": [
+        "product_image"
+      ],
+      "references": [
+        {
+          "source": "products.id=8ded6e06-9938-4c03-92b9-61b5969aae6d.images[1]",
+          "role": "product_image"
+        }
+      ],
+      "reference_count": 1,
+      "original_format": ".png",
+      "original_extension": ".png",
+      "original_mime": "image/png",
+      "final_format": "webp",
+      "final_mime": "image/webp",
+      "original_width": 2480,
+      "original_height": 1122,
+      "final_width": 2480,
+      "final_height": 1122,
+      "dimensions_exact": true,
+      "original_pixels": 2782560,
+      "alpha_possible_in_inventory": false,
+      "alpha_detected_during_conversion": false,
+      "alpha_preserved": true,
+      "original_bytes": 3097123,
+      "webp_candidate_bytes": 2439980,
+      "final_bytes": 2439980,
+      "savings_bytes": 657143,
+      "savings_percent": 21.22,
+      "original_sha256": "50402eb196917568091eab6ea9780d07c8a8913423d347560a72c1d9a118b63f",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\6c8e20d2-bc0a-4136-a7cb-332b44af1755\\befcc2c6-3613-4499-86ca-765d25197af9.png",
+      "backup_bytes": 3097123,
+      "backup_sha256": "50402eb196917568091eab6ea9780d07c8a8913423d347560a72c1d9a118b63f",
+      "backup_verified": true,
+      "webp_local_path": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\converted\\catalog-images\\6c8e20d2-bc0a-4136-a7cb-332b44af1755\\befcc2c6-3613-4499-86ca-765d25197af9.webp",
+      "webp_candidate_sha256": "6939652b26cdda6036d9894f9e6574791bfde631d56fed463f8ad2b92b7cd42f",
+      "quality": {
+        "tested": [
+          {
+            "quality": 1,
+            "outputBytes": 2439980,
+            "psnrDb": null,
+            "psnrInfinite": true,
+            "maeRgb": 0,
+            "maxRgbDelta": 0,
+            "pixelsOver8": 0,
+            "pixelsOver16": 0,
+            "pixelsTotal": 2782560,
+            "percentPixelsOver8": 0,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": true,
+            "accepted": true
+          }
+        ],
+        "chosen": 1,
+        "full_resolution_psnr_db": null,
+        "full_resolution_psnr_infinite": true,
+        "full_resolution_mae_rgb": 0,
+        "max_rgb_delta": 0,
+        "pixels_over_8_delta": 0,
+        "percent_pixels_over_8_delta": 0,
+        "minimum_psnr_db": 45,
+        "algorithmic_gate_passed": true
+      },
+      "visual": {
+        "decision": "pass",
+        "notes": "Side-by-side local comparison showed no perceptible crop, framing, color shift, blur, pixelization or other artifact; fine product/art details remained visually consistent at the reviewed display scale. This is a screening decision, not seller sign-off.",
+        "evidence_sheet": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\review-sheets\\sheet-03.png",
+        "review_scale": "two-image side-by-side contact sheet, up to 568x420 per image",
+        "production_replacement_approved": false
+      },
+      "url": {
+        "original_public_url": "https://wdcufpvlbisnqtvmbyso.supabase.co/storage/v1/object/public/catalog-images/6c8e20d2-bc0a-4136-a7cb-332b44af1755/befcc2c6-3613-4499-86ca-765d25197af9.png",
+        "original_http_status": 200,
+        "original_content_type": "image/png",
+        "original_cache_control": "private, no-cache",
+        "current_imgproxy_status": 200,
+        "current_imgproxy_content_type": "image/webp",
+        "current_imgproxy_is_webp": true,
+        "new_webp_url": null,
+        "new_webp_url_status": "not uploaded; no production URL exists",
+        "new_path_collision_in_live_inventory": false,
+        "storage_reference_update_required_for_future_migration": true,
+        "old_external_url_stays_original_while_object_is_untouched": true
+      },
+      "compatibility": {
+        "app_surfaces": [
+          "vitrine pública",
+          "editor de produtos",
+          "checkout/carrinho",
+          "zoom"
+        ],
+        "meta_mapping_found": false,
+        "external_public_url_usage": "unknown; current public URL may already exist in external messages/caches",
+        "future_database_reference_source": [
+          {
+            "source": "products.id=8ded6e06-9938-4c03-92b9-61b5969aae6d.images[1]",
+            "role": "product_image"
+          }
+        ],
+        "migration_strategy": "new .webp path + update exactly listed references only after separate authorization; retain original path for external URLs/rollback"
+      },
+      "local_status": "webp_local_visual_pass"
+    },
+    {
+      "index": 6,
+      "path": "6c8e20d2-bc0a-4136-a7cb-332b44af1755/223689bd-7b82-4ac8-95cc-318f29b8bbd4.jpg",
+      "full_path": "catalog-images/6c8e20d2-bc0a-4136-a7cb-332b44af1755/223689bd-7b82-4ac8-95cc-318f29b8bbd4.jpg",
+      "new_webp_path": "6c8e20d2-bc0a-4136-a7cb-332b44af1755/223689bd-7b82-4ac8-95cc-318f29b8bbd4.webp",
+      "new_webp_full_path": "catalog-images/6c8e20d2-bc0a-4136-a7cb-332b44af1755/223689bd-7b82-4ac8-95cc-318f29b8bbd4.webp",
+      "roles": [
+        "product_image"
+      ],
+      "references": [
+        {
+          "source": "products.id=2ef121b8-34d5-4554-8473-b004837a4537.images[0]",
+          "role": "product_image"
+        }
+      ],
+      "reference_count": 1,
+      "original_format": ".jpg",
+      "original_extension": ".jpg",
+      "original_mime": "image/jpeg",
+      "final_format": ".jpg",
+      "final_mime": "image/jpeg",
+      "original_width": 4096,
+      "original_height": 3072,
+      "final_width": 4096,
+      "final_height": 3072,
+      "dimensions_exact": true,
+      "original_pixels": 12582912,
+      "alpha_possible_in_inventory": false,
+      "alpha_detected_during_conversion": false,
+      "alpha_preserved": null,
+      "original_bytes": 5689741,
+      "webp_candidate_bytes": null,
+      "final_bytes": 5689741,
+      "savings_bytes": 0,
+      "savings_percent": 0,
+      "original_sha256": "1894b96eb4b3965cc58d0fc3d951b39182a34e2537ecf4ab40a457a26a2a5442",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\6c8e20d2-bc0a-4136-a7cb-332b44af1755\\223689bd-7b82-4ac8-95cc-318f29b8bbd4.jpg",
+      "backup_bytes": 5689741,
+      "backup_sha256": "1894b96eb4b3965cc58d0fc3d951b39182a34e2537ecf4ab40a457a26a2a5442",
+      "backup_verified": true,
+      "webp_local_path": null,
+      "webp_candidate_sha256": null,
+      "quality": {
+        "tested": [
+          {
+            "quality": 1,
+            "outputBytes": 11771312,
+            "psnrDb": null,
+            "psnrInfinite": true,
+            "maeRgb": 0,
+            "maxRgbDelta": 0,
+            "pixelsOver8": 0,
+            "pixelsOver16": 0,
+            "pixelsTotal": 12582912,
+            "percentPixelsOver8": 0,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": false,
+            "accepted": false
+          },
+          {
+            "quality": 0.98,
+            "outputBytes": 5789204,
+            "psnrDb": 46.4388,
+            "psnrInfinite": false,
+            "maeRgb": 0.900916,
+            "maxRgbDelta": 11,
+            "pixelsOver8": 3,
+            "pixelsOver16": 0,
+            "pixelsTotal": 12582912,
+            "percentPixelsOver8": 0.000024,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": false,
+            "accepted": false
+          },
+          {
+            "quality": 0.95,
+            "outputBytes": 4943456,
+            "psnrDb": 44.6106,
+            "psnrInfinite": false,
+            "maeRgb": 1.131915,
+            "maxRgbDelta": 12,
+            "pixelsOver8": 120,
+            "pixelsOver16": 0,
+            "pixelsTotal": 12582912,
+            "percentPixelsOver8": 0.000954,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": false,
+            "alphaGate": true,
+            "savingsGate": true,
+            "accepted": false
+          },
+          {
+            "quality": 0.92,
+            "outputBytes": 4129096,
+            "psnrDb": 42.4381,
+            "psnrInfinite": false,
+            "maeRgb": 1.464646,
+            "maxRgbDelta": 14,
+            "pixelsOver8": 4720,
+            "pixelsOver16": 0,
+            "pixelsTotal": 12582912,
+            "percentPixelsOver8": 0.037511,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": false,
+            "alphaGate": true,
+            "savingsGate": true,
+            "accepted": false
+          },
+          {
+            "quality": 0.9,
+            "outputBytes": 3643528,
+            "psnrDb": 41.1383,
+            "psnrInfinite": false,
+            "maeRgb": 1.717924,
+            "maxRgbDelta": 15,
+            "pixelsOver8": 21467,
+            "pixelsOver16": 0,
+            "pixelsTotal": 12582912,
+            "percentPixelsOver8": 0.170604,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": false,
+            "alphaGate": true,
+            "savingsGate": true,
+            "accepted": false
+          }
+        ],
+        "chosen": null,
+        "full_resolution_psnr_db": null,
+        "full_resolution_psnr_infinite": false,
+        "full_resolution_mae_rgb": null,
+        "max_rgb_delta": null,
+        "pixels_over_8_delta": null,
+        "percent_pixels_over_8_delta": null,
+        "minimum_psnr_db": 45,
+        "algorithmic_gate_passed": false
+      },
+      "visual": {
+        "decision": "original_kept",
+        "notes": "No WebP candidate met both the full-resolution PSNR >=45 dB and smaller-than-original requirements at tested quality settings; original retained and no WebP is proposed.",
+        "evidence_sheet": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\review-sheets\\sheet-04.png",
+        "review_scale": "two-image side-by-side contact sheet, up to 568x420 per image",
+        "production_replacement_approved": false
+      },
+      "url": {
+        "original_public_url": "https://wdcufpvlbisnqtvmbyso.supabase.co/storage/v1/object/public/catalog-images/6c8e20d2-bc0a-4136-a7cb-332b44af1755/223689bd-7b82-4ac8-95cc-318f29b8bbd4.jpg",
+        "original_http_status": 200,
+        "original_content_type": "image/jpeg",
+        "original_cache_control": "private, no-cache",
+        "current_imgproxy_status": 200,
+        "current_imgproxy_content_type": "image/webp",
+        "current_imgproxy_is_webp": true,
+        "new_webp_url": null,
+        "new_webp_url_status": "not uploaded; no production URL exists",
+        "new_path_collision_in_live_inventory": false,
+        "storage_reference_update_required_for_future_migration": true,
+        "old_external_url_stays_original_while_object_is_untouched": true
+      },
+      "compatibility": {
+        "app_surfaces": [
+          "vitrine pública",
+          "editor de produtos",
+          "checkout/carrinho",
+          "zoom"
+        ],
+        "meta_mapping_found": false,
+        "external_public_url_usage": "unknown; current public URL may already exist in external messages/caches",
+        "future_database_reference_source": [
+          {
+            "source": "products.id=2ef121b8-34d5-4554-8473-b004837a4537.images[0]",
+            "role": "product_image"
+          }
+        ],
+        "migration_strategy": "new .webp path + update exactly listed references only after separate authorization; retain original path for external URLs/rollback"
+      },
+      "local_status": "original_kept"
+    },
+    {
+      "index": 7,
+      "path": "6c8e20d2-bc0a-4136-a7cb-332b44af1755/19d2f33d-181c-496e-96a9-ad27be48d5d0.jpg",
+      "full_path": "catalog-images/6c8e20d2-bc0a-4136-a7cb-332b44af1755/19d2f33d-181c-496e-96a9-ad27be48d5d0.jpg",
+      "new_webp_path": "6c8e20d2-bc0a-4136-a7cb-332b44af1755/19d2f33d-181c-496e-96a9-ad27be48d5d0.webp",
+      "new_webp_full_path": "catalog-images/6c8e20d2-bc0a-4136-a7cb-332b44af1755/19d2f33d-181c-496e-96a9-ad27be48d5d0.webp",
+      "roles": [
+        "product_image"
+      ],
+      "references": [
+        {
+          "source": "products.id=eac829b5-b4b3-4224-bf7d-58c5603e0c1b.images[0]",
+          "role": "product_image"
+        }
+      ],
+      "reference_count": 1,
+      "original_format": ".jpg",
+      "original_extension": ".jpg",
+      "original_mime": "image/jpeg",
+      "final_format": "webp",
+      "final_mime": "image/webp",
+      "original_width": 4096,
+      "original_height": 3072,
+      "final_width": 4096,
+      "final_height": 3072,
+      "dimensions_exact": true,
+      "original_pixels": 12582912,
+      "alpha_possible_in_inventory": false,
+      "alpha_detected_during_conversion": false,
+      "alpha_preserved": true,
+      "original_bytes": 5253070,
+      "webp_candidate_bytes": 5246804,
+      "final_bytes": 5246804,
+      "savings_bytes": 6266,
+      "savings_percent": 0.12,
+      "original_sha256": "0c0ca2d7edeb97c715db8dc0ee920ad38d3371ef9834a87cd67b2d0b36725c07",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\6c8e20d2-bc0a-4136-a7cb-332b44af1755\\19d2f33d-181c-496e-96a9-ad27be48d5d0.jpg",
+      "backup_bytes": 5253070,
+      "backup_sha256": "0c0ca2d7edeb97c715db8dc0ee920ad38d3371ef9834a87cd67b2d0b36725c07",
+      "backup_verified": true,
+      "webp_local_path": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\converted\\catalog-images\\6c8e20d2-bc0a-4136-a7cb-332b44af1755\\19d2f33d-181c-496e-96a9-ad27be48d5d0.webp",
+      "webp_candidate_sha256": "7695f2d2e74e644ff81573bfe5d9f1ad676653da87257460962b63aeb3f81920",
+      "quality": {
+        "tested": [
+          {
+            "quality": 1,
+            "outputBytes": 11257990,
+            "psnrDb": null,
+            "psnrInfinite": true,
+            "maeRgb": 0,
+            "maxRgbDelta": 0,
+            "pixelsOver8": 0,
+            "pixelsOver16": 0,
+            "pixelsTotal": 12582912,
+            "percentPixelsOver8": 0,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": false,
+            "accepted": false
+          },
+          {
+            "quality": 0.98,
+            "outputBytes": 5246804,
+            "psnrDb": 46.4865,
+            "psnrInfinite": false,
+            "maeRgb": 0.891785,
+            "maxRgbDelta": 9,
+            "pixelsOver8": 2,
+            "pixelsOver16": 0,
+            "pixelsTotal": 12582912,
+            "percentPixelsOver8": 0.000016,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": true,
+            "accepted": true
+          }
+        ],
+        "chosen": 0.98,
+        "full_resolution_psnr_db": 46.4865,
+        "full_resolution_psnr_infinite": false,
+        "full_resolution_mae_rgb": 0.891785,
+        "max_rgb_delta": 9,
+        "pixels_over_8_delta": 2,
+        "percent_pixels_over_8_delta": 0.000016,
+        "minimum_psnr_db": 45,
+        "algorithmic_gate_passed": true
+      },
+      "visual": {
+        "decision": "pass",
+        "notes": "Side-by-side local comparison showed no perceptible crop, framing, color shift, blur, pixelization or other artifact; fine product/art details remained visually consistent at the reviewed display scale. This is a screening decision, not seller sign-off.",
+        "evidence_sheet": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\review-sheets\\sheet-04.png",
+        "review_scale": "two-image side-by-side contact sheet, up to 568x420 per image",
+        "production_replacement_approved": false
+      },
+      "url": {
+        "original_public_url": "https://wdcufpvlbisnqtvmbyso.supabase.co/storage/v1/object/public/catalog-images/6c8e20d2-bc0a-4136-a7cb-332b44af1755/19d2f33d-181c-496e-96a9-ad27be48d5d0.jpg",
+        "original_http_status": 200,
+        "original_content_type": "image/jpeg",
+        "original_cache_control": "private, no-cache",
+        "current_imgproxy_status": 200,
+        "current_imgproxy_content_type": "image/webp",
+        "current_imgproxy_is_webp": true,
+        "new_webp_url": null,
+        "new_webp_url_status": "not uploaded; no production URL exists",
+        "new_path_collision_in_live_inventory": false,
+        "storage_reference_update_required_for_future_migration": true,
+        "old_external_url_stays_original_while_object_is_untouched": true
+      },
+      "compatibility": {
+        "app_surfaces": [
+          "vitrine pública",
+          "editor de produtos",
+          "checkout/carrinho",
+          "zoom"
+        ],
+        "meta_mapping_found": false,
+        "external_public_url_usage": "unknown; current public URL may already exist in external messages/caches",
+        "future_database_reference_source": [
+          {
+            "source": "products.id=eac829b5-b4b3-4224-bf7d-58c5603e0c1b.images[0]",
+            "role": "product_image"
+          }
+        ],
+        "migration_strategy": "new .webp path + update exactly listed references only after separate authorization; retain original path for external URLs/rollback"
+      },
+      "local_status": "webp_local_visual_pass"
+    },
+    {
+      "index": 8,
+      "path": "6c8e20d2-bc0a-4136-a7cb-332b44af1755/78620601-21eb-47c5-9833-1a93035875aa.jpg",
+      "full_path": "catalog-images/6c8e20d2-bc0a-4136-a7cb-332b44af1755/78620601-21eb-47c5-9833-1a93035875aa.jpg",
+      "new_webp_path": "6c8e20d2-bc0a-4136-a7cb-332b44af1755/78620601-21eb-47c5-9833-1a93035875aa.webp",
+      "new_webp_full_path": "catalog-images/6c8e20d2-bc0a-4136-a7cb-332b44af1755/78620601-21eb-47c5-9833-1a93035875aa.webp",
+      "roles": [
+        "product_image"
+      ],
+      "references": [
+        {
+          "source": "products.id=8ded6e06-9938-4c03-92b9-61b5969aae6d.images[22]",
+          "role": "product_image"
+        }
+      ],
+      "reference_count": 1,
+      "original_format": ".jpg",
+      "original_extension": ".jpg",
+      "original_mime": "image/jpeg",
+      "final_format": "webp",
+      "final_mime": "image/webp",
+      "original_width": 2477,
+      "original_height": 1143,
+      "final_width": 2477,
+      "final_height": 1143,
+      "dimensions_exact": true,
+      "original_pixels": 2831211,
+      "alpha_possible_in_inventory": false,
+      "alpha_detected_during_conversion": false,
+      "alpha_preserved": true,
+      "original_bytes": 4586991,
+      "webp_candidate_bytes": 2214150,
+      "final_bytes": 2214150,
+      "savings_bytes": 2372841,
+      "savings_percent": 51.73,
+      "original_sha256": "5cd5c10d414c1102343a87f8b2b416585fea17d1da047af9d32fe14aff76988d",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\6c8e20d2-bc0a-4136-a7cb-332b44af1755\\78620601-21eb-47c5-9833-1a93035875aa.jpg",
+      "backup_bytes": 4586991,
+      "backup_sha256": "5cd5c10d414c1102343a87f8b2b416585fea17d1da047af9d32fe14aff76988d",
+      "backup_verified": true,
+      "webp_local_path": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\converted\\catalog-images\\6c8e20d2-bc0a-4136-a7cb-332b44af1755\\78620601-21eb-47c5-9833-1a93035875aa.webp",
+      "webp_candidate_sha256": "242ef942535a18ee8015e81993f352659f97b72a11897817e4ed9224f663735b",
+      "quality": {
+        "tested": [
+          {
+            "quality": 1,
+            "outputBytes": 2214150,
+            "psnrDb": null,
+            "psnrInfinite": true,
+            "maeRgb": 0,
+            "maxRgbDelta": 0,
+            "pixelsOver8": 0,
+            "pixelsOver16": 0,
+            "pixelsTotal": 2831211,
+            "percentPixelsOver8": 0,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": true,
+            "accepted": true
+          }
+        ],
+        "chosen": 1,
+        "full_resolution_psnr_db": null,
+        "full_resolution_psnr_infinite": true,
+        "full_resolution_mae_rgb": 0,
+        "max_rgb_delta": 0,
+        "pixels_over_8_delta": 0,
+        "percent_pixels_over_8_delta": 0,
+        "minimum_psnr_db": 45,
+        "algorithmic_gate_passed": true
+      },
+      "visual": {
+        "decision": "pass",
+        "notes": "Side-by-side local comparison showed no perceptible crop, framing, color shift, blur, pixelization or other artifact; fine product/art details remained visually consistent at the reviewed display scale. This is a screening decision, not seller sign-off.",
+        "evidence_sheet": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\review-sheets\\sheet-05.png",
+        "review_scale": "two-image side-by-side contact sheet, up to 568x420 per image",
+        "production_replacement_approved": false
+      },
+      "url": {
+        "original_public_url": "https://wdcufpvlbisnqtvmbyso.supabase.co/storage/v1/object/public/catalog-images/6c8e20d2-bc0a-4136-a7cb-332b44af1755/78620601-21eb-47c5-9833-1a93035875aa.jpg",
+        "original_http_status": 200,
+        "original_content_type": "image/jpeg",
+        "original_cache_control": "private, no-cache",
+        "current_imgproxy_status": 200,
+        "current_imgproxy_content_type": "image/webp",
+        "current_imgproxy_is_webp": true,
+        "new_webp_url": null,
+        "new_webp_url_status": "not uploaded; no production URL exists",
+        "new_path_collision_in_live_inventory": false,
+        "storage_reference_update_required_for_future_migration": true,
+        "old_external_url_stays_original_while_object_is_untouched": true
+      },
+      "compatibility": {
+        "app_surfaces": [
+          "vitrine pública",
+          "editor de produtos",
+          "checkout/carrinho",
+          "zoom"
+        ],
+        "meta_mapping_found": false,
+        "external_public_url_usage": "unknown; current public URL may already exist in external messages/caches",
+        "future_database_reference_source": [
+          {
+            "source": "products.id=8ded6e06-9938-4c03-92b9-61b5969aae6d.images[22]",
+            "role": "product_image"
+          }
+        ],
+        "migration_strategy": "new .webp path + update exactly listed references only after separate authorization; retain original path for external URLs/rollback"
+      },
+      "local_status": "webp_local_visual_pass"
+    },
+    {
+      "index": 9,
+      "path": "6c8e20d2-bc0a-4136-a7cb-332b44af1755/1b060088-f8df-4fb6-94d3-d29164d077a8.jpg",
+      "full_path": "catalog-images/6c8e20d2-bc0a-4136-a7cb-332b44af1755/1b060088-f8df-4fb6-94d3-d29164d077a8.jpg",
+      "new_webp_path": "6c8e20d2-bc0a-4136-a7cb-332b44af1755/1b060088-f8df-4fb6-94d3-d29164d077a8.webp",
+      "new_webp_full_path": "catalog-images/6c8e20d2-bc0a-4136-a7cb-332b44af1755/1b060088-f8df-4fb6-94d3-d29164d077a8.webp",
+      "roles": [
+        "product_image"
+      ],
+      "references": [
+        {
+          "source": "products.id=8ded6e06-9938-4c03-92b9-61b5969aae6d.images[16]",
+          "role": "product_image"
+        }
+      ],
+      "reference_count": 1,
+      "original_format": ".jpg",
+      "original_extension": ".jpg",
+      "original_mime": "image/jpeg",
+      "final_format": "webp",
+      "final_mime": "image/webp",
+      "original_width": 2477,
+      "original_height": 1143,
+      "final_width": 2477,
+      "final_height": 1143,
+      "dimensions_exact": true,
+      "original_pixels": 2831211,
+      "alpha_possible_in_inventory": false,
+      "alpha_detected_during_conversion": false,
+      "alpha_preserved": true,
+      "original_bytes": 4335493,
+      "webp_candidate_bytes": 1875760,
+      "final_bytes": 1875760,
+      "savings_bytes": 2459733,
+      "savings_percent": 56.73,
+      "original_sha256": "57a94f999fa25e0366a9c6ef7f269825c6dc2ea35937e1c9b22adae5d408a06c",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\6c8e20d2-bc0a-4136-a7cb-332b44af1755\\1b060088-f8df-4fb6-94d3-d29164d077a8.jpg",
+      "backup_bytes": 4335493,
+      "backup_sha256": "57a94f999fa25e0366a9c6ef7f269825c6dc2ea35937e1c9b22adae5d408a06c",
+      "backup_verified": true,
+      "webp_local_path": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\converted\\catalog-images\\6c8e20d2-bc0a-4136-a7cb-332b44af1755\\1b060088-f8df-4fb6-94d3-d29164d077a8.webp",
+      "webp_candidate_sha256": "7ebf74978a28f20881b26f8e400240ed1365c0415c040664dfbf8b1650d11075",
+      "quality": {
+        "tested": [
+          {
+            "quality": 1,
+            "outputBytes": 1875760,
+            "psnrDb": null,
+            "psnrInfinite": true,
+            "maeRgb": 0,
+            "maxRgbDelta": 0,
+            "pixelsOver8": 0,
+            "pixelsOver16": 0,
+            "pixelsTotal": 2831211,
+            "percentPixelsOver8": 0,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": true,
+            "accepted": true
+          }
+        ],
+        "chosen": 1,
+        "full_resolution_psnr_db": null,
+        "full_resolution_psnr_infinite": true,
+        "full_resolution_mae_rgb": 0,
+        "max_rgb_delta": 0,
+        "pixels_over_8_delta": 0,
+        "percent_pixels_over_8_delta": 0,
+        "minimum_psnr_db": 45,
+        "algorithmic_gate_passed": true
+      },
+      "visual": {
+        "decision": "pass",
+        "notes": "Side-by-side local comparison showed no perceptible crop, framing, color shift, blur, pixelization or other artifact; fine product/art details remained visually consistent at the reviewed display scale. This is a screening decision, not seller sign-off.",
+        "evidence_sheet": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\review-sheets\\sheet-05.png",
+        "review_scale": "two-image side-by-side contact sheet, up to 568x420 per image",
+        "production_replacement_approved": false
+      },
+      "url": {
+        "original_public_url": "https://wdcufpvlbisnqtvmbyso.supabase.co/storage/v1/object/public/catalog-images/6c8e20d2-bc0a-4136-a7cb-332b44af1755/1b060088-f8df-4fb6-94d3-d29164d077a8.jpg",
+        "original_http_status": 200,
+        "original_content_type": "image/jpeg",
+        "original_cache_control": "private, no-cache",
+        "current_imgproxy_status": 200,
+        "current_imgproxy_content_type": "image/webp",
+        "current_imgproxy_is_webp": true,
+        "new_webp_url": null,
+        "new_webp_url_status": "not uploaded; no production URL exists",
+        "new_path_collision_in_live_inventory": false,
+        "storage_reference_update_required_for_future_migration": true,
+        "old_external_url_stays_original_while_object_is_untouched": true
+      },
+      "compatibility": {
+        "app_surfaces": [
+          "vitrine pública",
+          "editor de produtos",
+          "checkout/carrinho",
+          "zoom"
+        ],
+        "meta_mapping_found": false,
+        "external_public_url_usage": "unknown; current public URL may already exist in external messages/caches",
+        "future_database_reference_source": [
+          {
+            "source": "products.id=8ded6e06-9938-4c03-92b9-61b5969aae6d.images[16]",
+            "role": "product_image"
+          }
+        ],
+        "migration_strategy": "new .webp path + update exactly listed references only after separate authorization; retain original path for external URLs/rollback"
+      },
+      "local_status": "webp_local_visual_pass"
+    },
+    {
+      "index": 10,
+      "path": "a1fc1e4a-d303-4619-a689-81add2e36ce6/d332ac59-61ce-4141-9cdc-72ea615a0826.jpg",
+      "full_path": "catalog-images/a1fc1e4a-d303-4619-a689-81add2e36ce6/d332ac59-61ce-4141-9cdc-72ea615a0826.jpg",
+      "new_webp_path": "a1fc1e4a-d303-4619-a689-81add2e36ce6/d332ac59-61ce-4141-9cdc-72ea615a0826.webp",
+      "new_webp_full_path": "catalog-images/a1fc1e4a-d303-4619-a689-81add2e36ce6/d332ac59-61ce-4141-9cdc-72ea615a0826.webp",
+      "roles": [
+        "product_image"
+      ],
+      "references": [
+        {
+          "source": "products.id=6ef99ce6-dd06-4057-bbf3-fe49d27fac3f.images[1]",
+          "role": "product_image"
+        }
+      ],
+      "reference_count": 1,
+      "original_format": ".jpg",
+      "original_extension": ".jpg",
+      "original_mime": "image/jpeg",
+      "final_format": "webp",
+      "final_mime": "image/webp",
+      "original_width": 3060,
+      "original_height": 4080,
+      "final_width": 3060,
+      "final_height": 4080,
+      "dimensions_exact": true,
+      "original_pixels": 12484800,
+      "alpha_possible_in_inventory": false,
+      "alpha_detected_during_conversion": false,
+      "alpha_preserved": true,
+      "original_bytes": 3034570,
+      "webp_candidate_bytes": 1957696,
+      "final_bytes": 1957696,
+      "savings_bytes": 1076874,
+      "savings_percent": 35.49,
+      "original_sha256": "da873be1f718160c65c45e6974d2738a98f51062cd043e34ef61625bc11dabe7",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\a1fc1e4a-d303-4619-a689-81add2e36ce6\\d332ac59-61ce-4141-9cdc-72ea615a0826.jpg",
+      "backup_bytes": 3034570,
+      "backup_sha256": "da873be1f718160c65c45e6974d2738a98f51062cd043e34ef61625bc11dabe7",
+      "backup_verified": true,
+      "webp_local_path": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\converted\\catalog-images\\a1fc1e4a-d303-4619-a689-81add2e36ce6\\d332ac59-61ce-4141-9cdc-72ea615a0826.webp",
+      "webp_candidate_sha256": "44659f014c1f6965f97bda7e06c1281285603bea0fa434f6b1bd7a2fbfdd47de",
+      "quality": {
+        "tested": [
+          {
+            "quality": 1,
+            "outputBytes": 7037484,
+            "psnrDb": null,
+            "psnrInfinite": true,
+            "maeRgb": 0,
+            "maxRgbDelta": 0,
+            "pixelsOver8": 0,
+            "pixelsOver16": 0,
+            "pixelsTotal": 12484800,
+            "percentPixelsOver8": 0,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": false,
+            "accepted": false
+          },
+          {
+            "quality": 0.98,
+            "outputBytes": 1957696,
+            "psnrDb": 47.3041,
+            "psnrInfinite": false,
+            "maeRgb": 0.782898,
+            "maxRgbDelta": 15,
+            "pixelsOver8": 409,
+            "pixelsOver16": 0,
+            "pixelsTotal": 12484800,
+            "percentPixelsOver8": 0.003276,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": true,
+            "accepted": true
+          }
+        ],
+        "chosen": 0.98,
+        "full_resolution_psnr_db": 47.3041,
+        "full_resolution_psnr_infinite": false,
+        "full_resolution_mae_rgb": 0.782898,
+        "max_rgb_delta": 15,
+        "pixels_over_8_delta": 409,
+        "percent_pixels_over_8_delta": 0.003276,
+        "minimum_psnr_db": 45,
+        "algorithmic_gate_passed": true
+      },
+      "visual": {
+        "decision": "pass",
+        "notes": "Side-by-side local comparison showed no perceptible crop, framing, color shift, blur, pixelization or other artifact; fine product/art details remained visually consistent at the reviewed display scale. This is a screening decision, not seller sign-off.",
+        "evidence_sheet": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\review-sheets\\sheet-06.png",
+        "review_scale": "two-image side-by-side contact sheet, up to 568x420 per image",
+        "production_replacement_approved": false
+      },
+      "url": {
+        "original_public_url": "https://wdcufpvlbisnqtvmbyso.supabase.co/storage/v1/object/public/catalog-images/a1fc1e4a-d303-4619-a689-81add2e36ce6/d332ac59-61ce-4141-9cdc-72ea615a0826.jpg",
+        "original_http_status": 200,
+        "original_content_type": "image/jpeg",
+        "original_cache_control": "private, no-cache",
+        "current_imgproxy_status": 200,
+        "current_imgproxy_content_type": "image/webp",
+        "current_imgproxy_is_webp": true,
+        "new_webp_url": null,
+        "new_webp_url_status": "not uploaded; no production URL exists",
+        "new_path_collision_in_live_inventory": false,
+        "storage_reference_update_required_for_future_migration": true,
+        "old_external_url_stays_original_while_object_is_untouched": true
+      },
+      "compatibility": {
+        "app_surfaces": [
+          "vitrine pública",
+          "editor de produtos",
+          "checkout/carrinho",
+          "zoom"
+        ],
+        "meta_mapping_found": false,
+        "external_public_url_usage": "unknown; current public URL may already exist in external messages/caches",
+        "future_database_reference_source": [
+          {
+            "source": "products.id=6ef99ce6-dd06-4057-bbf3-fe49d27fac3f.images[1]",
+            "role": "product_image"
+          }
+        ],
+        "migration_strategy": "new .webp path + update exactly listed references only after separate authorization; retain original path for external URLs/rollback"
+      },
+      "local_status": "webp_local_visual_pass"
+    },
+    {
+      "index": 11,
+      "path": "a1fc1e4a-d303-4619-a689-81add2e36ce6/93aa6a20-6096-4af1-96a0-80293bf0790a.jpg",
+      "full_path": "catalog-images/a1fc1e4a-d303-4619-a689-81add2e36ce6/93aa6a20-6096-4af1-96a0-80293bf0790a.jpg",
+      "new_webp_path": "a1fc1e4a-d303-4619-a689-81add2e36ce6/93aa6a20-6096-4af1-96a0-80293bf0790a.webp",
+      "new_webp_full_path": "catalog-images/a1fc1e4a-d303-4619-a689-81add2e36ce6/93aa6a20-6096-4af1-96a0-80293bf0790a.webp",
+      "roles": [
+        "product_image"
+      ],
+      "references": [
+        {
+          "source": "products.id=6ef99ce6-dd06-4057-bbf3-fe49d27fac3f.images[2]",
+          "role": "product_image"
+        }
+      ],
+      "reference_count": 1,
+      "original_format": ".jpg",
+      "original_extension": ".jpg",
+      "original_mime": "image/jpeg",
+      "final_format": "webp",
+      "final_mime": "image/webp",
+      "original_width": 3060,
+      "original_height": 4080,
+      "final_width": 3060,
+      "final_height": 4080,
+      "dimensions_exact": true,
+      "original_pixels": 12484800,
+      "alpha_possible_in_inventory": false,
+      "alpha_detected_during_conversion": false,
+      "alpha_preserved": true,
+      "original_bytes": 3011310,
+      "webp_candidate_bytes": 1933326,
+      "final_bytes": 1933326,
+      "savings_bytes": 1077984,
+      "savings_percent": 35.8,
+      "original_sha256": "1c7413d6e30b1c15af9682605d696fa447efa8a1a7c1647337f58e177e25d650",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\a1fc1e4a-d303-4619-a689-81add2e36ce6\\93aa6a20-6096-4af1-96a0-80293bf0790a.jpg",
+      "backup_bytes": 3011310,
+      "backup_sha256": "1c7413d6e30b1c15af9682605d696fa447efa8a1a7c1647337f58e177e25d650",
+      "backup_verified": true,
+      "webp_local_path": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\converted\\catalog-images\\a1fc1e4a-d303-4619-a689-81add2e36ce6\\93aa6a20-6096-4af1-96a0-80293bf0790a.webp",
+      "webp_candidate_sha256": "70d0ac5d651ec013540e731e2a952dd221668696d79d864172f90e5130174854",
+      "quality": {
+        "tested": [
+          {
+            "quality": 1,
+            "outputBytes": 6953506,
+            "psnrDb": null,
+            "psnrInfinite": true,
+            "maeRgb": 0,
+            "maxRgbDelta": 0,
+            "pixelsOver8": 0,
+            "pixelsOver16": 0,
+            "pixelsTotal": 12484800,
+            "percentPixelsOver8": 0,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": false,
+            "accepted": false
+          },
+          {
+            "quality": 0.98,
+            "outputBytes": 1933326,
+            "psnrDb": 47.2594,
+            "psnrInfinite": false,
+            "maeRgb": 0.789755,
+            "maxRgbDelta": 12,
+            "pixelsOver8": 86,
+            "pixelsOver16": 0,
+            "pixelsTotal": 12484800,
+            "percentPixelsOver8": 0.000689,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": true,
+            "accepted": true
+          }
+        ],
+        "chosen": 0.98,
+        "full_resolution_psnr_db": 47.2594,
+        "full_resolution_psnr_infinite": false,
+        "full_resolution_mae_rgb": 0.789755,
+        "max_rgb_delta": 12,
+        "pixels_over_8_delta": 86,
+        "percent_pixels_over_8_delta": 0.000689,
+        "minimum_psnr_db": 45,
+        "algorithmic_gate_passed": true
+      },
+      "visual": {
+        "decision": "pass",
+        "notes": "Side-by-side local comparison showed no perceptible crop, framing, color shift, blur, pixelization or other artifact; fine product/art details remained visually consistent at the reviewed display scale. This is a screening decision, not seller sign-off.",
+        "evidence_sheet": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\review-sheets\\sheet-06.png",
+        "review_scale": "two-image side-by-side contact sheet, up to 568x420 per image",
+        "production_replacement_approved": false
+      },
+      "url": {
+        "original_public_url": "https://wdcufpvlbisnqtvmbyso.supabase.co/storage/v1/object/public/catalog-images/a1fc1e4a-d303-4619-a689-81add2e36ce6/93aa6a20-6096-4af1-96a0-80293bf0790a.jpg",
+        "original_http_status": 200,
+        "original_content_type": "image/jpeg",
+        "original_cache_control": "private, no-cache",
+        "current_imgproxy_status": 200,
+        "current_imgproxy_content_type": "image/webp",
+        "current_imgproxy_is_webp": true,
+        "new_webp_url": null,
+        "new_webp_url_status": "not uploaded; no production URL exists",
+        "new_path_collision_in_live_inventory": false,
+        "storage_reference_update_required_for_future_migration": true,
+        "old_external_url_stays_original_while_object_is_untouched": true
+      },
+      "compatibility": {
+        "app_surfaces": [
+          "vitrine pública",
+          "editor de produtos",
+          "checkout/carrinho",
+          "zoom"
+        ],
+        "meta_mapping_found": false,
+        "external_public_url_usage": "unknown; current public URL may already exist in external messages/caches",
+        "future_database_reference_source": [
+          {
+            "source": "products.id=6ef99ce6-dd06-4057-bbf3-fe49d27fac3f.images[2]",
+            "role": "product_image"
+          }
+        ],
+        "migration_strategy": "new .webp path + update exactly listed references only after separate authorization; retain original path for external URLs/rollback"
+      },
+      "local_status": "webp_local_visual_pass"
+    },
+    {
+      "index": 12,
+      "path": "a1fc1e4a-d303-4619-a689-81add2e36ce6/a58225f1-403b-41bc-a413-7cb71ae9af23.jpg",
+      "full_path": "catalog-images/a1fc1e4a-d303-4619-a689-81add2e36ce6/a58225f1-403b-41bc-a413-7cb71ae9af23.jpg",
+      "new_webp_path": "a1fc1e4a-d303-4619-a689-81add2e36ce6/a58225f1-403b-41bc-a413-7cb71ae9af23.webp",
+      "new_webp_full_path": "catalog-images/a1fc1e4a-d303-4619-a689-81add2e36ce6/a58225f1-403b-41bc-a413-7cb71ae9af23.webp",
+      "roles": [
+        "product_image"
+      ],
+      "references": [
+        {
+          "source": "products.id=6ef99ce6-dd06-4057-bbf3-fe49d27fac3f.images[0]",
+          "role": "product_image"
+        }
+      ],
+      "reference_count": 1,
+      "original_format": ".jpg",
+      "original_extension": ".jpg",
+      "original_mime": "image/jpeg",
+      "final_format": "webp",
+      "final_mime": "image/webp",
+      "original_width": 3060,
+      "original_height": 4080,
+      "final_width": 3060,
+      "final_height": 4080,
+      "dimensions_exact": true,
+      "original_pixels": 12484800,
+      "alpha_possible_in_inventory": false,
+      "alpha_detected_during_conversion": false,
+      "alpha_preserved": true,
+      "original_bytes": 2981513,
+      "webp_candidate_bytes": 1861376,
+      "final_bytes": 1861376,
+      "savings_bytes": 1120137,
+      "savings_percent": 37.57,
+      "original_sha256": "3b613996543ca3f83f9d43ca10180bcb42f6d076fd6ec54ec8caf21778ea68ea",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\a1fc1e4a-d303-4619-a689-81add2e36ce6\\a58225f1-403b-41bc-a413-7cb71ae9af23.jpg",
+      "backup_bytes": 2981513,
+      "backup_sha256": "3b613996543ca3f83f9d43ca10180bcb42f6d076fd6ec54ec8caf21778ea68ea",
+      "backup_verified": true,
+      "webp_local_path": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\converted\\catalog-images\\a1fc1e4a-d303-4619-a689-81add2e36ce6\\a58225f1-403b-41bc-a413-7cb71ae9af23.webp",
+      "webp_candidate_sha256": "194f3eb337326ca406ecd59cdb02e9295762c8cc49e1f0bdbb54bab9535da057",
+      "quality": {
+        "tested": [
+          {
+            "quality": 1,
+            "outputBytes": 6734154,
+            "psnrDb": null,
+            "psnrInfinite": true,
+            "maeRgb": 0,
+            "maxRgbDelta": 0,
+            "pixelsOver8": 0,
+            "pixelsOver16": 0,
+            "pixelsTotal": 12484800,
+            "percentPixelsOver8": 0,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": false,
+            "accepted": false
+          },
+          {
+            "quality": 0.98,
+            "outputBytes": 1861376,
+            "psnrDb": 47.394,
+            "psnrInfinite": false,
+            "maeRgb": 0.774578,
+            "maxRgbDelta": 10,
+            "pixelsOver8": 18,
+            "pixelsOver16": 0,
+            "pixelsTotal": 12484800,
+            "percentPixelsOver8": 0.000144,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": true,
+            "accepted": true
+          }
+        ],
+        "chosen": 0.98,
+        "full_resolution_psnr_db": 47.394,
+        "full_resolution_psnr_infinite": false,
+        "full_resolution_mae_rgb": 0.774578,
+        "max_rgb_delta": 10,
+        "pixels_over_8_delta": 18,
+        "percent_pixels_over_8_delta": 0.000144,
+        "minimum_psnr_db": 45,
+        "algorithmic_gate_passed": true
+      },
+      "visual": {
+        "decision": "pass",
+        "notes": "Side-by-side local comparison showed no perceptible crop, framing, color shift, blur, pixelization or other artifact; fine product/art details remained visually consistent at the reviewed display scale. This is a screening decision, not seller sign-off.",
+        "evidence_sheet": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\review-sheets\\sheet-07.png",
+        "review_scale": "two-image side-by-side contact sheet, up to 568x420 per image",
+        "production_replacement_approved": false
+      },
+      "url": {
+        "original_public_url": "https://wdcufpvlbisnqtvmbyso.supabase.co/storage/v1/object/public/catalog-images/a1fc1e4a-d303-4619-a689-81add2e36ce6/a58225f1-403b-41bc-a413-7cb71ae9af23.jpg",
+        "original_http_status": 200,
+        "original_content_type": "image/jpeg",
+        "original_cache_control": "private, no-cache",
+        "current_imgproxy_status": 200,
+        "current_imgproxy_content_type": "image/webp",
+        "current_imgproxy_is_webp": true,
+        "new_webp_url": null,
+        "new_webp_url_status": "not uploaded; no production URL exists",
+        "new_path_collision_in_live_inventory": false,
+        "storage_reference_update_required_for_future_migration": true,
+        "old_external_url_stays_original_while_object_is_untouched": true
+      },
+      "compatibility": {
+        "app_surfaces": [
+          "vitrine pública",
+          "editor de produtos",
+          "checkout/carrinho",
+          "zoom"
+        ],
+        "meta_mapping_found": false,
+        "external_public_url_usage": "unknown; current public URL may already exist in external messages/caches",
+        "future_database_reference_source": [
+          {
+            "source": "products.id=6ef99ce6-dd06-4057-bbf3-fe49d27fac3f.images[0]",
+            "role": "product_image"
+          }
+        ],
+        "migration_strategy": "new .webp path + update exactly listed references only after separate authorization; retain original path for external URLs/rollback"
+      },
+      "local_status": "webp_local_visual_pass"
+    },
+    {
+      "index": 13,
+      "path": "a1fc1e4a-d303-4619-a689-81add2e36ce6/27f8ddd1-bf5a-4f96-b9fd-2d30c653d0b8.jpg",
+      "full_path": "catalog-images/a1fc1e4a-d303-4619-a689-81add2e36ce6/27f8ddd1-bf5a-4f96-b9fd-2d30c653d0b8.jpg",
+      "new_webp_path": "a1fc1e4a-d303-4619-a689-81add2e36ce6/27f8ddd1-bf5a-4f96-b9fd-2d30c653d0b8.webp",
+      "new_webp_full_path": "catalog-images/a1fc1e4a-d303-4619-a689-81add2e36ce6/27f8ddd1-bf5a-4f96-b9fd-2d30c653d0b8.webp",
+      "roles": [
+        "product_image"
+      ],
+      "references": [
+        {
+          "source": "products.id=2f64aae6-6a82-43ed-96c7-a32226ff2340.images[0]",
+          "role": "product_image"
+        }
+      ],
+      "reference_count": 1,
+      "original_format": ".jpg",
+      "original_extension": ".jpg",
+      "original_mime": "image/jpeg",
+      "final_format": "webp",
+      "final_mime": "image/webp",
+      "original_width": 4080,
+      "original_height": 2296,
+      "final_width": 4080,
+      "final_height": 2296,
+      "dimensions_exact": true,
+      "original_pixels": 9367680,
+      "alpha_possible_in_inventory": false,
+      "alpha_detected_during_conversion": false,
+      "alpha_preserved": true,
+      "original_bytes": 1995908,
+      "webp_candidate_bytes": 1991232,
+      "final_bytes": 1991232,
+      "savings_bytes": 4676,
+      "savings_percent": 0.23,
+      "original_sha256": "938fad9ecff94f247ee046e101c34de0c317f9c4b2fa42893c09b79a62a7a015",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\a1fc1e4a-d303-4619-a689-81add2e36ce6\\27f8ddd1-bf5a-4f96-b9fd-2d30c653d0b8.jpg",
+      "backup_bytes": 1995908,
+      "backup_sha256": "938fad9ecff94f247ee046e101c34de0c317f9c4b2fa42893c09b79a62a7a015",
+      "backup_verified": true,
+      "webp_local_path": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\converted\\catalog-images\\a1fc1e4a-d303-4619-a689-81add2e36ce6\\27f8ddd1-bf5a-4f96-b9fd-2d30c653d0b8.webp",
+      "webp_candidate_sha256": "440afa9b1da1f4bedc305005761fa86a4b558caf716737d1cc11cd0367894162",
+      "quality": {
+        "tested": [
+          {
+            "quality": 1,
+            "outputBytes": 6095484,
+            "psnrDb": null,
+            "psnrInfinite": true,
+            "maeRgb": 0,
+            "maxRgbDelta": 0,
+            "pixelsOver8": 0,
+            "pixelsOver16": 0,
+            "pixelsTotal": 9367680,
+            "percentPixelsOver8": 0,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": false,
+            "accepted": false
+          },
+          {
+            "quality": 0.98,
+            "outputBytes": 1991232,
+            "psnrDb": 47.0423,
+            "psnrInfinite": false,
+            "maeRgb": 0.799443,
+            "maxRgbDelta": 15,
+            "pixelsOver8": 290,
+            "pixelsOver16": 0,
+            "pixelsTotal": 9367680,
+            "percentPixelsOver8": 0.003096,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": true,
+            "accepted": true
+          }
+        ],
+        "chosen": 0.98,
+        "full_resolution_psnr_db": 47.0423,
+        "full_resolution_psnr_infinite": false,
+        "full_resolution_mae_rgb": 0.799443,
+        "max_rgb_delta": 15,
+        "pixels_over_8_delta": 290,
+        "percent_pixels_over_8_delta": 0.003096,
+        "minimum_psnr_db": 45,
+        "algorithmic_gate_passed": true
+      },
+      "visual": {
+        "decision": "pass",
+        "notes": "Side-by-side local comparison showed no perceptible crop, framing, color shift, blur, pixelization or other artifact; fine product/art details remained visually consistent at the reviewed display scale. This is a screening decision, not seller sign-off.",
+        "evidence_sheet": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\review-sheets\\sheet-07.png",
+        "review_scale": "two-image side-by-side contact sheet, up to 568x420 per image",
+        "production_replacement_approved": false
+      },
+      "url": {
+        "original_public_url": "https://wdcufpvlbisnqtvmbyso.supabase.co/storage/v1/object/public/catalog-images/a1fc1e4a-d303-4619-a689-81add2e36ce6/27f8ddd1-bf5a-4f96-b9fd-2d30c653d0b8.jpg",
+        "original_http_status": 200,
+        "original_content_type": "image/jpeg",
+        "original_cache_control": "private, no-cache",
+        "current_imgproxy_status": 200,
+        "current_imgproxy_content_type": "image/webp",
+        "current_imgproxy_is_webp": true,
+        "new_webp_url": null,
+        "new_webp_url_status": "not uploaded; no production URL exists",
+        "new_path_collision_in_live_inventory": false,
+        "storage_reference_update_required_for_future_migration": true,
+        "old_external_url_stays_original_while_object_is_untouched": true
+      },
+      "compatibility": {
+        "app_surfaces": [
+          "vitrine pública",
+          "editor de produtos",
+          "checkout/carrinho",
+          "zoom"
+        ],
+        "meta_mapping_found": false,
+        "external_public_url_usage": "unknown; current public URL may already exist in external messages/caches",
+        "future_database_reference_source": [
+          {
+            "source": "products.id=2f64aae6-6a82-43ed-96c7-a32226ff2340.images[0]",
+            "role": "product_image"
+          }
+        ],
+        "migration_strategy": "new .webp path + update exactly listed references only after separate authorization; retain original path for external URLs/rollback"
+      },
+      "local_status": "webp_local_visual_pass"
+    },
+    {
+      "index": 14,
+      "path": "41a7714a-6d89-440e-abee-4298e4fe0f4a/7f1de20d-c49e-46b1-81a0-b2ce662c1845.jpg",
+      "full_path": "catalog-images/41a7714a-6d89-440e-abee-4298e4fe0f4a/7f1de20d-c49e-46b1-81a0-b2ce662c1845.jpg",
+      "new_webp_path": "41a7714a-6d89-440e-abee-4298e4fe0f4a/7f1de20d-c49e-46b1-81a0-b2ce662c1845.webp",
+      "new_webp_full_path": "catalog-images/41a7714a-6d89-440e-abee-4298e4fe0f4a/7f1de20d-c49e-46b1-81a0-b2ce662c1845.webp",
+      "roles": [
+        "product_image"
+      ],
+      "references": [
+        {
+          "source": "products.id=d9e09013-6e3a-41c7-91c1-71b2279f9070.images[3]",
+          "role": "product_image"
+        }
+      ],
+      "reference_count": 1,
+      "original_format": ".jpg",
+      "original_extension": ".jpg",
+      "original_mime": "image/jpeg",
+      "final_format": "webp",
+      "final_mime": "image/webp",
+      "original_width": 1084,
+      "original_height": 1535,
+      "final_width": 1084,
+      "final_height": 1535,
+      "dimensions_exact": true,
+      "original_pixels": 1663940,
+      "alpha_possible_in_inventory": false,
+      "alpha_detected_during_conversion": false,
+      "alpha_preserved": true,
+      "original_bytes": 1201377,
+      "webp_candidate_bytes": 700028,
+      "final_bytes": 700028,
+      "savings_bytes": 501349,
+      "savings_percent": 41.73,
+      "original_sha256": "53b795b2d7831effb57f7bc036ad675353d178e5bc27518942da7a5f335656b2",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\41a7714a-6d89-440e-abee-4298e4fe0f4a\\7f1de20d-c49e-46b1-81a0-b2ce662c1845.jpg",
+      "backup_bytes": 1201377,
+      "backup_sha256": "53b795b2d7831effb57f7bc036ad675353d178e5bc27518942da7a5f335656b2",
+      "backup_verified": true,
+      "webp_local_path": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\converted\\catalog-images\\41a7714a-6d89-440e-abee-4298e4fe0f4a\\7f1de20d-c49e-46b1-81a0-b2ce662c1845.webp",
+      "webp_candidate_sha256": "9888593953e16c1d93061b4d77e80bfde35ae305e1768a260ca81e989973bd2b",
+      "quality": {
+        "tested": [
+          {
+            "quality": 1,
+            "outputBytes": 1809736,
+            "psnrDb": null,
+            "psnrInfinite": true,
+            "maeRgb": 0,
+            "maxRgbDelta": 0,
+            "pixelsOver8": 0,
+            "pixelsOver16": 0,
+            "pixelsTotal": 1663940,
+            "percentPixelsOver8": 0,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": false,
+            "accepted": false
+          },
+          {
+            "quality": 0.98,
+            "outputBytes": 700028,
+            "psnrDb": 46.0152,
+            "psnrInfinite": false,
+            "maeRgb": 0.931179,
+            "maxRgbDelta": 9,
+            "pixelsOver8": 3,
+            "pixelsOver16": 0,
+            "pixelsTotal": 1663940,
+            "percentPixelsOver8": 0.00018,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": true,
+            "accepted": true
+          }
+        ],
+        "chosen": 0.98,
+        "full_resolution_psnr_db": 46.0152,
+        "full_resolution_psnr_infinite": false,
+        "full_resolution_mae_rgb": 0.931179,
+        "max_rgb_delta": 9,
+        "pixels_over_8_delta": 3,
+        "percent_pixels_over_8_delta": 0.00018,
+        "minimum_psnr_db": 45,
+        "algorithmic_gate_passed": true
+      },
+      "visual": {
+        "decision": "pass",
+        "notes": "Side-by-side local comparison showed no perceptible crop, framing, color shift, blur, pixelization or other artifact; fine product/art details remained visually consistent at the reviewed display scale. This is a screening decision, not seller sign-off.",
+        "evidence_sheet": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\review-sheets\\sheet-08.png",
+        "review_scale": "two-image side-by-side contact sheet, up to 568x420 per image",
+        "production_replacement_approved": false
+      },
+      "url": {
+        "original_public_url": "https://wdcufpvlbisnqtvmbyso.supabase.co/storage/v1/object/public/catalog-images/41a7714a-6d89-440e-abee-4298e4fe0f4a/7f1de20d-c49e-46b1-81a0-b2ce662c1845.jpg",
+        "original_http_status": 200,
+        "original_content_type": "image/jpeg",
+        "original_cache_control": "private, no-cache",
+        "current_imgproxy_status": 200,
+        "current_imgproxy_content_type": "image/webp",
+        "current_imgproxy_is_webp": true,
+        "new_webp_url": null,
+        "new_webp_url_status": "not uploaded; no production URL exists",
+        "new_path_collision_in_live_inventory": false,
+        "storage_reference_update_required_for_future_migration": true,
+        "old_external_url_stays_original_while_object_is_untouched": true
+      },
+      "compatibility": {
+        "app_surfaces": [
+          "vitrine pública",
+          "editor de produtos",
+          "checkout/carrinho",
+          "zoom"
+        ],
+        "meta_mapping_found": false,
+        "external_public_url_usage": "unknown; current public URL may already exist in external messages/caches",
+        "future_database_reference_source": [
+          {
+            "source": "products.id=d9e09013-6e3a-41c7-91c1-71b2279f9070.images[3]",
+            "role": "product_image"
+          }
+        ],
+        "migration_strategy": "new .webp path + update exactly listed references only after separate authorization; retain original path for external URLs/rollback"
+      },
+      "local_status": "webp_local_visual_pass"
+    },
+    {
+      "index": 15,
+      "path": "41a7714a-6d89-440e-abee-4298e4fe0f4a/993ecf4d-db9f-480f-bd77-77aedcbed6dd.jpg",
+      "full_path": "catalog-images/41a7714a-6d89-440e-abee-4298e4fe0f4a/993ecf4d-db9f-480f-bd77-77aedcbed6dd.jpg",
+      "new_webp_path": "41a7714a-6d89-440e-abee-4298e4fe0f4a/993ecf4d-db9f-480f-bd77-77aedcbed6dd.webp",
+      "new_webp_full_path": "catalog-images/41a7714a-6d89-440e-abee-4298e4fe0f4a/993ecf4d-db9f-480f-bd77-77aedcbed6dd.webp",
+      "roles": [
+        "product_image"
+      ],
+      "references": [
+        {
+          "source": "products.id=4f0fd954-82f0-4d4e-9269-9ed02ee78c28.images[1]",
+          "role": "product_image"
+        }
+      ],
+      "reference_count": 1,
+      "original_format": ".jpg",
+      "original_extension": ".jpg",
+      "original_mime": "image/jpeg",
+      "final_format": "webp",
+      "final_mime": "image/webp",
+      "original_width": 1220,
+      "original_height": 1505,
+      "final_width": 1220,
+      "final_height": 1505,
+      "dimensions_exact": true,
+      "original_pixels": 1836100,
+      "alpha_possible_in_inventory": false,
+      "alpha_detected_during_conversion": false,
+      "alpha_preserved": true,
+      "original_bytes": 1033867,
+      "webp_candidate_bytes": 517374,
+      "final_bytes": 517374,
+      "savings_bytes": 516493,
+      "savings_percent": 49.96,
+      "original_sha256": "3e570f1d52960fe6fe77eb8556a3e28852a9b55ffc97ba7539d8b254a6296c7e",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\41a7714a-6d89-440e-abee-4298e4fe0f4a\\993ecf4d-db9f-480f-bd77-77aedcbed6dd.jpg",
+      "backup_bytes": 1033867,
+      "backup_sha256": "3e570f1d52960fe6fe77eb8556a3e28852a9b55ffc97ba7539d8b254a6296c7e",
+      "backup_verified": true,
+      "webp_local_path": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\converted\\catalog-images\\41a7714a-6d89-440e-abee-4298e4fe0f4a\\993ecf4d-db9f-480f-bd77-77aedcbed6dd.webp",
+      "webp_candidate_sha256": "e723c1c471424e9a0f9238d7fbbfe0288534c6a5ff91e619945ac66b3864fe90",
+      "quality": {
+        "tested": [
+          {
+            "quality": 1,
+            "outputBytes": 1489286,
+            "psnrDb": null,
+            "psnrInfinite": true,
+            "maeRgb": 0,
+            "maxRgbDelta": 0,
+            "pixelsOver8": 0,
+            "pixelsOver16": 0,
+            "pixelsTotal": 1836100,
+            "percentPixelsOver8": 0,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": false,
+            "accepted": false
+          },
+          {
+            "quality": 0.98,
+            "outputBytes": 517374,
+            "psnrDb": 46.5041,
+            "psnrInfinite": false,
+            "maeRgb": 0.862655,
+            "maxRgbDelta": 8,
+            "pixelsOver8": 0,
+            "pixelsOver16": 0,
+            "pixelsTotal": 1836100,
+            "percentPixelsOver8": 0,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": true,
+            "accepted": true
+          }
+        ],
+        "chosen": 0.98,
+        "full_resolution_psnr_db": 46.5041,
+        "full_resolution_psnr_infinite": false,
+        "full_resolution_mae_rgb": 0.862655,
+        "max_rgb_delta": 8,
+        "pixels_over_8_delta": 0,
+        "percent_pixels_over_8_delta": 0,
+        "minimum_psnr_db": 45,
+        "algorithmic_gate_passed": true
+      },
+      "visual": {
+        "decision": "pass",
+        "notes": "Side-by-side local comparison showed no perceptible crop, framing, color shift, blur, pixelization or other artifact; fine product/art details remained visually consistent at the reviewed display scale. This is a screening decision, not seller sign-off.",
+        "evidence_sheet": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\review-sheets\\sheet-08.png",
+        "review_scale": "two-image side-by-side contact sheet, up to 568x420 per image",
+        "production_replacement_approved": false
+      },
+      "url": {
+        "original_public_url": "https://wdcufpvlbisnqtvmbyso.supabase.co/storage/v1/object/public/catalog-images/41a7714a-6d89-440e-abee-4298e4fe0f4a/993ecf4d-db9f-480f-bd77-77aedcbed6dd.jpg",
+        "original_http_status": 200,
+        "original_content_type": "image/jpeg",
+        "original_cache_control": "private, no-cache",
+        "current_imgproxy_status": 200,
+        "current_imgproxy_content_type": "image/webp",
+        "current_imgproxy_is_webp": true,
+        "new_webp_url": null,
+        "new_webp_url_status": "not uploaded; no production URL exists",
+        "new_path_collision_in_live_inventory": false,
+        "storage_reference_update_required_for_future_migration": true,
+        "old_external_url_stays_original_while_object_is_untouched": true
+      },
+      "compatibility": {
+        "app_surfaces": [
+          "vitrine pública",
+          "editor de produtos",
+          "checkout/carrinho",
+          "zoom"
+        ],
+        "meta_mapping_found": false,
+        "external_public_url_usage": "unknown; current public URL may already exist in external messages/caches",
+        "future_database_reference_source": [
+          {
+            "source": "products.id=4f0fd954-82f0-4d4e-9269-9ed02ee78c28.images[1]",
+            "role": "product_image"
+          }
+        ],
+        "migration_strategy": "new .webp path + update exactly listed references only after separate authorization; retain original path for external URLs/rollback"
+      },
+      "local_status": "webp_local_visual_pass"
+    },
+    {
+      "index": 16,
+      "path": "e8e4c333-7e14-4263-baa0-0d5a95b46175/bcfd0de0-85cf-401c-b369-3af67ae57b4e.jpeg",
+      "full_path": "catalog-images/e8e4c333-7e14-4263-baa0-0d5a95b46175/bcfd0de0-85cf-401c-b369-3af67ae57b4e.jpeg",
+      "new_webp_path": "e8e4c333-7e14-4263-baa0-0d5a95b46175/bcfd0de0-85cf-401c-b369-3af67ae57b4e.webp",
+      "new_webp_full_path": "catalog-images/e8e4c333-7e14-4263-baa0-0d5a95b46175/bcfd0de0-85cf-401c-b369-3af67ae57b4e.webp",
+      "roles": [
+        "product_image"
+      ],
+      "references": [
+        {
+          "source": "products.id=fec3885e-8bae-4574-9e78-e75b6adb64d4.images[7]",
+          "role": "product_image"
+        }
+      ],
+      "reference_count": 1,
+      "original_format": ".jpeg",
+      "original_extension": ".jpeg",
+      "original_mime": "image/jpeg",
+      "final_format": ".jpeg",
+      "final_mime": "image/jpeg",
+      "original_width": 3024,
+      "original_height": 4032,
+      "final_width": 3024,
+      "final_height": 4032,
+      "dimensions_exact": true,
+      "original_pixels": 12192768,
+      "alpha_possible_in_inventory": false,
+      "alpha_detected_during_conversion": false,
+      "alpha_preserved": null,
+      "original_bytes": 5919753,
+      "webp_candidate_bytes": null,
+      "final_bytes": 5919753,
+      "savings_bytes": 0,
+      "savings_percent": 0,
+      "original_sha256": "3e06743e508a0d612ea533456df6de2e8307bb9e8da3f2d02422f89549427b90",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\e8e4c333-7e14-4263-baa0-0d5a95b46175\\bcfd0de0-85cf-401c-b369-3af67ae57b4e.jpeg",
+      "backup_bytes": 5919753,
+      "backup_sha256": "3e06743e508a0d612ea533456df6de2e8307bb9e8da3f2d02422f89549427b90",
+      "backup_verified": true,
+      "webp_local_path": null,
+      "webp_candidate_sha256": null,
+      "quality": {
+        "tested": [
+          {
+            "quality": 1,
+            "outputBytes": 14088134,
+            "psnrDb": null,
+            "psnrInfinite": true,
+            "maeRgb": 0,
+            "maxRgbDelta": 0,
+            "pixelsOver8": 0,
+            "pixelsOver16": 0,
+            "pixelsTotal": 12192768,
+            "percentPixelsOver8": 0,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": false,
+            "accepted": false
+          },
+          {
+            "quality": 0.98,
+            "outputBytes": 6369376,
+            "psnrDb": 45.8995,
+            "psnrInfinite": false,
+            "maeRgb": 0.946108,
+            "maxRgbDelta": 19,
+            "pixelsOver8": 765,
+            "pixelsOver16": 6,
+            "pixelsTotal": 12192768,
+            "percentPixelsOver8": 0.006274,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": false,
+            "accepted": false
+          },
+          {
+            "quality": 0.95,
+            "outputBytes": 5513638,
+            "psnrDb": 44.2659,
+            "psnrInfinite": false,
+            "maeRgb": 1.171689,
+            "maxRgbDelta": 20,
+            "pixelsOver8": 1187,
+            "pixelsOver16": 7,
+            "pixelsTotal": 12192768,
+            "percentPixelsOver8": 0.009735,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": false,
+            "alphaGate": true,
+            "savingsGate": true,
+            "accepted": false
+          },
+          {
+            "quality": 0.92,
+            "outputBytes": 4582724,
+            "psnrDb": 42.0742,
+            "psnrInfinite": false,
+            "maeRgb": 1.533908,
+            "maxRgbDelta": 21,
+            "pixelsOver8": 6995,
+            "pixelsOver16": 10,
+            "pixelsTotal": 12192768,
+            "percentPixelsOver8": 0.05737,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": false,
+            "alphaGate": true,
+            "savingsGate": true,
+            "accepted": false
+          },
+          {
+            "quality": 0.9,
+            "outputBytes": 4174078,
+            "psnrDb": 40.9141,
+            "psnrInfinite": false,
+            "maeRgb": 1.758892,
+            "maxRgbDelta": 22,
+            "pixelsOver8": 25665,
+            "pixelsOver16": 21,
+            "pixelsTotal": 12192768,
+            "percentPixelsOver8": 0.210494,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": false,
+            "alphaGate": true,
+            "savingsGate": true,
+            "accepted": false
+          }
+        ],
+        "chosen": null,
+        "full_resolution_psnr_db": null,
+        "full_resolution_psnr_infinite": false,
+        "full_resolution_mae_rgb": null,
+        "max_rgb_delta": null,
+        "pixels_over_8_delta": null,
+        "percent_pixels_over_8_delta": null,
+        "minimum_psnr_db": 45,
+        "algorithmic_gate_passed": false
+      },
+      "visual": {
+        "decision": "original_kept",
+        "notes": "No WebP candidate met both the full-resolution PSNR >=45 dB and smaller-than-original requirements at tested quality settings; original retained and no WebP is proposed.",
+        "evidence_sheet": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\review-sheets\\sheet-09.png",
+        "review_scale": "two-image side-by-side contact sheet, up to 568x420 per image",
+        "production_replacement_approved": false
+      },
+      "url": {
+        "original_public_url": "https://wdcufpvlbisnqtvmbyso.supabase.co/storage/v1/object/public/catalog-images/e8e4c333-7e14-4263-baa0-0d5a95b46175/bcfd0de0-85cf-401c-b369-3af67ae57b4e.jpeg",
+        "original_http_status": 200,
+        "original_content_type": "image/jpeg",
+        "original_cache_control": "private, no-cache",
+        "current_imgproxy_status": 200,
+        "current_imgproxy_content_type": "image/webp",
+        "current_imgproxy_is_webp": true,
+        "new_webp_url": null,
+        "new_webp_url_status": "not uploaded; no production URL exists",
+        "new_path_collision_in_live_inventory": false,
+        "storage_reference_update_required_for_future_migration": true,
+        "old_external_url_stays_original_while_object_is_untouched": true
+      },
+      "compatibility": {
+        "app_surfaces": [
+          "vitrine pública",
+          "editor de produtos",
+          "checkout/carrinho",
+          "zoom"
+        ],
+        "meta_mapping_found": false,
+        "external_public_url_usage": "unknown; current public URL may already exist in external messages/caches",
+        "future_database_reference_source": [
+          {
+            "source": "products.id=fec3885e-8bae-4574-9e78-e75b6adb64d4.images[7]",
+            "role": "product_image"
+          }
+        ],
+        "migration_strategy": "new .webp path + update exactly listed references only after separate authorization; retain original path for external URLs/rollback"
+      },
+      "local_status": "original_kept"
+    },
+    {
+      "index": 17,
+      "path": "e8e4c333-7e14-4263-baa0-0d5a95b46175/4d7dbb82-5406-40c4-a4fb-9af5bd89632a.jpeg",
+      "full_path": "catalog-images/e8e4c333-7e14-4263-baa0-0d5a95b46175/4d7dbb82-5406-40c4-a4fb-9af5bd89632a.jpeg",
+      "new_webp_path": "e8e4c333-7e14-4263-baa0-0d5a95b46175/4d7dbb82-5406-40c4-a4fb-9af5bd89632a.webp",
+      "new_webp_full_path": "catalog-images/e8e4c333-7e14-4263-baa0-0d5a95b46175/4d7dbb82-5406-40c4-a4fb-9af5bd89632a.webp",
+      "roles": [
+        "product_image"
+      ],
+      "references": [
+        {
+          "source": "products.id=fec3885e-8bae-4574-9e78-e75b6adb64d4.images[6]",
+          "role": "product_image"
+        }
+      ],
+      "reference_count": 1,
+      "original_format": ".jpeg",
+      "original_extension": ".jpeg",
+      "original_mime": "image/jpeg",
+      "final_format": ".jpeg",
+      "final_mime": "image/jpeg",
+      "original_width": 3024,
+      "original_height": 4032,
+      "final_width": 3024,
+      "final_height": 4032,
+      "dimensions_exact": true,
+      "original_pixels": 12192768,
+      "alpha_possible_in_inventory": false,
+      "alpha_detected_during_conversion": false,
+      "alpha_preserved": null,
+      "original_bytes": 5829705,
+      "webp_candidate_bytes": null,
+      "final_bytes": 5829705,
+      "savings_bytes": 0,
+      "savings_percent": 0,
+      "original_sha256": "1285edc80b581bc675dd316f2cbba2bc91049d9108cd29a578370b3508f3c739",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\e8e4c333-7e14-4263-baa0-0d5a95b46175\\4d7dbb82-5406-40c4-a4fb-9af5bd89632a.jpeg",
+      "backup_bytes": 5829705,
+      "backup_sha256": "1285edc80b581bc675dd316f2cbba2bc91049d9108cd29a578370b3508f3c739",
+      "backup_verified": true,
+      "webp_local_path": null,
+      "webp_candidate_sha256": null,
+      "quality": {
+        "tested": [
+          {
+            "quality": 1,
+            "outputBytes": 13643122,
+            "psnrDb": null,
+            "psnrInfinite": true,
+            "maeRgb": 0,
+            "maxRgbDelta": 0,
+            "pixelsOver8": 0,
+            "pixelsOver16": 0,
+            "pixelsTotal": 12192768,
+            "percentPixelsOver8": 0,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": false,
+            "accepted": false
+          },
+          {
+            "quality": 0.98,
+            "outputBytes": 6308952,
+            "psnrDb": 46.2323,
+            "psnrInfinite": false,
+            "maeRgb": 0.914728,
+            "maxRgbDelta": 18,
+            "pixelsOver8": 370,
+            "pixelsOver16": 1,
+            "pixelsTotal": 12192768,
+            "percentPixelsOver8": 0.003035,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": false,
+            "accepted": false
+          },
+          {
+            "quality": 0.95,
+            "outputBytes": 5393906,
+            "psnrDb": 44.36,
+            "psnrInfinite": false,
+            "maeRgb": 1.161148,
+            "maxRgbDelta": 18,
+            "pixelsOver8": 871,
+            "pixelsOver16": 5,
+            "pixelsTotal": 12192768,
+            "percentPixelsOver8": 0.007144,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": false,
+            "alphaGate": true,
+            "savingsGate": true,
+            "accepted": false
+          },
+          {
+            "quality": 0.92,
+            "outputBytes": 4567056,
+            "psnrDb": 42.3072,
+            "psnrInfinite": false,
+            "maeRgb": 1.492381,
+            "maxRgbDelta": 20,
+            "pixelsOver8": 5469,
+            "pixelsOver16": 9,
+            "pixelsTotal": 12192768,
+            "percentPixelsOver8": 0.044854,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": false,
+            "alphaGate": true,
+            "savingsGate": true,
+            "accepted": false
+          },
+          {
+            "quality": 0.9,
+            "outputBytes": 4173842,
+            "psnrDb": 41.1346,
+            "psnrInfinite": false,
+            "maeRgb": 1.713845,
+            "maxRgbDelta": 20,
+            "pixelsOver8": 20908,
+            "pixelsOver16": 15,
+            "pixelsTotal": 12192768,
+            "percentPixelsOver8": 0.171479,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": false,
+            "alphaGate": true,
+            "savingsGate": true,
+            "accepted": false
+          }
+        ],
+        "chosen": null,
+        "full_resolution_psnr_db": null,
+        "full_resolution_psnr_infinite": false,
+        "full_resolution_mae_rgb": null,
+        "max_rgb_delta": null,
+        "pixels_over_8_delta": null,
+        "percent_pixels_over_8_delta": null,
+        "minimum_psnr_db": 45,
+        "algorithmic_gate_passed": false
+      },
+      "visual": {
+        "decision": "original_kept",
+        "notes": "No WebP candidate met both the full-resolution PSNR >=45 dB and smaller-than-original requirements at tested quality settings; original retained and no WebP is proposed.",
+        "evidence_sheet": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\review-sheets\\sheet-09.png",
+        "review_scale": "two-image side-by-side contact sheet, up to 568x420 per image",
+        "production_replacement_approved": false
+      },
+      "url": {
+        "original_public_url": "https://wdcufpvlbisnqtvmbyso.supabase.co/storage/v1/object/public/catalog-images/e8e4c333-7e14-4263-baa0-0d5a95b46175/4d7dbb82-5406-40c4-a4fb-9af5bd89632a.jpeg",
+        "original_http_status": 200,
+        "original_content_type": "image/jpeg",
+        "original_cache_control": "private, no-cache",
+        "current_imgproxy_status": 200,
+        "current_imgproxy_content_type": "image/webp",
+        "current_imgproxy_is_webp": true,
+        "new_webp_url": null,
+        "new_webp_url_status": "not uploaded; no production URL exists",
+        "new_path_collision_in_live_inventory": false,
+        "storage_reference_update_required_for_future_migration": true,
+        "old_external_url_stays_original_while_object_is_untouched": true
+      },
+      "compatibility": {
+        "app_surfaces": [
+          "vitrine pública",
+          "editor de produtos",
+          "checkout/carrinho",
+          "zoom"
+        ],
+        "meta_mapping_found": false,
+        "external_public_url_usage": "unknown; current public URL may already exist in external messages/caches",
+        "future_database_reference_source": [
+          {
+            "source": "products.id=fec3885e-8bae-4574-9e78-e75b6adb64d4.images[6]",
+            "role": "product_image"
+          }
+        ],
+        "migration_strategy": "new .webp path + update exactly listed references only after separate authorization; retain original path for external URLs/rollback"
+      },
+      "local_status": "original_kept"
+    },
+    {
+      "index": 18,
+      "path": "e8e4c333-7e14-4263-baa0-0d5a95b46175/01441b9b-e7bd-4fad-b343-68b881ee8ee7.jpeg",
+      "full_path": "catalog-images/e8e4c333-7e14-4263-baa0-0d5a95b46175/01441b9b-e7bd-4fad-b343-68b881ee8ee7.jpeg",
+      "new_webp_path": "e8e4c333-7e14-4263-baa0-0d5a95b46175/01441b9b-e7bd-4fad-b343-68b881ee8ee7.webp",
+      "new_webp_full_path": "catalog-images/e8e4c333-7e14-4263-baa0-0d5a95b46175/01441b9b-e7bd-4fad-b343-68b881ee8ee7.webp",
+      "roles": [
+        "product_image"
+      ],
+      "references": [
+        {
+          "source": "products.id=fec3885e-8bae-4574-9e78-e75b6adb64d4.images[3]",
+          "role": "product_image"
+        }
+      ],
+      "reference_count": 1,
+      "original_format": ".jpeg",
+      "original_extension": ".jpeg",
+      "original_mime": "image/jpeg",
+      "final_format": ".jpeg",
+      "final_mime": "image/jpeg",
+      "original_width": 3024,
+      "original_height": 4032,
+      "final_width": 3024,
+      "final_height": 4032,
+      "dimensions_exact": true,
+      "original_pixels": 12192768,
+      "alpha_possible_in_inventory": false,
+      "alpha_detected_during_conversion": false,
+      "alpha_preserved": null,
+      "original_bytes": 5520079,
+      "webp_candidate_bytes": null,
+      "final_bytes": 5520079,
+      "savings_bytes": 0,
+      "savings_percent": 0,
+      "original_sha256": "57cae272388a20b1802722de5e9314b5d15a14287325a43e81b9c31923136a8b",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\e8e4c333-7e14-4263-baa0-0d5a95b46175\\01441b9b-e7bd-4fad-b343-68b881ee8ee7.jpeg",
+      "backup_bytes": 5520079,
+      "backup_sha256": "57cae272388a20b1802722de5e9314b5d15a14287325a43e81b9c31923136a8b",
+      "backup_verified": true,
+      "webp_local_path": null,
+      "webp_candidate_sha256": null,
+      "quality": {
+        "tested": [
+          {
+            "quality": 1,
+            "outputBytes": 13121736,
+            "psnrDb": null,
+            "psnrInfinite": true,
+            "maeRgb": 0,
+            "maxRgbDelta": 0,
+            "pixelsOver8": 0,
+            "pixelsOver16": 0,
+            "pixelsTotal": 12192768,
+            "percentPixelsOver8": 0,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": false,
+            "accepted": false
+          },
+          {
+            "quality": 0.98,
+            "outputBytes": 6048446,
+            "psnrDb": 46.0484,
+            "psnrInfinite": false,
+            "maeRgb": 0.906378,
+            "maxRgbDelta": 47,
+            "pixelsOver8": 7002,
+            "pixelsOver16": 1017,
+            "pixelsTotal": 12192768,
+            "percentPixelsOver8": 0.057427,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": false,
+            "accepted": false
+          },
+          {
+            "quality": 0.95,
+            "outputBytes": 5071054,
+            "psnrDb": 44.1917,
+            "psnrInfinite": false,
+            "maeRgb": 1.164014,
+            "maxRgbDelta": 46,
+            "pixelsOver8": 10497,
+            "pixelsOver16": 1005,
+            "pixelsTotal": 12192768,
+            "percentPixelsOver8": 0.086092,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": false,
+            "alphaGate": true,
+            "savingsGate": true,
+            "accepted": false
+          },
+          {
+            "quality": 0.92,
+            "outputBytes": 4296970,
+            "psnrDb": 42.2677,
+            "psnrInfinite": false,
+            "maeRgb": 1.475848,
+            "maxRgbDelta": 45,
+            "pixelsOver8": 22229,
+            "pixelsOver16": 1143,
+            "pixelsTotal": 12192768,
+            "percentPixelsOver8": 0.182313,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": false,
+            "alphaGate": true,
+            "savingsGate": true,
+            "accepted": false
+          },
+          {
+            "quality": 0.9,
+            "outputBytes": 3902830,
+            "psnrDb": 41.1308,
+            "psnrInfinite": false,
+            "maeRgb": 1.691753,
+            "maxRgbDelta": 48,
+            "pixelsOver8": 44378,
+            "pixelsOver16": 1314,
+            "pixelsTotal": 12192768,
+            "percentPixelsOver8": 0.36397,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": false,
+            "alphaGate": true,
+            "savingsGate": true,
+            "accepted": false
+          }
+        ],
+        "chosen": null,
+        "full_resolution_psnr_db": null,
+        "full_resolution_psnr_infinite": false,
+        "full_resolution_mae_rgb": null,
+        "max_rgb_delta": null,
+        "pixels_over_8_delta": null,
+        "percent_pixels_over_8_delta": null,
+        "minimum_psnr_db": 45,
+        "algorithmic_gate_passed": false
+      },
+      "visual": {
+        "decision": "original_kept",
+        "notes": "No WebP candidate met both the full-resolution PSNR >=45 dB and smaller-than-original requirements at tested quality settings; original retained and no WebP is proposed.",
+        "evidence_sheet": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\review-sheets\\sheet-10.png",
+        "review_scale": "two-image side-by-side contact sheet, up to 568x420 per image",
+        "production_replacement_approved": false
+      },
+      "url": {
+        "original_public_url": "https://wdcufpvlbisnqtvmbyso.supabase.co/storage/v1/object/public/catalog-images/e8e4c333-7e14-4263-baa0-0d5a95b46175/01441b9b-e7bd-4fad-b343-68b881ee8ee7.jpeg",
+        "original_http_status": 200,
+        "original_content_type": "image/jpeg",
+        "original_cache_control": "private, no-cache",
+        "current_imgproxy_status": 200,
+        "current_imgproxy_content_type": "image/webp",
+        "current_imgproxy_is_webp": true,
+        "new_webp_url": null,
+        "new_webp_url_status": "not uploaded; no production URL exists",
+        "new_path_collision_in_live_inventory": false,
+        "storage_reference_update_required_for_future_migration": true,
+        "old_external_url_stays_original_while_object_is_untouched": true
+      },
+      "compatibility": {
+        "app_surfaces": [
+          "vitrine pública",
+          "editor de produtos",
+          "checkout/carrinho",
+          "zoom"
+        ],
+        "meta_mapping_found": false,
+        "external_public_url_usage": "unknown; current public URL may already exist in external messages/caches",
+        "future_database_reference_source": [
+          {
+            "source": "products.id=fec3885e-8bae-4574-9e78-e75b6adb64d4.images[3]",
+            "role": "product_image"
+          }
+        ],
+        "migration_strategy": "new .webp path + update exactly listed references only after separate authorization; retain original path for external URLs/rollback"
+      },
+      "local_status": "original_kept"
+    },
+    {
+      "index": 19,
+      "path": "e8e4c333-7e14-4263-baa0-0d5a95b46175/3e57e2f6-52d6-452d-a164-1c657fd8f17f.jpeg",
+      "full_path": "catalog-images/e8e4c333-7e14-4263-baa0-0d5a95b46175/3e57e2f6-52d6-452d-a164-1c657fd8f17f.jpeg",
+      "new_webp_path": "e8e4c333-7e14-4263-baa0-0d5a95b46175/3e57e2f6-52d6-452d-a164-1c657fd8f17f.webp",
+      "new_webp_full_path": "catalog-images/e8e4c333-7e14-4263-baa0-0d5a95b46175/3e57e2f6-52d6-452d-a164-1c657fd8f17f.webp",
+      "roles": [
+        "product_image"
+      ],
+      "references": [
+        {
+          "source": "products.id=fec3885e-8bae-4574-9e78-e75b6adb64d4.images[4]",
+          "role": "product_image"
+        }
+      ],
+      "reference_count": 1,
+      "original_format": ".jpeg",
+      "original_extension": ".jpeg",
+      "original_mime": "image/jpeg",
+      "final_format": ".jpeg",
+      "final_mime": "image/jpeg",
+      "original_width": 3024,
+      "original_height": 4032,
+      "final_width": 3024,
+      "final_height": 4032,
+      "dimensions_exact": true,
+      "original_pixels": 12192768,
+      "alpha_possible_in_inventory": false,
+      "alpha_detected_during_conversion": false,
+      "alpha_preserved": null,
+      "original_bytes": 5278428,
+      "webp_candidate_bytes": null,
+      "final_bytes": 5278428,
+      "savings_bytes": 0,
+      "savings_percent": 0,
+      "original_sha256": "397b18ce16db4cdeede5e61be0032947391503b493b30a39135278416c0e4e1c",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\e8e4c333-7e14-4263-baa0-0d5a95b46175\\3e57e2f6-52d6-452d-a164-1c657fd8f17f.jpeg",
+      "backup_bytes": 5278428,
+      "backup_sha256": "397b18ce16db4cdeede5e61be0032947391503b493b30a39135278416c0e4e1c",
+      "backup_verified": true,
+      "webp_local_path": null,
+      "webp_candidate_sha256": null,
+      "quality": {
+        "tested": [
+          {
+            "quality": 1,
+            "outputBytes": 12716194,
+            "psnrDb": null,
+            "psnrInfinite": true,
+            "maeRgb": 0,
+            "maxRgbDelta": 0,
+            "pixelsOver8": 0,
+            "pixelsOver16": 0,
+            "pixelsTotal": 12192768,
+            "percentPixelsOver8": 0,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": false,
+            "accepted": false
+          },
+          {
+            "quality": 0.98,
+            "outputBytes": 5749238,
+            "psnrDb": 45.9132,
+            "psnrInfinite": false,
+            "maeRgb": 0.89642,
+            "maxRgbDelta": 68,
+            "pixelsOver8": 15096,
+            "pixelsOver16": 4021,
+            "pixelsTotal": 12192768,
+            "percentPixelsOver8": 0.123811,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": false,
+            "accepted": false
+          },
+          {
+            "quality": 0.95,
+            "outputBytes": 4755438,
+            "psnrDb": 43.9779,
+            "psnrInfinite": false,
+            "maeRgb": 1.174237,
+            "maxRgbDelta": 63,
+            "pixelsOver8": 16849,
+            "pixelsOver16": 4070,
+            "pixelsTotal": 12192768,
+            "percentPixelsOver8": 0.138188,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": false,
+            "alphaGate": true,
+            "savingsGate": true,
+            "accepted": false
+          },
+          {
+            "quality": 0.92,
+            "outputBytes": 4078248,
+            "psnrDb": 42.229,
+            "psnrInfinite": false,
+            "maeRgb": 1.464589,
+            "maxRgbDelta": 66,
+            "pixelsOver8": 26245,
+            "pixelsOver16": 4211,
+            "pixelsTotal": 12192768,
+            "percentPixelsOver8": 0.215251,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": false,
+            "alphaGate": true,
+            "savingsGate": true,
+            "accepted": false
+          },
+          {
+            "quality": 0.9,
+            "outputBytes": 3702704,
+            "psnrDb": 41.0988,
+            "psnrInfinite": false,
+            "maeRgb": 1.67884,
+            "maxRgbDelta": 64,
+            "pixelsOver8": 48868,
+            "pixelsOver16": 4545,
+            "pixelsTotal": 12192768,
+            "percentPixelsOver8": 0.400795,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": false,
+            "alphaGate": true,
+            "savingsGate": true,
+            "accepted": false
+          }
+        ],
+        "chosen": null,
+        "full_resolution_psnr_db": null,
+        "full_resolution_psnr_infinite": false,
+        "full_resolution_mae_rgb": null,
+        "max_rgb_delta": null,
+        "pixels_over_8_delta": null,
+        "percent_pixels_over_8_delta": null,
+        "minimum_psnr_db": 45,
+        "algorithmic_gate_passed": false
+      },
+      "visual": {
+        "decision": "original_kept",
+        "notes": "No WebP candidate met both the full-resolution PSNR >=45 dB and smaller-than-original requirements at tested quality settings; original retained and no WebP is proposed.",
+        "evidence_sheet": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\review-sheets\\sheet-10.png",
+        "review_scale": "two-image side-by-side contact sheet, up to 568x420 per image",
+        "production_replacement_approved": false
+      },
+      "url": {
+        "original_public_url": "https://wdcufpvlbisnqtvmbyso.supabase.co/storage/v1/object/public/catalog-images/e8e4c333-7e14-4263-baa0-0d5a95b46175/3e57e2f6-52d6-452d-a164-1c657fd8f17f.jpeg",
+        "original_http_status": 200,
+        "original_content_type": "image/jpeg",
+        "original_cache_control": "private, no-cache",
+        "current_imgproxy_status": 200,
+        "current_imgproxy_content_type": "image/webp",
+        "current_imgproxy_is_webp": true,
+        "new_webp_url": null,
+        "new_webp_url_status": "not uploaded; no production URL exists",
+        "new_path_collision_in_live_inventory": false,
+        "storage_reference_update_required_for_future_migration": true,
+        "old_external_url_stays_original_while_object_is_untouched": true
+      },
+      "compatibility": {
+        "app_surfaces": [
+          "vitrine pública",
+          "editor de produtos",
+          "checkout/carrinho",
+          "zoom"
+        ],
+        "meta_mapping_found": false,
+        "external_public_url_usage": "unknown; current public URL may already exist in external messages/caches",
+        "future_database_reference_source": [
+          {
+            "source": "products.id=fec3885e-8bae-4574-9e78-e75b6adb64d4.images[4]",
+            "role": "product_image"
+          }
+        ],
+        "migration_strategy": "new .webp path + update exactly listed references only after separate authorization; retain original path for external URLs/rollback"
+      },
+      "local_status": "original_kept"
+    },
+    {
+      "index": 20,
+      "path": "a30b5605-6e02-4463-a45a-653f16598c54/29458bbd-79d6-434a-9927-8ec282a14eb7.png",
+      "full_path": "catalog-images/a30b5605-6e02-4463-a45a-653f16598c54/29458bbd-79d6-434a-9927-8ec282a14eb7.png",
+      "new_webp_path": "a30b5605-6e02-4463-a45a-653f16598c54/29458bbd-79d6-434a-9927-8ec282a14eb7.webp",
+      "new_webp_full_path": "catalog-images/a30b5605-6e02-4463-a45a-653f16598c54/29458bbd-79d6-434a-9927-8ec282a14eb7.webp",
+      "roles": [
+        "banner"
+      ],
+      "references": [
+        {
+          "source": "banners.id=e7c25baf-75b6-4d37-96f8-557e08515f5f.image_url",
+          "role": "banner"
+        }
+      ],
+      "reference_count": 1,
+      "original_format": ".png",
+      "original_extension": ".png",
+      "original_mime": "image/png",
+      "final_format": "webp",
+      "final_mime": "image/webp",
+      "original_width": 2172,
+      "original_height": 724,
+      "final_width": 2172,
+      "final_height": 724,
+      "dimensions_exact": true,
+      "original_pixels": 1572528,
+      "alpha_possible_in_inventory": false,
+      "alpha_detected_during_conversion": false,
+      "alpha_preserved": true,
+      "original_bytes": 2690165,
+      "webp_candidate_bytes": 2491568,
+      "final_bytes": 2491568,
+      "savings_bytes": 198597,
+      "savings_percent": 7.38,
+      "original_sha256": "227d6938fcf1effa4248540e2efc6284c06b6aa91e2f293c01a2e2d1557e1cb2",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\a30b5605-6e02-4463-a45a-653f16598c54\\29458bbd-79d6-434a-9927-8ec282a14eb7.png",
+      "backup_bytes": 2690165,
+      "backup_sha256": "227d6938fcf1effa4248540e2efc6284c06b6aa91e2f293c01a2e2d1557e1cb2",
+      "backup_verified": true,
+      "webp_local_path": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\converted\\catalog-images\\a30b5605-6e02-4463-a45a-653f16598c54\\29458bbd-79d6-434a-9927-8ec282a14eb7.webp",
+      "webp_candidate_sha256": "75164760bbb0f584c7a1c0f3e2386b14e7cc7a8b041a774694ad667742f4ed9a",
+      "quality": {
+        "tested": [
+          {
+            "quality": 1,
+            "outputBytes": 2491568,
+            "psnrDb": null,
+            "psnrInfinite": true,
+            "maeRgb": 0,
+            "maxRgbDelta": 0,
+            "pixelsOver8": 0,
+            "pixelsOver16": 0,
+            "pixelsTotal": 1572528,
+            "percentPixelsOver8": 0,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": true,
+            "accepted": true
+          }
+        ],
+        "chosen": 1,
+        "full_resolution_psnr_db": null,
+        "full_resolution_psnr_infinite": true,
+        "full_resolution_mae_rgb": 0,
+        "max_rgb_delta": 0,
+        "pixels_over_8_delta": 0,
+        "percent_pixels_over_8_delta": 0,
+        "minimum_psnr_db": 45,
+        "algorithmic_gate_passed": true
+      },
+      "visual": {
+        "decision": "pass",
+        "notes": "Side-by-side local comparison showed no perceptible crop, framing, color shift, blur, pixelization or other artifact; fine product/art details remained visually consistent at the reviewed display scale. This is a screening decision, not seller sign-off.",
+        "evidence_sheet": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\review-sheets\\sheet-11.png",
+        "review_scale": "two-image side-by-side contact sheet, up to 568x420 per image",
+        "production_replacement_approved": false
+      },
+      "url": {
+        "original_public_url": "https://wdcufpvlbisnqtvmbyso.supabase.co/storage/v1/object/public/catalog-images/a30b5605-6e02-4463-a45a-653f16598c54/29458bbd-79d6-434a-9927-8ec282a14eb7.png",
+        "original_http_status": 200,
+        "original_content_type": "image/png",
+        "original_cache_control": "private, no-cache",
+        "current_imgproxy_status": 200,
+        "current_imgproxy_content_type": "image/webp",
+        "current_imgproxy_is_webp": true,
+        "new_webp_url": null,
+        "new_webp_url_status": "not uploaded; no production URL exists",
+        "new_path_collision_in_live_inventory": false,
+        "storage_reference_update_required_for_future_migration": true,
+        "old_external_url_stays_original_while_object_is_untouched": true
+      },
+      "compatibility": {
+        "app_surfaces": [
+          "vitrine pública",
+          "editor de personalização"
+        ],
+        "meta_mapping_found": false,
+        "external_public_url_usage": "unknown; current public URL may already exist in external messages/caches",
+        "future_database_reference_source": [
+          {
+            "source": "banners.id=e7c25baf-75b6-4d37-96f8-557e08515f5f.image_url",
+            "role": "banner"
+          }
+        ],
+        "migration_strategy": "new .webp path + update exactly listed references only after separate authorization; retain original path for external URLs/rollback"
+      },
+      "local_status": "webp_local_visual_pass"
+    },
+    {
+      "index": 21,
+      "path": "a30b5605-6e02-4463-a45a-653f16598c54/e6103d31-7532-4b95-8ae5-214d508d540a.png",
+      "full_path": "catalog-images/a30b5605-6e02-4463-a45a-653f16598c54/e6103d31-7532-4b95-8ae5-214d508d540a.png",
+      "new_webp_path": "a30b5605-6e02-4463-a45a-653f16598c54/e6103d31-7532-4b95-8ae5-214d508d540a.webp",
+      "new_webp_full_path": "catalog-images/a30b5605-6e02-4463-a45a-653f16598c54/e6103d31-7532-4b95-8ae5-214d508d540a.webp",
+      "roles": [
+        "banner"
+      ],
+      "references": [
+        {
+          "source": "banners.id=3015af62-6037-48f5-b7e3-0bae47c7295d.image_url",
+          "role": "banner"
+        }
+      ],
+      "reference_count": 1,
+      "original_format": ".png",
+      "original_extension": ".png",
+      "original_mime": "image/png",
+      "final_format": "webp",
+      "final_mime": "image/webp",
+      "original_width": 1672,
+      "original_height": 941,
+      "final_width": 1672,
+      "final_height": 941,
+      "dimensions_exact": true,
+      "original_pixels": 1573352,
+      "alpha_possible_in_inventory": false,
+      "alpha_detected_during_conversion": false,
+      "alpha_preserved": true,
+      "original_bytes": 2673229,
+      "webp_candidate_bytes": 2427758,
+      "final_bytes": 2427758,
+      "savings_bytes": 245471,
+      "savings_percent": 9.18,
+      "original_sha256": "f1ea871d7a9a7961aad22cb6fcaa2a1298c4c5ead0f5fb2b8021202d03d38a11",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\a30b5605-6e02-4463-a45a-653f16598c54\\e6103d31-7532-4b95-8ae5-214d508d540a.png",
+      "backup_bytes": 2673229,
+      "backup_sha256": "f1ea871d7a9a7961aad22cb6fcaa2a1298c4c5ead0f5fb2b8021202d03d38a11",
+      "backup_verified": true,
+      "webp_local_path": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\converted\\catalog-images\\a30b5605-6e02-4463-a45a-653f16598c54\\e6103d31-7532-4b95-8ae5-214d508d540a.webp",
+      "webp_candidate_sha256": "c6cefa9e7dec9f2faf20e84eb9b3e62aebf51ea4392180f2fb031369d81c7b65",
+      "quality": {
+        "tested": [
+          {
+            "quality": 1,
+            "outputBytes": 2427758,
+            "psnrDb": null,
+            "psnrInfinite": true,
+            "maeRgb": 0,
+            "maxRgbDelta": 0,
+            "pixelsOver8": 0,
+            "pixelsOver16": 0,
+            "pixelsTotal": 1573352,
+            "percentPixelsOver8": 0,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": true,
+            "accepted": true
+          }
+        ],
+        "chosen": 1,
+        "full_resolution_psnr_db": null,
+        "full_resolution_psnr_infinite": true,
+        "full_resolution_mae_rgb": 0,
+        "max_rgb_delta": 0,
+        "pixels_over_8_delta": 0,
+        "percent_pixels_over_8_delta": 0,
+        "minimum_psnr_db": 45,
+        "algorithmic_gate_passed": true
+      },
+      "visual": {
+        "decision": "pass",
+        "notes": "Side-by-side local comparison showed no perceptible crop, framing, color shift, blur, pixelization or other artifact; fine product/art details remained visually consistent at the reviewed display scale. This is a screening decision, not seller sign-off.",
+        "evidence_sheet": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\review-sheets\\sheet-11.png",
+        "review_scale": "two-image side-by-side contact sheet, up to 568x420 per image",
+        "production_replacement_approved": false
+      },
+      "url": {
+        "original_public_url": "https://wdcufpvlbisnqtvmbyso.supabase.co/storage/v1/object/public/catalog-images/a30b5605-6e02-4463-a45a-653f16598c54/e6103d31-7532-4b95-8ae5-214d508d540a.png",
+        "original_http_status": 200,
+        "original_content_type": "image/png",
+        "original_cache_control": "private, no-cache",
+        "current_imgproxy_status": 200,
+        "current_imgproxy_content_type": "image/webp",
+        "current_imgproxy_is_webp": true,
+        "new_webp_url": null,
+        "new_webp_url_status": "not uploaded; no production URL exists",
+        "new_path_collision_in_live_inventory": false,
+        "storage_reference_update_required_for_future_migration": true,
+        "old_external_url_stays_original_while_object_is_untouched": true
+      },
+      "compatibility": {
+        "app_surfaces": [
+          "vitrine pública",
+          "editor de personalização"
+        ],
+        "meta_mapping_found": false,
+        "external_public_url_usage": "unknown; current public URL may already exist in external messages/caches",
+        "future_database_reference_source": [
+          {
+            "source": "banners.id=3015af62-6037-48f5-b7e3-0bae47c7295d.image_url",
+            "role": "banner"
+          }
+        ],
+        "migration_strategy": "new .webp path + update exactly listed references only after separate authorization; retain original path for external URLs/rollback"
+      },
+      "local_status": "webp_local_visual_pass"
+    },
+    {
+      "index": 22,
+      "path": "a1fc1e4a-d303-4619-a689-81add2e36ce6/9836ede8-2976-44ba-85da-ed3ba51ab7e8.jpg",
+      "full_path": "catalog-images/a1fc1e4a-d303-4619-a689-81add2e36ce6/9836ede8-2976-44ba-85da-ed3ba51ab7e8.jpg",
+      "new_webp_path": "a1fc1e4a-d303-4619-a689-81add2e36ce6/9836ede8-2976-44ba-85da-ed3ba51ab7e8.webp",
+      "new_webp_full_path": "catalog-images/a1fc1e4a-d303-4619-a689-81add2e36ce6/9836ede8-2976-44ba-85da-ed3ba51ab7e8.webp",
+      "roles": [
+        "banner"
+      ],
+      "references": [
+        {
+          "source": "banners.id=44fffd72-d0a6-4916-899f-0b832cdd850f.image_url",
+          "role": "banner"
+        }
+      ],
+      "reference_count": 1,
+      "original_format": ".jpg",
+      "original_extension": ".jpg",
+      "original_mime": "image/jpeg",
+      "final_format": "webp",
+      "final_mime": "image/webp",
+      "original_width": 3060,
+      "original_height": 4080,
+      "final_width": 3060,
+      "final_height": 4080,
+      "dimensions_exact": true,
+      "original_pixels": 12484800,
+      "alpha_possible_in_inventory": false,
+      "alpha_detected_during_conversion": false,
+      "alpha_preserved": true,
+      "original_bytes": 3075134,
+      "webp_candidate_bytes": 1999166,
+      "final_bytes": 1999166,
+      "savings_bytes": 1075968,
+      "savings_percent": 34.99,
+      "original_sha256": "cc5480aeffa4433739bbeb85cda26de8776b7d63ddae05ea5a935ddb04025542",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\a1fc1e4a-d303-4619-a689-81add2e36ce6\\9836ede8-2976-44ba-85da-ed3ba51ab7e8.jpg",
+      "backup_bytes": 3075134,
+      "backup_sha256": "cc5480aeffa4433739bbeb85cda26de8776b7d63ddae05ea5a935ddb04025542",
+      "backup_verified": true,
+      "webp_local_path": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\converted\\catalog-images\\a1fc1e4a-d303-4619-a689-81add2e36ce6\\9836ede8-2976-44ba-85da-ed3ba51ab7e8.webp",
+      "webp_candidate_sha256": "7d27397cb0a8461cc4daf42ff63c978a4b32326bc2807e5699ee3bbba363543f",
+      "quality": {
+        "tested": [
+          {
+            "quality": 1,
+            "outputBytes": 6981848,
+            "psnrDb": null,
+            "psnrInfinite": true,
+            "maeRgb": 0,
+            "maxRgbDelta": 0,
+            "pixelsOver8": 0,
+            "pixelsOver16": 0,
+            "pixelsTotal": 12484800,
+            "percentPixelsOver8": 0,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": false,
+            "accepted": false
+          },
+          {
+            "quality": 0.98,
+            "outputBytes": 1999166,
+            "psnrDb": 47.3172,
+            "psnrInfinite": false,
+            "maeRgb": 0.783725,
+            "maxRgbDelta": 14,
+            "pixelsOver8": 28,
+            "pixelsOver16": 0,
+            "pixelsTotal": 12484800,
+            "percentPixelsOver8": 0.000224,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": true,
+            "accepted": true
+          }
+        ],
+        "chosen": 0.98,
+        "full_resolution_psnr_db": 47.3172,
+        "full_resolution_psnr_infinite": false,
+        "full_resolution_mae_rgb": 0.783725,
+        "max_rgb_delta": 14,
+        "pixels_over_8_delta": 28,
+        "percent_pixels_over_8_delta": 0.000224,
+        "minimum_psnr_db": 45,
+        "algorithmic_gate_passed": true
+      },
+      "visual": {
+        "decision": "pass",
+        "notes": "Side-by-side local comparison showed no perceptible crop, framing, color shift, blur, pixelization or other artifact; fine product/art details remained visually consistent at the reviewed display scale. This is a screening decision, not seller sign-off.",
+        "evidence_sheet": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\review-sheets\\sheet-12.png",
+        "review_scale": "two-image side-by-side contact sheet, up to 568x420 per image",
+        "production_replacement_approved": false
+      },
+      "url": {
+        "original_public_url": "https://wdcufpvlbisnqtvmbyso.supabase.co/storage/v1/object/public/catalog-images/a1fc1e4a-d303-4619-a689-81add2e36ce6/9836ede8-2976-44ba-85da-ed3ba51ab7e8.jpg",
+        "original_http_status": 200,
+        "original_content_type": "image/jpeg",
+        "original_cache_control": "private, no-cache",
+        "current_imgproxy_status": 200,
+        "current_imgproxy_content_type": "image/webp",
+        "current_imgproxy_is_webp": true,
+        "new_webp_url": null,
+        "new_webp_url_status": "not uploaded; no production URL exists",
+        "new_path_collision_in_live_inventory": false,
+        "storage_reference_update_required_for_future_migration": true,
+        "old_external_url_stays_original_while_object_is_untouched": true
+      },
+      "compatibility": {
+        "app_surfaces": [
+          "vitrine pública",
+          "editor de personalização"
+        ],
+        "meta_mapping_found": false,
+        "external_public_url_usage": "unknown; current public URL may already exist in external messages/caches",
+        "future_database_reference_source": [
+          {
+            "source": "banners.id=44fffd72-d0a6-4916-899f-0b832cdd850f.image_url",
+            "role": "banner"
+          }
+        ],
+        "migration_strategy": "new .webp path + update exactly listed references only after separate authorization; retain original path for external URLs/rollback"
+      },
+      "local_status": "webp_local_visual_pass"
+    },
+    {
+      "index": 23,
+      "path": "6a986a38-ad6b-47b9-b79b-6658d73bb70d/6aa787fb-b03f-4f15-bd84-d74fcb08971b.png",
+      "full_path": "catalog-images/6a986a38-ad6b-47b9-b79b-6658d73bb70d/6aa787fb-b03f-4f15-bd84-d74fcb08971b.png",
+      "new_webp_path": "6a986a38-ad6b-47b9-b79b-6658d73bb70d/6aa787fb-b03f-4f15-bd84-d74fcb08971b.webp",
+      "new_webp_full_path": "catalog-images/6a986a38-ad6b-47b9-b79b-6658d73bb70d/6aa787fb-b03f-4f15-bd84-d74fcb08971b.webp",
+      "roles": [
+        "profile_photo"
+      ],
+      "references": [
+        {
+          "source": "catalogs.id=70f5549d-1312-410f-a2ef-d7ce65980aab.owner_photo_url",
+          "role": "profile_photo"
+        }
+      ],
+      "reference_count": 1,
+      "original_format": ".png",
+      "original_extension": ".png",
+      "original_mime": "image/png",
+      "final_format": "webp",
+      "final_mime": "image/webp",
+      "original_width": 3375,
+      "original_height": 4219,
+      "final_width": 3375,
+      "final_height": 4219,
+      "dimensions_exact": true,
+      "original_pixels": 14239125,
+      "alpha_possible_in_inventory": false,
+      "alpha_detected_during_conversion": false,
+      "alpha_preserved": true,
+      "original_bytes": 8937317,
+      "webp_candidate_bytes": 4289410,
+      "final_bytes": 4289410,
+      "savings_bytes": 4647907,
+      "savings_percent": 52.01,
+      "original_sha256": "165b7699566835a1ed59cb47fd9f9a949b858a44cca5676f748fbc2c1453d6d6",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\6a986a38-ad6b-47b9-b79b-6658d73bb70d\\6aa787fb-b03f-4f15-bd84-d74fcb08971b.png",
+      "backup_bytes": 8937317,
+      "backup_sha256": "165b7699566835a1ed59cb47fd9f9a949b858a44cca5676f748fbc2c1453d6d6",
+      "backup_verified": true,
+      "webp_local_path": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\converted\\catalog-images\\6a986a38-ad6b-47b9-b79b-6658d73bb70d\\6aa787fb-b03f-4f15-bd84-d74fcb08971b.webp",
+      "webp_candidate_sha256": "aec0ff85a1b2fac30b6d1ad77e90a59cb09d4b9ec212d924a652ea7b99bb26ae",
+      "quality": {
+        "tested": [
+          {
+            "quality": 1,
+            "outputBytes": 4289410,
+            "psnrDb": null,
+            "psnrInfinite": true,
+            "maeRgb": 0,
+            "maxRgbDelta": 0,
+            "pixelsOver8": 0,
+            "pixelsOver16": 0,
+            "pixelsTotal": 14239125,
+            "percentPixelsOver8": 0,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": true,
+            "accepted": true
+          }
+        ],
+        "chosen": 1,
+        "full_resolution_psnr_db": null,
+        "full_resolution_psnr_infinite": true,
+        "full_resolution_mae_rgb": 0,
+        "max_rgb_delta": 0,
+        "pixels_over_8_delta": 0,
+        "percent_pixels_over_8_delta": 0,
+        "minimum_psnr_db": 45,
+        "algorithmic_gate_passed": true
+      },
+      "visual": {
+        "decision": "pass",
+        "notes": "Side-by-side local comparison showed no perceptible crop, framing, color shift, blur, pixelization or other artifact; fine product/art details remained visually consistent at the reviewed display scale. This is a screening decision, not seller sign-off.",
+        "evidence_sheet": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\review-sheets\\sheet-12.png",
+        "review_scale": "two-image side-by-side contact sheet, up to 568x420 per image",
+        "production_replacement_approved": false
+      },
+      "url": {
+        "original_public_url": "https://wdcufpvlbisnqtvmbyso.supabase.co/storage/v1/object/public/catalog-images/6a986a38-ad6b-47b9-b79b-6658d73bb70d/6aa787fb-b03f-4f15-bd84-d74fcb08971b.png",
+        "original_http_status": 200,
+        "original_content_type": "image/png",
+        "original_cache_control": "private, no-cache",
+        "current_imgproxy_status": 200,
+        "current_imgproxy_content_type": "image/webp",
+        "current_imgproxy_is_webp": true,
+        "new_webp_url": null,
+        "new_webp_url_status": "not uploaded; no production URL exists",
+        "new_path_collision_in_live_inventory": false,
+        "storage_reference_update_required_for_future_migration": true,
+        "old_external_url_stays_original_while_object_is_untouched": true
+      },
+      "compatibility": {
+        "app_surfaces": [
+          "seção pública do perfil da loja",
+          "editor de personalização"
+        ],
+        "meta_mapping_found": false,
+        "external_public_url_usage": "unknown; current public URL may already exist in external messages/caches",
+        "future_database_reference_source": [
+          {
+            "source": "catalogs.id=70f5549d-1312-410f-a2ef-d7ce65980aab.owner_photo_url",
+            "role": "profile_photo"
+          }
+        ],
+        "migration_strategy": "new .webp path + update exactly listed references only after separate authorization; retain original path for external URLs/rollback"
+      },
+      "local_status": "webp_local_visual_pass"
+    },
+    {
+      "index": 24,
+      "path": "e32cfc6d-9f72-4d62-afbe-1352cce1bce1/402f84db-ce1b-4fee-9c07-5fd1a6893db5.jpeg",
+      "full_path": "catalog-images/e32cfc6d-9f72-4d62-afbe-1352cce1bce1/402f84db-ce1b-4fee-9c07-5fd1a6893db5.jpeg",
+      "new_webp_path": "e32cfc6d-9f72-4d62-afbe-1352cce1bce1/402f84db-ce1b-4fee-9c07-5fd1a6893db5.webp",
+      "new_webp_full_path": "catalog-images/e32cfc6d-9f72-4d62-afbe-1352cce1bce1/402f84db-ce1b-4fee-9c07-5fd1a6893db5.webp",
+      "roles": [
+        "profile_photo"
+      ],
+      "references": [
+        {
+          "source": "catalogs.id=2139bcfa-d7f5-4bd1-b7d0-672c68e49f13.owner_photo_url",
+          "role": "profile_photo"
+        }
+      ],
+      "reference_count": 1,
+      "original_format": ".jpeg",
+      "original_extension": ".jpeg",
+      "original_mime": "image/jpeg",
+      "final_format": ".jpeg",
+      "final_mime": "image/jpeg",
+      "original_width": 1254,
+      "original_height": 1254,
+      "final_width": 1254,
+      "final_height": 1254,
+      "dimensions_exact": true,
+      "original_pixels": 1572516,
+      "alpha_possible_in_inventory": false,
+      "alpha_detected_during_conversion": false,
+      "alpha_preserved": null,
+      "original_bytes": 248689,
+      "webp_candidate_bytes": null,
+      "final_bytes": 248689,
+      "savings_bytes": 0,
+      "savings_percent": 0,
+      "original_sha256": "6800a76372dd4ade3025f54e4241183c2b5ab1770979e9e9080817cb6b1b3cca",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\e32cfc6d-9f72-4d62-afbe-1352cce1bce1\\402f84db-ce1b-4fee-9c07-5fd1a6893db5.jpeg",
+      "backup_bytes": 248689,
+      "backup_sha256": "6800a76372dd4ade3025f54e4241183c2b5ab1770979e9e9080817cb6b1b3cca",
+      "backup_verified": true,
+      "webp_local_path": null,
+      "webp_candidate_sha256": null,
+      "quality": {
+        "tested": [
+          {
+            "quality": 1,
+            "outputBytes": 1317890,
+            "psnrDb": null,
+            "psnrInfinite": true,
+            "maeRgb": 0,
+            "maxRgbDelta": 0,
+            "pixelsOver8": 0,
+            "pixelsOver16": 0,
+            "pixelsTotal": 1572516,
+            "percentPixelsOver8": 0,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": true,
+            "alphaGate": true,
+            "savingsGate": false,
+            "accepted": false
+          },
+          {
+            "quality": 0.98,
+            "outputBytes": 369982,
+            "psnrDb": 43.1511,
+            "psnrInfinite": false,
+            "maeRgb": 0.95885,
+            "maxRgbDelta": 27,
+            "pixelsOver8": 26789,
+            "pixelsOver16": 608,
+            "pixelsTotal": 1572516,
+            "percentPixelsOver8": 1.703576,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": false,
+            "alphaGate": true,
+            "savingsGate": false,
+            "accepted": false
+          },
+          {
+            "quality": 0.95,
+            "outputBytes": 297376,
+            "psnrDb": 42.4383,
+            "psnrInfinite": false,
+            "maeRgb": 1.075798,
+            "maxRgbDelta": 28,
+            "pixelsOver8": 30531,
+            "pixelsOver16": 744,
+            "pixelsTotal": 1572516,
+            "percentPixelsOver8": 1.941538,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": false,
+            "alphaGate": true,
+            "savingsGate": false,
+            "accepted": false
+          },
+          {
+            "quality": 0.92,
+            "outputBytes": 237592,
+            "psnrDb": 41.2428,
+            "psnrInfinite": false,
+            "maeRgb": 1.262756,
+            "maxRgbDelta": 32,
+            "pixelsOver8": 43167,
+            "pixelsOver16": 1354,
+            "pixelsTotal": 1572516,
+            "percentPixelsOver8": 2.745091,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": false,
+            "alphaGate": true,
+            "savingsGate": true,
+            "accepted": false
+          },
+          {
+            "quality": 0.9,
+            "outputBytes": 215620,
+            "psnrDb": 40.7721,
+            "psnrInfinite": false,
+            "maeRgb": 1.331087,
+            "maxRgbDelta": 31,
+            "pixelsOver8": 50716,
+            "pixelsOver16": 1699,
+            "pixelsTotal": 1572516,
+            "percentPixelsOver8": 3.22515,
+            "alphaDifferentPixels": 0,
+            "referenceTransparentPixels": 0,
+            "candidateTransparentPixels": 0,
+            "alphaPreserved": true,
+            "dimensionGate": true,
+            "qualityGate": false,
+            "alphaGate": true,
+            "savingsGate": true,
+            "accepted": false
+          }
+        ],
+        "chosen": null,
+        "full_resolution_psnr_db": null,
+        "full_resolution_psnr_infinite": false,
+        "full_resolution_mae_rgb": null,
+        "max_rgb_delta": null,
+        "pixels_over_8_delta": null,
+        "percent_pixels_over_8_delta": null,
+        "minimum_psnr_db": 45,
+        "algorithmic_gate_passed": false
+      },
+      "visual": {
+        "decision": "original_kept",
+        "notes": "No WebP candidate met both the full-resolution PSNR >=45 dB and smaller-than-original requirements at tested quality settings; original retained and no WebP is proposed.",
+        "evidence_sheet": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\webp-batch-25-1796460821443\\review-sheets\\sheet-13.png",
+        "review_scale": "two-image side-by-side contact sheet, up to 568x420 per image",
+        "production_replacement_approved": false
+      },
+      "url": {
+        "original_public_url": "https://wdcufpvlbisnqtvmbyso.supabase.co/storage/v1/object/public/catalog-images/e32cfc6d-9f72-4d62-afbe-1352cce1bce1/402f84db-ce1b-4fee-9c07-5fd1a6893db5.jpeg",
+        "original_http_status": 200,
+        "original_content_type": "image/jpeg",
+        "original_cache_control": "private, no-cache",
+        "current_imgproxy_status": 200,
+        "current_imgproxy_content_type": "image/webp",
+        "current_imgproxy_is_webp": true,
+        "new_webp_url": null,
+        "new_webp_url_status": "not uploaded; no production URL exists",
+        "new_path_collision_in_live_inventory": false,
+        "storage_reference_update_required_for_future_migration": true,
+        "old_external_url_stays_original_while_object_is_untouched": true
+      },
+      "compatibility": {
+        "app_surfaces": [
+          "seção pública do perfil da loja",
+          "editor de personalização"
+        ],
+        "meta_mapping_found": false,
+        "external_public_url_usage": "unknown; current public URL may already exist in external messages/caches",
+        "future_database_reference_source": [
+          {
+            "source": "catalogs.id=2139bcfa-d7f5-4bd1-b7d0-672c68e49f13.owner_photo_url",
+            "role": "profile_photo"
+          }
+        ],
+        "migration_strategy": "new .webp path + update exactly listed references only after separate authorization; retain original path for external URLs/rollback"
+      },
+      "local_status": "original_kept"
+    }
+  ]
+}
