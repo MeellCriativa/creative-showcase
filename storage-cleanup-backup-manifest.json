@@ -1,0 +1,1987 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-05T19:30:55.421Z",
+  "project_ref": "wdcufpvlbisnqtvmbyso",
+  "bucket_scope": [
+    "catalog-images"
+  ],
+  "excluded_bucket": "digital-products (not queried or modified)",
+  "operation": "read-only cleanup audit; no delete/upload/overwrite/DB write",
+  "backup_files_modified": false,
+  "verified_backup_sets": [
+    {
+      "name": "Stage 3 Category A exact-duplicate backups",
+      "root": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z",
+      "count": 86,
+      "total_bytes": 124794340,
+      "stage15_sha256_and_size_reverified": 86,
+      "current_storage_bytes_match_backup": 86,
+      "purpose": "Possible keeper-backed exact duplicate retirement; no object was removed because external URL use remains unresolved."
+    },
+    {
+      "name": "WebP batch 25 original backups",
+      "root": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z",
+      "count": 25,
+      "total_bytes": 102084374,
+      "stage15_sha256_and_size_reverified": 25,
+      "current_storage_originals_match_backup": 25,
+      "purpose": "Rollback copies for existing WebP pair migration; originals retained."
+    }
+  ],
+  "total_verified_backup_objects": 111,
+  "backup_objects": [
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "c3176055-ad5a-4ea9-9df2-a96b70bd93f5/55455a47-0c48-4150-9b18-3da38e00029a.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\c3176055-ad5a-4ea9-9df2-a96b70bd93f5\\55455a47-0c48-4150-9b18-3da38e00029a.png",
+      "original_bytes": 13647416,
+      "backup_bytes": 13647416,
+      "original_sha256": "cc0cd816aab3ec6b94759bbfae47a28926e30564b99b8c91670aac43934bbf0a",
+      "backup_sha256": "cc0cd816aab3ec6b94759bbfae47a28926e30564b99b8c91670aac43934bbf0a",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "c3176055-ad5a-4ea9-9df2-a96b70bd93f5/dd81f940-1bfc-4426-9887-ad3ea0e23c01.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "c3176055-ad5a-4ea9-9df2-a96b70bd93f5/c2b72c7e-bef4-4941-a4fb-f99e2ab42c3f.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\c3176055-ad5a-4ea9-9df2-a96b70bd93f5\\c2b72c7e-bef4-4941-a4fb-f99e2ab42c3f.png",
+      "original_bytes": 13647416,
+      "backup_bytes": 13647416,
+      "original_sha256": "cc0cd816aab3ec6b94759bbfae47a28926e30564b99b8c91670aac43934bbf0a",
+      "backup_sha256": "cc0cd816aab3ec6b94759bbfae47a28926e30564b99b8c91670aac43934bbf0a",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "c3176055-ad5a-4ea9-9df2-a96b70bd93f5/dd81f940-1bfc-4426-9887-ad3ea0e23c01.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "5bd84e86-ceba-4865-8316-750ef6941a92/82f612b1-cf92-453b-9d3e-97d00bad125a.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\5bd84e86-ceba-4865-8316-750ef6941a92\\82f612b1-cf92-453b-9d3e-97d00bad125a.png",
+      "original_bytes": 4048869,
+      "backup_bytes": 4048869,
+      "original_sha256": "a3fb4c4bfb13de448969bde4db43bab13bbfc7818577ad66fa1094bd6356ef9d",
+      "backup_sha256": "a3fb4c4bfb13de448969bde4db43bab13bbfc7818577ad66fa1094bd6356ef9d",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "5bd84e86-ceba-4865-8316-750ef6941a92/c9472150-7873-4a55-83e1-963a833a78ff.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "5bd84e86-ceba-4865-8316-750ef6941a92/fbb13af6-ce05-4f7f-89e1-660c8dfb39dc.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\5bd84e86-ceba-4865-8316-750ef6941a92\\fbb13af6-ce05-4f7f-89e1-660c8dfb39dc.png",
+      "original_bytes": 4048869,
+      "backup_bytes": 4048869,
+      "original_sha256": "a3fb4c4bfb13de448969bde4db43bab13bbfc7818577ad66fa1094bd6356ef9d",
+      "backup_sha256": "a3fb4c4bfb13de448969bde4db43bab13bbfc7818577ad66fa1094bd6356ef9d",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "5bd84e86-ceba-4865-8316-750ef6941a92/c9472150-7873-4a55-83e1-963a833a78ff.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "5bd84e86-ceba-4865-8316-750ef6941a92/7f36c9e0-eeca-4c9f-8fb0-08a04043e0fa.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\5bd84e86-ceba-4865-8316-750ef6941a92\\7f36c9e0-eeca-4c9f-8fb0-08a04043e0fa.png",
+      "original_bytes": 3211204,
+      "backup_bytes": 3211204,
+      "original_sha256": "53c946f39caa23aaf85da4cc177b9c07f87f3246cb4f29483416d6fdc2fb0182",
+      "backup_sha256": "53c946f39caa23aaf85da4cc177b9c07f87f3246cb4f29483416d6fdc2fb0182",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "5bd84e86-ceba-4865-8316-750ef6941a92/840a7b12-dd11-4388-8455-362853ec14ac.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "a30b5605-6e02-4463-a45a-653f16598c54/3fd4b1fe-ac85-4bc7-a1ce-a1c15f115ef0.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\a30b5605-6e02-4463-a45a-653f16598c54\\3fd4b1fe-ac85-4bc7-a1ce-a1c15f115ef0.png",
+      "original_bytes": 2634239,
+      "backup_bytes": 2634239,
+      "original_sha256": "8b66773722ebeeeb1334c1fde9c6b4e231511fc94720c07a659d62adf3d5417f",
+      "backup_sha256": "8b66773722ebeeeb1334c1fde9c6b4e231511fc94720c07a659d62adf3d5417f",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "a30b5605-6e02-4463-a45a-653f16598c54/e85760c5-e5e9-43b2-bccc-0f786725cf6f.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "a30b5605-6e02-4463-a45a-653f16598c54/70a94e49-80fb-49dd-ae19-cb7fa90aba92.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\a30b5605-6e02-4463-a45a-653f16598c54\\70a94e49-80fb-49dd-ae19-cb7fa90aba92.png",
+      "original_bytes": 2634239,
+      "backup_bytes": 2634239,
+      "original_sha256": "8b66773722ebeeeb1334c1fde9c6b4e231511fc94720c07a659d62adf3d5417f",
+      "backup_sha256": "8b66773722ebeeeb1334c1fde9c6b4e231511fc94720c07a659d62adf3d5417f",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "a30b5605-6e02-4463-a45a-653f16598c54/e85760c5-e5e9-43b2-bccc-0f786725cf6f.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "a30b5605-6e02-4463-a45a-653f16598c54/743525fc-0fd9-4385-a45f-98ba1f533be7.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\a30b5605-6e02-4463-a45a-653f16598c54\\743525fc-0fd9-4385-a45f-98ba1f533be7.png",
+      "original_bytes": 2634239,
+      "backup_bytes": 2634239,
+      "original_sha256": "8b66773722ebeeeb1334c1fde9c6b4e231511fc94720c07a659d62adf3d5417f",
+      "backup_sha256": "8b66773722ebeeeb1334c1fde9c6b4e231511fc94720c07a659d62adf3d5417f",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "a30b5605-6e02-4463-a45a-653f16598c54/e85760c5-e5e9-43b2-bccc-0f786725cf6f.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "a30b5605-6e02-4463-a45a-653f16598c54/7cdf9118-ed98-471b-b176-3f364ccce344.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\a30b5605-6e02-4463-a45a-653f16598c54\\7cdf9118-ed98-471b-b176-3f364ccce344.png",
+      "original_bytes": 2634239,
+      "backup_bytes": 2634239,
+      "original_sha256": "8b66773722ebeeeb1334c1fde9c6b4e231511fc94720c07a659d62adf3d5417f",
+      "backup_sha256": "8b66773722ebeeeb1334c1fde9c6b4e231511fc94720c07a659d62adf3d5417f",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "a30b5605-6e02-4463-a45a-653f16598c54/e85760c5-e5e9-43b2-bccc-0f786725cf6f.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "a30b5605-6e02-4463-a45a-653f16598c54/94dd8252-36f0-4fc2-9348-3bef300b84c2.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\a30b5605-6e02-4463-a45a-653f16598c54\\94dd8252-36f0-4fc2-9348-3bef300b84c2.png",
+      "original_bytes": 2634239,
+      "backup_bytes": 2634239,
+      "original_sha256": "8b66773722ebeeeb1334c1fde9c6b4e231511fc94720c07a659d62adf3d5417f",
+      "backup_sha256": "8b66773722ebeeeb1334c1fde9c6b4e231511fc94720c07a659d62adf3d5417f",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "a30b5605-6e02-4463-a45a-653f16598c54/e85760c5-e5e9-43b2-bccc-0f786725cf6f.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "a30b5605-6e02-4463-a45a-653f16598c54/c1202f89-8880-4941-8051-c251bad8e9d5.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\a30b5605-6e02-4463-a45a-653f16598c54\\c1202f89-8880-4941-8051-c251bad8e9d5.png",
+      "original_bytes": 2634239,
+      "backup_bytes": 2634239,
+      "original_sha256": "8b66773722ebeeeb1334c1fde9c6b4e231511fc94720c07a659d62adf3d5417f",
+      "backup_sha256": "8b66773722ebeeeb1334c1fde9c6b4e231511fc94720c07a659d62adf3d5417f",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "a30b5605-6e02-4463-a45a-653f16598c54/e85760c5-e5e9-43b2-bccc-0f786725cf6f.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "5b721660-98bc-485b-a5f1-a4c305059937/70d421ac-f0a9-41e6-8e76-09e46575ce28.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\5b721660-98bc-485b-a5f1-a4c305059937\\70d421ac-f0a9-41e6-8e76-09e46575ce28.png",
+      "original_bytes": 2519964,
+      "backup_bytes": 2519964,
+      "original_sha256": "cc58b50e9eda9593c133e076f68baeb21669476d215f7816f0c9fb89762c94a4",
+      "backup_sha256": "cc58b50e9eda9593c133e076f68baeb21669476d215f7816f0c9fb89762c94a4",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "5b721660-98bc-485b-a5f1-a4c305059937/325b679e-be82-41d7-aef8-c2fb0e540705.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "5b721660-98bc-485b-a5f1-a4c305059937/6ecb0283-cf47-466f-a1f0-d1e937942aac.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\5b721660-98bc-485b-a5f1-a4c305059937\\6ecb0283-cf47-466f-a1f0-d1e937942aac.png",
+      "original_bytes": 2483851,
+      "backup_bytes": 2483851,
+      "original_sha256": "ab1fd8edc2df2fce09f3b14c43aed271ad337184601ad922ea3d642284969d86",
+      "backup_sha256": "ab1fd8edc2df2fce09f3b14c43aed271ad337184601ad922ea3d642284969d86",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "5b721660-98bc-485b-a5f1-a4c305059937/21472f56-dfd1-458c-8420-9d65c99c8e16.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "c7b712cb-29ba-44c3-b777-d72101922262/46d416a7-e4ed-45ce-95f9-ed5f28f9dde5.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\c7b712cb-29ba-44c3-b777-d72101922262\\46d416a7-e4ed-45ce-95f9-ed5f28f9dde5.png",
+      "original_bytes": 2428243,
+      "backup_bytes": 2428243,
+      "original_sha256": "2a63e7f299a34835555dee933f02bef32e6d0329a08a3213bb8998421e2dee5c",
+      "backup_sha256": "2a63e7f299a34835555dee933f02bef32e6d0329a08a3213bb8998421e2dee5c",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "c7b712cb-29ba-44c3-b777-d72101922262/6e1507d7-cf80-45df-a92c-41567f838ee2.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "85301ad6-6c5b-460a-b2d1-be26455f0df1/f104c168-7bb8-423c-ad60-b5893934ce86.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\85301ad6-6c5b-460a-b2d1-be26455f0df1\\f104c168-7bb8-423c-ad60-b5893934ce86.png",
+      "original_bytes": 2412212,
+      "backup_bytes": 2412212,
+      "original_sha256": "257525c98c7f3b788650eff1334105995709664c729d06f73111c89326a55985",
+      "backup_sha256": "257525c98c7f3b788650eff1334105995709664c729d06f73111c89326a55985",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "85301ad6-6c5b-460a-b2d1-be26455f0df1/be81b253-339a-45f6-9e95-0078d26d07e1.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "81dd3fb4-1af8-479a-8d2f-c3c58c0ed60b/bfc5c533-ac9b-4f27-8c39-3e9ed98f9a05.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\81dd3fb4-1af8-479a-8d2f-c3c58c0ed60b\\bfc5c533-ac9b-4f27-8c39-3e9ed98f9a05.png",
+      "original_bytes": 2369984,
+      "backup_bytes": 2369984,
+      "original_sha256": "8503e5a6a904c71a5c2b06b275d26d41c3a5caae1d57fa62859e3549b00e1233",
+      "backup_sha256": "8503e5a6a904c71a5c2b06b275d26d41c3a5caae1d57fa62859e3549b00e1233",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "81dd3fb4-1af8-479a-8d2f-c3c58c0ed60b/4d836ab5-859c-409d-ab14-c9da869d173f.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "85301ad6-6c5b-460a-b2d1-be26455f0df1/e6adbf68-d971-465f-8caa-d7f58180a7ed.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\85301ad6-6c5b-460a-b2d1-be26455f0df1\\e6adbf68-d971-465f-8caa-d7f58180a7ed.png",
+      "original_bytes": 2360627,
+      "backup_bytes": 2360627,
+      "original_sha256": "290a2c2d6564e3920a30f5cdc8cd8ed1fb81c83cb9b053a7dd169e3f87cc44d8",
+      "backup_sha256": "290a2c2d6564e3920a30f5cdc8cd8ed1fb81c83cb9b053a7dd169e3f87cc44d8",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "85301ad6-6c5b-460a-b2d1-be26455f0df1/2ebf497b-ec17-4a0c-a497-213ccca16a10.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "85301ad6-6c5b-460a-b2d1-be26455f0df1/d4c4dc41-856d-4a0c-b96a-1afdf4f545a3.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\85301ad6-6c5b-460a-b2d1-be26455f0df1\\d4c4dc41-856d-4a0c-b96a-1afdf4f545a3.png",
+      "original_bytes": 2299249,
+      "backup_bytes": 2299249,
+      "original_sha256": "2cae3bd4ea29e22a7c2700a663d7ac579366ef2c6857f53771e5a6747d37e45e",
+      "backup_sha256": "2cae3bd4ea29e22a7c2700a663d7ac579366ef2c6857f53771e5a6747d37e45e",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "85301ad6-6c5b-460a-b2d1-be26455f0df1/14aec937-b48f-43fd-8a4c-037aae02a130.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "c24162b7-001f-4ef6-b9eb-f08878fcb6dd/c1a23dba-0139-41f1-8514-1d7d116c3780.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\c24162b7-001f-4ef6-b9eb-f08878fcb6dd\\c1a23dba-0139-41f1-8514-1d7d116c3780.png",
+      "original_bytes": 2285433,
+      "backup_bytes": 2285433,
+      "original_sha256": "766eec94dad36c2e7e33c7b722a50f1aef3152274a5e4f82aedcf9c732961e1b",
+      "backup_sha256": "766eec94dad36c2e7e33c7b722a50f1aef3152274a5e4f82aedcf9c732961e1b",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "c24162b7-001f-4ef6-b9eb-f08878fcb6dd/1d3a656b-fcb2-4d22-bfa3-71ca717b0b23.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "c24162b7-001f-4ef6-b9eb-f08878fcb6dd/ffefa6a6-a7f8-47ea-8f1e-f11b5dbd8230.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\c24162b7-001f-4ef6-b9eb-f08878fcb6dd\\ffefa6a6-a7f8-47ea-8f1e-f11b5dbd8230.png",
+      "original_bytes": 2285433,
+      "backup_bytes": 2285433,
+      "original_sha256": "766eec94dad36c2e7e33c7b722a50f1aef3152274a5e4f82aedcf9c732961e1b",
+      "backup_sha256": "766eec94dad36c2e7e33c7b722a50f1aef3152274a5e4f82aedcf9c732961e1b",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "c24162b7-001f-4ef6-b9eb-f08878fcb6dd/1d3a656b-fcb2-4d22-bfa3-71ca717b0b23.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "5b721660-98bc-485b-a5f1-a4c305059937/627ef706-479b-478c-a8d6-7856eb48f054.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\5b721660-98bc-485b-a5f1-a4c305059937\\627ef706-479b-478c-a8d6-7856eb48f054.png",
+      "original_bytes": 2263372,
+      "backup_bytes": 2263372,
+      "original_sha256": "1d52c01c1bf7209e3fb64887f63a6835905ed5fa00ac7862114bc0a62c16133c",
+      "backup_sha256": "1d52c01c1bf7209e3fb64887f63a6835905ed5fa00ac7862114bc0a62c16133c",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "5b721660-98bc-485b-a5f1-a4c305059937/05bc0a0b-939f-44fc-8cc9-c9697f81d497.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "5b721660-98bc-485b-a5f1-a4c305059937/10736e53-3e0a-494a-8331-496fbdde2fac.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\5b721660-98bc-485b-a5f1-a4c305059937\\10736e53-3e0a-494a-8331-496fbdde2fac.png",
+      "original_bytes": 2162550,
+      "backup_bytes": 2162550,
+      "original_sha256": "3a2ee928074f40e7955ca841e0bd5375812a97b5bc015668011e154705534a86",
+      "backup_sha256": "3a2ee928074f40e7955ca841e0bd5375812a97b5bc015668011e154705534a86",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "5b721660-98bc-485b-a5f1-a4c305059937/3f082c81-f594-447c-8b70-0211204b168a.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "5b721660-98bc-485b-a5f1-a4c305059937/13f5ccbd-1d7e-46a8-97ee-34c5cb5c6b6f.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\5b721660-98bc-485b-a5f1-a4c305059937\\13f5ccbd-1d7e-46a8-97ee-34c5cb5c6b6f.png",
+      "original_bytes": 2162550,
+      "backup_bytes": 2162550,
+      "original_sha256": "3a2ee928074f40e7955ca841e0bd5375812a97b5bc015668011e154705534a86",
+      "backup_sha256": "3a2ee928074f40e7955ca841e0bd5375812a97b5bc015668011e154705534a86",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "5b721660-98bc-485b-a5f1-a4c305059937/3f082c81-f594-447c-8b70-0211204b168a.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "5b721660-98bc-485b-a5f1-a4c305059937/3db7257c-4376-4df1-818e-83f19383b967.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\5b721660-98bc-485b-a5f1-a4c305059937\\3db7257c-4376-4df1-818e-83f19383b967.png",
+      "original_bytes": 2115723,
+      "backup_bytes": 2115723,
+      "original_sha256": "0226986a02419908d91017674bcc90a0e49c6425d96946076bffbe077f0b2cac",
+      "backup_sha256": "0226986a02419908d91017674bcc90a0e49c6425d96946076bffbe077f0b2cac",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "5b721660-98bc-485b-a5f1-a4c305059937/2ea4be6f-740e-4b2f-a7d6-b5a51379de5b.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "c7b712cb-29ba-44c3-b777-d72101922262/271041a4-0a73-4925-b1f5-96f93949b402.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\c7b712cb-29ba-44c3-b777-d72101922262\\271041a4-0a73-4925-b1f5-96f93949b402.png",
+      "original_bytes": 2056012,
+      "backup_bytes": 2056012,
+      "original_sha256": "ac02e21e1528a455b3a9cfbfa9d12a357b6b214c1170596182256e585b5e2763",
+      "backup_sha256": "ac02e21e1528a455b3a9cfbfa9d12a357b6b214c1170596182256e585b5e2763",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "c7b712cb-29ba-44c3-b777-d72101922262/12e2d1c3-4abf-453c-b955-acd9c95770de.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "5dbbe3ee-3d47-4ce7-b117-9d3de859a6c4/d6d136ec-8436-460d-bfd2-2ee2baef35f6.jpg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\5dbbe3ee-3d47-4ce7-b117-9d3de859a6c4\\d6d136ec-8436-460d-bfd2-2ee2baef35f6.jpg",
+      "original_bytes": 2004423,
+      "backup_bytes": 2004423,
+      "original_sha256": "032ec37270ff793943e6bd574532a1d73b7226c26dd6231e6c6132774b76a48d",
+      "backup_sha256": "032ec37270ff793943e6bd574532a1d73b7226c26dd6231e6c6132774b76a48d",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "5dbbe3ee-3d47-4ce7-b117-9d3de859a6c4/eed216b1-be60-4b3a-89d1-09b02cf33a35.jpg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "6c8e20d2-bc0a-4136-a7cb-332b44af1755/56f2e2ae-b03b-4c07-ac94-628e99aa33fd.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\6c8e20d2-bc0a-4136-a7cb-332b44af1755\\56f2e2ae-b03b-4c07-ac94-628e99aa33fd.png",
+      "original_bytes": 1870105,
+      "backup_bytes": 1870105,
+      "original_sha256": "ebe03630d9a55b58c0a4a4f3a09c74a07e94a82664af3106eb13dc739b13e0ae",
+      "backup_sha256": "ebe03630d9a55b58c0a4a4f3a09c74a07e94a82664af3106eb13dc739b13e0ae",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "6c8e20d2-bc0a-4136-a7cb-332b44af1755/162f0c62-3556-4065-b31f-d5b5503b4241.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "bb33cf06-f428-4a7a-bb70-188196c2f504/11f66cd0-bac3-4214-b403-7345332fe1b3.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\bb33cf06-f428-4a7a-bb70-188196c2f504\\11f66cd0-bac3-4214-b403-7345332fe1b3.png",
+      "original_bytes": 1833132,
+      "backup_bytes": 1833132,
+      "original_sha256": "81c5ab7738f89b804b5c8a81ef49a45c1eaaba589c4ecf6bd4ea225e9d9419af",
+      "backup_sha256": "81c5ab7738f89b804b5c8a81ef49a45c1eaaba589c4ecf6bd4ea225e9d9419af",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "bb33cf06-f428-4a7a-bb70-188196c2f504/ce310f3f-82cb-4821-a19d-0688f5b05308.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "85301ad6-6c5b-460a-b2d1-be26455f0df1/08cdb80a-ae30-41f0-ad50-bce8f1ef0b76.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\85301ad6-6c5b-460a-b2d1-be26455f0df1\\08cdb80a-ae30-41f0-ad50-bce8f1ef0b76.png",
+      "original_bytes": 1717572,
+      "backup_bytes": 1717572,
+      "original_sha256": "cb7bf866307395fd28ba38560d0a92fd8b6188bc4a2f7c5719ddb357caf26764",
+      "backup_sha256": "cb7bf866307395fd28ba38560d0a92fd8b6188bc4a2f7c5719ddb357caf26764",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "85301ad6-6c5b-460a-b2d1-be26455f0df1/db5a4143-ec06-4651-9b72-6e1d30c096e5.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "85301ad6-6c5b-460a-b2d1-be26455f0df1/1c3cf770-5bca-4796-ad10-7648f8be0056.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\85301ad6-6c5b-460a-b2d1-be26455f0df1\\1c3cf770-5bca-4796-ad10-7648f8be0056.png",
+      "original_bytes": 1717572,
+      "backup_bytes": 1717572,
+      "original_sha256": "cb7bf866307395fd28ba38560d0a92fd8b6188bc4a2f7c5719ddb357caf26764",
+      "backup_sha256": "cb7bf866307395fd28ba38560d0a92fd8b6188bc4a2f7c5719ddb357caf26764",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "85301ad6-6c5b-460a-b2d1-be26455f0df1/db5a4143-ec06-4651-9b72-6e1d30c096e5.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "85301ad6-6c5b-460a-b2d1-be26455f0df1/3b20c387-8e00-40e8-be2a-fbc8538b8eef.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\85301ad6-6c5b-460a-b2d1-be26455f0df1\\3b20c387-8e00-40e8-be2a-fbc8538b8eef.png",
+      "original_bytes": 1717572,
+      "backup_bytes": 1717572,
+      "original_sha256": "cb7bf866307395fd28ba38560d0a92fd8b6188bc4a2f7c5719ddb357caf26764",
+      "backup_sha256": "cb7bf866307395fd28ba38560d0a92fd8b6188bc4a2f7c5719ddb357caf26764",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "85301ad6-6c5b-460a-b2d1-be26455f0df1/db5a4143-ec06-4651-9b72-6e1d30c096e5.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "85301ad6-6c5b-460a-b2d1-be26455f0df1/8b03ed68-43a2-44c3-8e73-5a4e318aff00.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\85301ad6-6c5b-460a-b2d1-be26455f0df1\\8b03ed68-43a2-44c3-8e73-5a4e318aff00.png",
+      "original_bytes": 1717572,
+      "backup_bytes": 1717572,
+      "original_sha256": "cb7bf866307395fd28ba38560d0a92fd8b6188bc4a2f7c5719ddb357caf26764",
+      "backup_sha256": "cb7bf866307395fd28ba38560d0a92fd8b6188bc4a2f7c5719ddb357caf26764",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "85301ad6-6c5b-460a-b2d1-be26455f0df1/db5a4143-ec06-4651-9b72-6e1d30c096e5.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "85301ad6-6c5b-460a-b2d1-be26455f0df1/fdd83374-54fe-4335-9e4c-902cd7c5aa86.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\85301ad6-6c5b-460a-b2d1-be26455f0df1\\fdd83374-54fe-4335-9e4c-902cd7c5aa86.png",
+      "original_bytes": 1717572,
+      "backup_bytes": 1717572,
+      "original_sha256": "cb7bf866307395fd28ba38560d0a92fd8b6188bc4a2f7c5719ddb357caf26764",
+      "backup_sha256": "cb7bf866307395fd28ba38560d0a92fd8b6188bc4a2f7c5719ddb357caf26764",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "85301ad6-6c5b-460a-b2d1-be26455f0df1/db5a4143-ec06-4651-9b72-6e1d30c096e5.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "a30b5605-6e02-4463-a45a-653f16598c54/d738fd11-68ba-46db-b75a-5d26378ac13c.jpeg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\a30b5605-6e02-4463-a45a-653f16598c54\\d738fd11-68ba-46db-b75a-5d26378ac13c.jpeg",
+      "original_bytes": 1592128,
+      "backup_bytes": 1592128,
+      "original_sha256": "b60fface6cc18a89013841533a5f9e64dd6448f6758efcfb58ff1bddcd46f4d2",
+      "backup_sha256": "b60fface6cc18a89013841533a5f9e64dd6448f6758efcfb58ff1bddcd46f4d2",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "a30b5605-6e02-4463-a45a-653f16598c54/40893c94-82a6-4e1a-9506-4f98395ab23e.jpeg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "6c8e20d2-bc0a-4136-a7cb-332b44af1755/35c10f5a-39b5-46e1-b967-c77939e3c18b.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\6c8e20d2-bc0a-4136-a7cb-332b44af1755\\35c10f5a-39b5-46e1-b967-c77939e3c18b.png",
+      "original_bytes": 1530841,
+      "backup_bytes": 1530841,
+      "original_sha256": "a9c7232560c12ca11d2125516ecde1de0a3b2d7378f8fd76613f3aff1f3e1c00",
+      "backup_sha256": "a9c7232560c12ca11d2125516ecde1de0a3b2d7378f8fd76613f3aff1f3e1c00",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "6c8e20d2-bc0a-4136-a7cb-332b44af1755/2b2cf505-5aec-4a98-923e-44b36dd59841.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "81dd3fb4-1af8-479a-8d2f-c3c58c0ed60b/95db76df-46cf-4922-a1a2-aa5731b4cdff.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\81dd3fb4-1af8-479a-8d2f-c3c58c0ed60b\\95db76df-46cf-4922-a1a2-aa5731b4cdff.png",
+      "original_bytes": 1454659,
+      "backup_bytes": 1454659,
+      "original_sha256": "ba27b9ffcbc2bb5e18b1c39794c592bc131f0cb036474878ae3cfa1189e743f2",
+      "backup_sha256": "ba27b9ffcbc2bb5e18b1c39794c592bc131f0cb036474878ae3cfa1189e743f2",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "81dd3fb4-1af8-479a-8d2f-c3c58c0ed60b/9c9b2152-a565-4cbd-89c2-3169ba489bc7.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "a30b5605-6e02-4463-a45a-653f16598c54/c1622b4a-f5e3-4e9f-854c-f3070aefbf4a.jpeg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\a30b5605-6e02-4463-a45a-653f16598c54\\c1622b4a-f5e3-4e9f-854c-f3070aefbf4a.jpeg",
+      "original_bytes": 1172446,
+      "backup_bytes": 1172446,
+      "original_sha256": "c07ac08d7625416b8801dcee84e35afd96ae45da2eb83389271c6061778e7f9b",
+      "backup_sha256": "c07ac08d7625416b8801dcee84e35afd96ae45da2eb83389271c6061778e7f9b",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "a30b5605-6e02-4463-a45a-653f16598c54/affbcea8-4e94-41f7-a0ab-7be22d1627cf.jpeg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "6f15a311-95a3-4719-bec7-ccf2c003864a/a8b3bdbb-2aea-47d2-959e-45b82ad1205d.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\6f15a311-95a3-4719-bec7-ccf2c003864a\\a8b3bdbb-2aea-47d2-959e-45b82ad1205d.png",
+      "original_bytes": 1068375,
+      "backup_bytes": 1068375,
+      "original_sha256": "8d479b3909b15b8b502ebb3254ca0c13237c52f6ea9537d5111b8f0fc091baa2",
+      "backup_sha256": "8d479b3909b15b8b502ebb3254ca0c13237c52f6ea9537d5111b8f0fc091baa2",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "6f15a311-95a3-4719-bec7-ccf2c003864a/156801c7-daf9-4f0a-8853-58eadd03b970.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "a30b5605-6e02-4463-a45a-653f16598c54/43849207-4974-4a97-8705-902fa4b0e54e.jpeg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\a30b5605-6e02-4463-a45a-653f16598c54\\43849207-4974-4a97-8705-902fa4b0e54e.jpeg",
+      "original_bytes": 1050645,
+      "backup_bytes": 1050645,
+      "original_sha256": "4b3c14ca379154a5489bb37cd0e61c7f7c367ac94a6667a85aa788903949934a",
+      "backup_sha256": "4b3c14ca379154a5489bb37cd0e61c7f7c367ac94a6667a85aa788903949934a",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "a30b5605-6e02-4463-a45a-653f16598c54/f606c413-9e33-4ecf-814f-aed521f7a0d6.jpeg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "a30b5605-6e02-4463-a45a-653f16598c54/c445f0ee-a823-4204-ae9b-5ae0181d29c8.jpeg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\a30b5605-6e02-4463-a45a-653f16598c54\\c445f0ee-a823-4204-ae9b-5ae0181d29c8.jpeg",
+      "original_bytes": 1047752,
+      "backup_bytes": 1047752,
+      "original_sha256": "46c56b7a14b2c25fbd8cf317846f3fb8719fd3af54e56435e7f2e5abb686c4cb",
+      "backup_sha256": "46c56b7a14b2c25fbd8cf317846f3fb8719fd3af54e56435e7f2e5abb686c4cb",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "a30b5605-6e02-4463-a45a-653f16598c54/42fc2852-e3ca-43f7-bd74-432ad1ff00ea.jpeg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "a30b5605-6e02-4463-a45a-653f16598c54/21986ade-1483-425e-9646-901b3222d9b6.jpeg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\a30b5605-6e02-4463-a45a-653f16598c54\\21986ade-1483-425e-9646-901b3222d9b6.jpeg",
+      "original_bytes": 1012447,
+      "backup_bytes": 1012447,
+      "original_sha256": "13b9a3da59ae724e5aa92c9b7069d5d3b3ae570f3b7e535a49b149d09898d767",
+      "backup_sha256": "13b9a3da59ae724e5aa92c9b7069d5d3b3ae570f3b7e535a49b149d09898d767",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "a30b5605-6e02-4463-a45a-653f16598c54/8e888346-0ffe-4d83-bbc2-e281a0c96c20.jpeg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "a30b5605-6e02-4463-a45a-653f16598c54/eaec4259-a487-40fc-9604-5c15983f7dcf.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\a30b5605-6e02-4463-a45a-653f16598c54\\eaec4259-a487-40fc-9604-5c15983f7dcf.png",
+      "original_bytes": 1006994,
+      "backup_bytes": 1006994,
+      "original_sha256": "7a5da7a280ec3a5c6bdc568a8c6dd022046df38aa5222db94e0479c088c26e77",
+      "backup_sha256": "7a5da7a280ec3a5c6bdc568a8c6dd022046df38aa5222db94e0479c088c26e77",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "a30b5605-6e02-4463-a45a-653f16598c54/43e6371b-a913-44b8-91ff-8633df09107b.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "5bd84e86-ceba-4865-8316-750ef6941a92/f306d0c6-3adc-4450-aaf6-78f2b3d9bb63.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\5bd84e86-ceba-4865-8316-750ef6941a92\\f306d0c6-3adc-4450-aaf6-78f2b3d9bb63.png",
+      "original_bytes": 971891,
+      "backup_bytes": 971891,
+      "original_sha256": "4917d0d28e9ebc416625edf3a5458aecee10c99a506fd25db0f55716b99072b0",
+      "backup_sha256": "4917d0d28e9ebc416625edf3a5458aecee10c99a506fd25db0f55716b99072b0",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "5bd84e86-ceba-4865-8316-750ef6941a92/01237b21-165b-4748-95ad-3880fc8e5b31.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "a30b5605-6e02-4463-a45a-653f16598c54/5163cd92-5473-4f9f-8e7b-d8c1ac87f83c.jpeg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\a30b5605-6e02-4463-a45a-653f16598c54\\5163cd92-5473-4f9f-8e7b-d8c1ac87f83c.jpeg",
+      "original_bytes": 950933,
+      "backup_bytes": 950933,
+      "original_sha256": "4228eb0d463d7b30e02c228ba270158c222e06cbe64485b65ad8097eb284464c",
+      "backup_sha256": "4228eb0d463d7b30e02c228ba270158c222e06cbe64485b65ad8097eb284464c",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "a30b5605-6e02-4463-a45a-653f16598c54/4a0a1126-c8da-494e-90db-e9b63460ae64.jpeg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "a30b5605-6e02-4463-a45a-653f16598c54/65ac16a5-fb93-4513-a0e3-4123bb5b5e5e.jpeg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\a30b5605-6e02-4463-a45a-653f16598c54\\65ac16a5-fb93-4513-a0e3-4123bb5b5e5e.jpeg",
+      "original_bytes": 823652,
+      "backup_bytes": 823652,
+      "original_sha256": "6c846275a421fe59d7ccdc3a9860707bab0fc4c494c91fe2bc1cd291c63456a8",
+      "backup_sha256": "6c846275a421fe59d7ccdc3a9860707bab0fc4c494c91fe2bc1cd291c63456a8",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "a30b5605-6e02-4463-a45a-653f16598c54/24944137-607c-4bbb-8782-ec58c64efaed.jpeg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "5bd84e86-ceba-4865-8316-750ef6941a92/ddfdf76d-5101-45cc-abf3-1777bd431415.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\5bd84e86-ceba-4865-8316-750ef6941a92\\ddfdf76d-5101-45cc-abf3-1777bd431415.png",
+      "original_bytes": 707329,
+      "backup_bytes": 707329,
+      "original_sha256": "5a3c9f2c46a46290d53fd72ff42d627be7a02b4d8b12b3734387db03ba2f1a45",
+      "backup_sha256": "5a3c9f2c46a46290d53fd72ff42d627be7a02b4d8b12b3734387db03ba2f1a45",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "5bd84e86-ceba-4865-8316-750ef6941a92/baa3a5b2-8ea2-4635-9d64-f7fc05a65ff7.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "6f15a311-95a3-4719-bec7-ccf2c003864a/71e63cc0-2c38-40f9-b681-1ec7eae80ef9.jpeg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\6f15a311-95a3-4719-bec7-ccf2c003864a\\71e63cc0-2c38-40f9-b681-1ec7eae80ef9.jpeg",
+      "original_bytes": 557175,
+      "backup_bytes": 557175,
+      "original_sha256": "4f3c39dc3e8fe3bde06bada92af8df0f49a850bbb8f1898a9fd58d9c44096b94",
+      "backup_sha256": "4f3c39dc3e8fe3bde06bada92af8df0f49a850bbb8f1898a9fd58d9c44096b94",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "6f15a311-95a3-4719-bec7-ccf2c003864a/d51665bd-9d93-4766-91dd-ae54d7a5d418.jpeg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "a30b5605-6e02-4463-a45a-653f16598c54/b70620dd-d296-4fa0-9085-0a6b68285f50.jpeg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\a30b5605-6e02-4463-a45a-653f16598c54\\b70620dd-d296-4fa0-9085-0a6b68285f50.jpeg",
+      "original_bytes": 480711,
+      "backup_bytes": 480711,
+      "original_sha256": "4ff8583bcbd0860624466bd35ee23b6b03c36e1e4db8d3cda5db611391ded983",
+      "backup_sha256": "4ff8583bcbd0860624466bd35ee23b6b03c36e1e4db8d3cda5db611391ded983",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "a30b5605-6e02-4463-a45a-653f16598c54/2c446bf5-0ba8-46ba-9f54-a957b4f6f307.jpeg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "a30b5605-6e02-4463-a45a-653f16598c54/2302c9c1-3a6b-4bc9-b0ee-c9e714f56445.jpeg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\a30b5605-6e02-4463-a45a-653f16598c54\\2302c9c1-3a6b-4bc9-b0ee-c9e714f56445.jpeg",
+      "original_bytes": 456981,
+      "backup_bytes": 456981,
+      "original_sha256": "4c7ac0caf8e7aa44f7f90505d6881c966fe2bd3405f1f0cd2c5e14136c85aa33",
+      "backup_sha256": "4c7ac0caf8e7aa44f7f90505d6881c966fe2bd3405f1f0cd2c5e14136c85aa33",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "a30b5605-6e02-4463-a45a-653f16598c54/303de159-924e-4cb9-b23e-841967f69b79.jpeg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "c7b712cb-29ba-44c3-b777-d72101922262/bf8819fa-0b13-4de3-8947-94e78cda2655.jpg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\c7b712cb-29ba-44c3-b777-d72101922262\\bf8819fa-0b13-4de3-8947-94e78cda2655.jpg",
+      "original_bytes": 349955,
+      "backup_bytes": 349955,
+      "original_sha256": "67da43c65da386f9e8ca3aca4962d58461a7188a0e88dfb4086bbf900fec111c",
+      "backup_sha256": "67da43c65da386f9e8ca3aca4962d58461a7188a0e88dfb4086bbf900fec111c",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "c7b712cb-29ba-44c3-b777-d72101922262/528a83cc-3d2f-4f25-bb48-36b57d7e7a43.jpg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "6f15a311-95a3-4719-bec7-ccf2c003864a/fc028e0a-4ad8-46d3-a56d-97ecf27afc88.jpeg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\6f15a311-95a3-4719-bec7-ccf2c003864a\\fc028e0a-4ad8-46d3-a56d-97ecf27afc88.jpeg",
+      "original_bytes": 337720,
+      "backup_bytes": 337720,
+      "original_sha256": "060595bdc0d6f4c28a92d7b9e6787ae03928624cb90d2a12acf07a0f0e08c6d4",
+      "backup_sha256": "060595bdc0d6f4c28a92d7b9e6787ae03928624cb90d2a12acf07a0f0e08c6d4",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "6f15a311-95a3-4719-bec7-ccf2c003864a/d3dcfdef-01c4-43a6-ae37-5150a2108e4b.jpeg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "c7b712cb-29ba-44c3-b777-d72101922262/5aa62f25-1eea-4275-b3d3-b6b84871de4e.jpg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\c7b712cb-29ba-44c3-b777-d72101922262\\5aa62f25-1eea-4275-b3d3-b6b84871de4e.jpg",
+      "original_bytes": 322560,
+      "backup_bytes": 322560,
+      "original_sha256": "7cd0a3a70cf860673b02bcb105a6e58b00837e19692148d591106d662cc8d228",
+      "backup_sha256": "7cd0a3a70cf860673b02bcb105a6e58b00837e19692148d591106d662cc8d228",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "c7b712cb-29ba-44c3-b777-d72101922262/88245403-7468-4ec9-a2e5-83cbf1322e8b.jpg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "00df46c8-c288-46fc-924a-5b198702a224/16e053f6-3e9c-4af6-b75b-01deca76aa89.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\00df46c8-c288-46fc-924a-5b198702a224\\16e053f6-3e9c-4af6-b75b-01deca76aa89.png",
+      "original_bytes": 292144,
+      "backup_bytes": 292144,
+      "original_sha256": "493c251e43212c7580e5449da0d4da27a74e5929558a33e919efc4e80628ad8d",
+      "backup_sha256": "493c251e43212c7580e5449da0d4da27a74e5929558a33e919efc4e80628ad8d",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "00df46c8-c288-46fc-924a-5b198702a224/1a3575bb-a134-400a-952c-a75dfafb9149.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "00df46c8-c288-46fc-924a-5b198702a224/3e473959-19f3-473e-b82e-437ddfc73e27.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\00df46c8-c288-46fc-924a-5b198702a224\\3e473959-19f3-473e-b82e-437ddfc73e27.png",
+      "original_bytes": 292144,
+      "backup_bytes": 292144,
+      "original_sha256": "493c251e43212c7580e5449da0d4da27a74e5929558a33e919efc4e80628ad8d",
+      "backup_sha256": "493c251e43212c7580e5449da0d4da27a74e5929558a33e919efc4e80628ad8d",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "00df46c8-c288-46fc-924a-5b198702a224/1a3575bb-a134-400a-952c-a75dfafb9149.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "00df46c8-c288-46fc-924a-5b198702a224/7a1500a3-55c2-4725-8a9d-fc5b5cc9f8b0.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\00df46c8-c288-46fc-924a-5b198702a224\\7a1500a3-55c2-4725-8a9d-fc5b5cc9f8b0.png",
+      "original_bytes": 292144,
+      "backup_bytes": 292144,
+      "original_sha256": "493c251e43212c7580e5449da0d4da27a74e5929558a33e919efc4e80628ad8d",
+      "backup_sha256": "493c251e43212c7580e5449da0d4da27a74e5929558a33e919efc4e80628ad8d",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "00df46c8-c288-46fc-924a-5b198702a224/1a3575bb-a134-400a-952c-a75dfafb9149.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "00df46c8-c288-46fc-924a-5b198702a224/a7faef11-a56d-466b-a619-2b6799601439.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\00df46c8-c288-46fc-924a-5b198702a224\\a7faef11-a56d-466b-a619-2b6799601439.png",
+      "original_bytes": 292144,
+      "backup_bytes": 292144,
+      "original_sha256": "493c251e43212c7580e5449da0d4da27a74e5929558a33e919efc4e80628ad8d",
+      "backup_sha256": "493c251e43212c7580e5449da0d4da27a74e5929558a33e919efc4e80628ad8d",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "00df46c8-c288-46fc-924a-5b198702a224/1a3575bb-a134-400a-952c-a75dfafb9149.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "e8e4c333-7e14-4263-baa0-0d5a95b46175/cc1a3dd8-2e93-441d-8555-08d0bebdbce7.jpeg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\e8e4c333-7e14-4263-baa0-0d5a95b46175\\cc1a3dd8-2e93-441d-8555-08d0bebdbce7.jpeg",
+      "original_bytes": 290138,
+      "backup_bytes": 290138,
+      "original_sha256": "7e2ac8f41925c9a0b122062ede782ba148ae9897b4b14b3600d3eb6eb54d0733",
+      "backup_sha256": "7e2ac8f41925c9a0b122062ede782ba148ae9897b4b14b3600d3eb6eb54d0733",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "e8e4c333-7e14-4263-baa0-0d5a95b46175/a9e136b6-cbda-42cc-b409-fd0f34e565ed.jpeg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "a30b5605-6e02-4463-a45a-653f16598c54/20debc39-b2fd-427c-a4c3-a77047dcdd58.jpeg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\a30b5605-6e02-4463-a45a-653f16598c54\\20debc39-b2fd-427c-a4c3-a77047dcdd58.jpeg",
+      "original_bytes": 275622,
+      "backup_bytes": 275622,
+      "original_sha256": "9d9efdf9b3fd9418126368425cb19760553a13c89aef5d5f96abf23a4827fe8f",
+      "backup_sha256": "9d9efdf9b3fd9418126368425cb19760553a13c89aef5d5f96abf23a4827fe8f",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "a30b5605-6e02-4463-a45a-653f16598c54/3d9dba64-ac3a-49b5-8cb0-d0653c46415e.jpeg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "41a7714a-6d89-440e-abee-4298e4fe0f4a/01236f62-6216-4651-a585-10143d3a45ba.jpg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\41a7714a-6d89-440e-abee-4298e4fe0f4a\\01236f62-6216-4651-a585-10143d3a45ba.jpg",
+      "original_bytes": 271024,
+      "backup_bytes": 271024,
+      "original_sha256": "e09dd69cf2b375bd3a882f070d8f7a7750914702c5b49972fd790dcb8dcc1b55",
+      "backup_sha256": "e09dd69cf2b375bd3a882f070d8f7a7750914702c5b49972fd790dcb8dcc1b55",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "41a7714a-6d89-440e-abee-4298e4fe0f4a/29da0ac3-97f7-4da9-81ca-348cc7e10ecc.jpg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "41a7714a-6d89-440e-abee-4298e4fe0f4a/6912574d-0214-45e7-91fb-acd96ed7aa64.jpg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\41a7714a-6d89-440e-abee-4298e4fe0f4a\\6912574d-0214-45e7-91fb-acd96ed7aa64.jpg",
+      "original_bytes": 271024,
+      "backup_bytes": 271024,
+      "original_sha256": "e09dd69cf2b375bd3a882f070d8f7a7750914702c5b49972fd790dcb8dcc1b55",
+      "backup_sha256": "e09dd69cf2b375bd3a882f070d8f7a7750914702c5b49972fd790dcb8dcc1b55",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "41a7714a-6d89-440e-abee-4298e4fe0f4a/29da0ac3-97f7-4da9-81ca-348cc7e10ecc.jpg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "0b200574-8ddf-42d1-9c66-2c4d32d45d38/fbe8b3c5-8dfb-4ed2-8dc1-a81cdb0e8051.jpeg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\0b200574-8ddf-42d1-9c66-2c4d32d45d38\\fbe8b3c5-8dfb-4ed2-8dc1-a81cdb0e8051.jpeg",
+      "original_bytes": 261036,
+      "backup_bytes": 261036,
+      "original_sha256": "7cbfa8e4f2e6c06b5290be35304a601c95e8d29a3d2f7de9bea14d831e406dca",
+      "backup_sha256": "7cbfa8e4f2e6c06b5290be35304a601c95e8d29a3d2f7de9bea14d831e406dca",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "0b200574-8ddf-42d1-9c66-2c4d32d45d38/6dfcfd5b-7d63-4b81-a51f-771118f899a4.jpeg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "57e4c05f-2d5c-4e91-8133-65a541b0e7ea/8f335e2b-909d-484f-a7b2-18c5fc6f3f13.jpg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\57e4c05f-2d5c-4e91-8133-65a541b0e7ea\\8f335e2b-909d-484f-a7b2-18c5fc6f3f13.jpg",
+      "original_bytes": 255594,
+      "backup_bytes": 255594,
+      "original_sha256": "73eb68e2a09642029168da3a01285839a2b9f7ce5c3bfa651becf433de212f9f",
+      "backup_sha256": "73eb68e2a09642029168da3a01285839a2b9f7ce5c3bfa651becf433de212f9f",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "57e4c05f-2d5c-4e91-8133-65a541b0e7ea/116e90b6-c79f-44b4-ad99-77a33345e0d7.jpg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "ece0578b-b538-4c69-b653-35ff7c2834c3/a0f56a23-87f5-47da-be3e-9d6d73f7b019.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\ece0578b-b538-4c69-b653-35ff7c2834c3\\a0f56a23-87f5-47da-be3e-9d6d73f7b019.png",
+      "original_bytes": 233323,
+      "backup_bytes": 233323,
+      "original_sha256": "546285233392cc288b03973cc973e37666dcabea6ebba43e6c28e8dd1e8e5496",
+      "backup_sha256": "546285233392cc288b03973cc973e37666dcabea6ebba43e6c28e8dd1e8e5496",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "ece0578b-b538-4c69-b653-35ff7c2834c3/dcaa2f61-490e-4ba7-8abb-b5c2f5a59418.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "bb33cf06-f428-4a7a-bb70-188196c2f504/5a264d5a-8f65-4207-8033-618a908e484a.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\bb33cf06-f428-4a7a-bb70-188196c2f504\\5a264d5a-8f65-4207-8033-618a908e484a.png",
+      "original_bytes": 230256,
+      "backup_bytes": 230256,
+      "original_sha256": "c2bd2352dcce615bae32ce3d7b79cea79fb1334e0a92362e34fc23f64f23a077",
+      "backup_sha256": "c2bd2352dcce615bae32ce3d7b79cea79fb1334e0a92362e34fc23f64f23a077",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "bb33cf06-f428-4a7a-bb70-188196c2f504/acdb8067-947f-45ec-8180-e9db0c45a1ee.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "bb33cf06-f428-4a7a-bb70-188196c2f504/5fa98772-809c-43d1-8914-39c763e51ccb.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\bb33cf06-f428-4a7a-bb70-188196c2f504\\5fa98772-809c-43d1-8914-39c763e51ccb.png",
+      "original_bytes": 230256,
+      "backup_bytes": 230256,
+      "original_sha256": "c2bd2352dcce615bae32ce3d7b79cea79fb1334e0a92362e34fc23f64f23a077",
+      "backup_sha256": "c2bd2352dcce615bae32ce3d7b79cea79fb1334e0a92362e34fc23f64f23a077",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "bb33cf06-f428-4a7a-bb70-188196c2f504/acdb8067-947f-45ec-8180-e9db0c45a1ee.png"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "e32cfc6d-9f72-4d62-afbe-1352cce1bce1/a9cf4b23-2f87-4c65-bf00-aa148a0fb684.jpg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\e32cfc6d-9f72-4d62-afbe-1352cce1bce1\\a9cf4b23-2f87-4c65-bf00-aa148a0fb684.jpg",
+      "original_bytes": 227149,
+      "backup_bytes": 227149,
+      "original_sha256": "614e41c7f7425c37a67e56e837a7ea19440125b9797de477ad65618c54539286",
+      "backup_sha256": "614e41c7f7425c37a67e56e837a7ea19440125b9797de477ad65618c54539286",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "e32cfc6d-9f72-4d62-afbe-1352cce1bce1/032cc10b-fb72-4028-b51e-499b85cf7a78.jpg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "0b200574-8ddf-42d1-9c66-2c4d32d45d38/0e6fb4d9-0a2a-4f93-b235-9d03cb90d2d3.jpeg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\0b200574-8ddf-42d1-9c66-2c4d32d45d38\\0e6fb4d9-0a2a-4f93-b235-9d03cb90d2d3.jpeg",
+      "original_bytes": 225962,
+      "backup_bytes": 225962,
+      "original_sha256": "89fabbed67146518da0717fe8598181f2cc68fb98bb04498ca39911ac28de4d8",
+      "backup_sha256": "89fabbed67146518da0717fe8598181f2cc68fb98bb04498ca39911ac28de4d8",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "0b200574-8ddf-42d1-9c66-2c4d32d45d38/9fd4e09d-ab82-4856-a6d7-7de5cedeeb14.jpeg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "ca19d7cb-6d4a-4204-afe4-25f26e3400c5/6ff29c10-fdc8-477c-9eb2-2c10696291c0.jpeg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\ca19d7cb-6d4a-4204-afe4-25f26e3400c5\\6ff29c10-fdc8-477c-9eb2-2c10696291c0.jpeg",
+      "original_bytes": 201759,
+      "backup_bytes": 201759,
+      "original_sha256": "bfa55bb1a7517324b6b2df29e0cced4dbeacab89ccf34825f264b4c985de31ee",
+      "backup_sha256": "bfa55bb1a7517324b6b2df29e0cced4dbeacab89ccf34825f264b4c985de31ee",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "ca19d7cb-6d4a-4204-afe4-25f26e3400c5/c62cb634-76fa-4863-a7f5-ef195ae66f56.jpeg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "6c8e20d2-bc0a-4136-a7cb-332b44af1755/4730931a-89b4-4cfd-a99a-e198c9f2b0e8.jpg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\6c8e20d2-bc0a-4136-a7cb-332b44af1755\\4730931a-89b4-4cfd-a99a-e198c9f2b0e8.jpg",
+      "original_bytes": 197176,
+      "backup_bytes": 197176,
+      "original_sha256": "0b997de0c87910ab47c9000b9e596405e96bbe1be8c27fa1a454653949e79dd3",
+      "backup_sha256": "0b997de0c87910ab47c9000b9e596405e96bbe1be8c27fa1a454653949e79dd3",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "6c8e20d2-bc0a-4136-a7cb-332b44af1755/071b69f6-bf96-484d-8f49-e21953fd9cdc.jpg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "a1fc1e4a-d303-4619-a689-81add2e36ce6/6d0a592a-8d1b-4449-983a-006409efbe20.jpg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\a1fc1e4a-d303-4619-a689-81add2e36ce6\\6d0a592a-8d1b-4449-983a-006409efbe20.jpg",
+      "original_bytes": 194416,
+      "backup_bytes": 194416,
+      "original_sha256": "4f145ef93352de857e38fce7248ace28562f1719aa8e9c2cd242aabcda35bf96",
+      "backup_sha256": "4f145ef93352de857e38fce7248ace28562f1719aa8e9c2cd242aabcda35bf96",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "a1fc1e4a-d303-4619-a689-81add2e36ce6/29e3553f-03a6-40d3-b084-cfdf3b2c1188.jpg",
+        "a1fc1e4a-d303-4619-a689-81add2e36ce6/ca35f0dd-9a91-45a5-942e-53e5cbf3cb2b.jpg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "a1fc1e4a-d303-4619-a689-81add2e36ce6/7f826ae5-f5a0-47f9-987d-cda648020955.jpg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\a1fc1e4a-d303-4619-a689-81add2e36ce6\\7f826ae5-f5a0-47f9-987d-cda648020955.jpg",
+      "original_bytes": 194416,
+      "backup_bytes": 194416,
+      "original_sha256": "4f145ef93352de857e38fce7248ace28562f1719aa8e9c2cd242aabcda35bf96",
+      "backup_sha256": "4f145ef93352de857e38fce7248ace28562f1719aa8e9c2cd242aabcda35bf96",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "a1fc1e4a-d303-4619-a689-81add2e36ce6/29e3553f-03a6-40d3-b084-cfdf3b2c1188.jpg",
+        "a1fc1e4a-d303-4619-a689-81add2e36ce6/ca35f0dd-9a91-45a5-942e-53e5cbf3cb2b.jpg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "a30b5605-6e02-4463-a45a-653f16598c54/06c12eac-69e9-456f-9364-aec06e3bf4a6.jpeg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\a30b5605-6e02-4463-a45a-653f16598c54\\06c12eac-69e9-456f-9364-aec06e3bf4a6.jpeg",
+      "original_bytes": 188112,
+      "backup_bytes": 188112,
+      "original_sha256": "6ab946a52521d7e6f28bc864cf735899a18528b4857a53caf716f8ca9a5f1a4d",
+      "backup_sha256": "6ab946a52521d7e6f28bc864cf735899a18528b4857a53caf716f8ca9a5f1a4d",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "a30b5605-6e02-4463-a45a-653f16598c54/e13663d9-d1a7-4197-b3e6-98a097fea4eb.jpeg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "5b721660-98bc-485b-a5f1-a4c305059937/062b6faf-3946-4af7-93b0-1c9b8a5ef7fe.jpg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\5b721660-98bc-485b-a5f1-a4c305059937\\062b6faf-3946-4af7-93b0-1c9b8a5ef7fe.jpg",
+      "original_bytes": 184303,
+      "backup_bytes": 184303,
+      "original_sha256": "03012919168f8b2efce5bd776b012eb80b4039930a3daf9c1e4d1994b4e4f5e7",
+      "backup_sha256": "03012919168f8b2efce5bd776b012eb80b4039930a3daf9c1e4d1994b4e4f5e7",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "5b721660-98bc-485b-a5f1-a4c305059937/44bd5cc0-bf44-4f4c-9008-9e09ffc45c68.jpg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "db8e4480-72f6-4939-85b8-5204a8901109/4a820d50-71ff-45a0-8d57-c0da8f34758b.jpg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\db8e4480-72f6-4939-85b8-5204a8901109\\4a820d50-71ff-45a0-8d57-c0da8f34758b.jpg",
+      "original_bytes": 174791,
+      "backup_bytes": 174791,
+      "original_sha256": "44fc29a4f676a23b4a92b1a2a13add848df5a2cabed422ca97864c49704b1662",
+      "backup_sha256": "44fc29a4f676a23b4a92b1a2a13add848df5a2cabed422ca97864c49704b1662",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "db8e4480-72f6-4939-85b8-5204a8901109/c93479a7-9866-4438-bcc3-0cb6e0770656.jpg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "db8e4480-72f6-4939-85b8-5204a8901109/8a8d5231-60f6-4889-94b2-7dfdd06ba6ff.jpg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\db8e4480-72f6-4939-85b8-5204a8901109\\8a8d5231-60f6-4889-94b2-7dfdd06ba6ff.jpg",
+      "original_bytes": 174791,
+      "backup_bytes": 174791,
+      "original_sha256": "44fc29a4f676a23b4a92b1a2a13add848df5a2cabed422ca97864c49704b1662",
+      "backup_sha256": "44fc29a4f676a23b4a92b1a2a13add848df5a2cabed422ca97864c49704b1662",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "db8e4480-72f6-4939-85b8-5204a8901109/c93479a7-9866-4438-bcc3-0cb6e0770656.jpg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "5b721660-98bc-485b-a5f1-a4c305059937/0392c204-5b89-4880-a431-b4352d743e90.jpg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\5b721660-98bc-485b-a5f1-a4c305059937\\0392c204-5b89-4880-a431-b4352d743e90.jpg",
+      "original_bytes": 172711,
+      "backup_bytes": 172711,
+      "original_sha256": "0136c4237410589f1e7274172230427bdfadc7cb536275b9230d3c2f3cec8f21",
+      "backup_sha256": "0136c4237410589f1e7274172230427bdfadc7cb536275b9230d3c2f3cec8f21",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "5b721660-98bc-485b-a5f1-a4c305059937/04af17f1-afdf-49b0-915d-ee39d9fc6536.jpg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "5b721660-98bc-485b-a5f1-a4c305059937/10392a9d-84f2-48d4-95b4-d0441b73531a.jpg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\5b721660-98bc-485b-a5f1-a4c305059937\\10392a9d-84f2-48d4-95b4-d0441b73531a.jpg",
+      "original_bytes": 170710,
+      "backup_bytes": 170710,
+      "original_sha256": "ada08f25316336e340a7b93883ee1446aef42058639699c46881289539acd634",
+      "backup_sha256": "ada08f25316336e340a7b93883ee1446aef42058639699c46881289539acd634",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "5b721660-98bc-485b-a5f1-a4c305059937/40a8d49b-81f9-4f11-b0be-e61051786859.jpg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "4e7f1aa2-eda7-40b6-84f1-0b3ff1b1af35/6f6219f0-4dbf-4b8e-94d9-565c64244694.jpeg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\4e7f1aa2-eda7-40b6-84f1-0b3ff1b1af35\\6f6219f0-4dbf-4b8e-94d9-565c64244694.jpeg",
+      "original_bytes": 168192,
+      "backup_bytes": 168192,
+      "original_sha256": "9b8686f08c95af0aebac925977b02dbadd29ff82652a1ba62b611e0709ac267e",
+      "backup_sha256": "9b8686f08c95af0aebac925977b02dbadd29ff82652a1ba62b611e0709ac267e",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "4e7f1aa2-eda7-40b6-84f1-0b3ff1b1af35/4c744448-be1a-4830-ab23-27d03dc901e5.jpeg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "5b721660-98bc-485b-a5f1-a4c305059937/31085332-e0dd-429c-9ca8-c3f1eaa16cd5.jpg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\5b721660-98bc-485b-a5f1-a4c305059937\\31085332-e0dd-429c-9ca8-c3f1eaa16cd5.jpg",
+      "original_bytes": 163340,
+      "backup_bytes": 163340,
+      "original_sha256": "a38b83541c918cdb78d5d9931079d37741bfeb67a42ef0aee493e5075c48a955",
+      "backup_sha256": "a38b83541c918cdb78d5d9931079d37741bfeb67a42ef0aee493e5075c48a955",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "5b721660-98bc-485b-a5f1-a4c305059937/101ddae9-7b53-4d8e-9933-9ee53cc81072.jpg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "5b721660-98bc-485b-a5f1-a4c305059937/5ebcbcde-b36f-47dc-a50f-a0a8335ef760.jpg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\5b721660-98bc-485b-a5f1-a4c305059937\\5ebcbcde-b36f-47dc-a50f-a0a8335ef760.jpg",
+      "original_bytes": 163340,
+      "backup_bytes": 163340,
+      "original_sha256": "a38b83541c918cdb78d5d9931079d37741bfeb67a42ef0aee493e5075c48a955",
+      "backup_sha256": "a38b83541c918cdb78d5d9931079d37741bfeb67a42ef0aee493e5075c48a955",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "5b721660-98bc-485b-a5f1-a4c305059937/101ddae9-7b53-4d8e-9933-9ee53cc81072.jpg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "5b721660-98bc-485b-a5f1-a4c305059937/15c3bd0c-0456-4b81-a668-0e7777caf6b4.jpg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\5b721660-98bc-485b-a5f1-a4c305059937\\15c3bd0c-0456-4b81-a668-0e7777caf6b4.jpg",
+      "original_bytes": 157106,
+      "backup_bytes": 157106,
+      "original_sha256": "e65eff8e2b1e0e7e2124919afe76adda033e8518c4511a3ca60a5b86d2dfe6ad",
+      "backup_sha256": "e65eff8e2b1e0e7e2124919afe76adda033e8518c4511a3ca60a5b86d2dfe6ad",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "5b721660-98bc-485b-a5f1-a4c305059937/22241f9b-8243-4703-b5fb-6e0fd6c8778c.jpg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "6f15a311-95a3-4719-bec7-ccf2c003864a/ae55e781-8517-4226-b68b-c8527ba249bb.jfif",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\6f15a311-95a3-4719-bec7-ccf2c003864a\\ae55e781-8517-4226-b68b-c8527ba249bb.jfif",
+      "original_bytes": 155992,
+      "backup_bytes": 155992,
+      "original_sha256": "b8aa04e609738f308106d246ae12921da14636a9c6146b73650646772347a4e3",
+      "backup_sha256": "b8aa04e609738f308106d246ae12921da14636a9c6146b73650646772347a4e3",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "6f15a311-95a3-4719-bec7-ccf2c003864a/a2b0ee56-9a6d-47cf-9eaa-3145c778a17d.jfif"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "5b721660-98bc-485b-a5f1-a4c305059937/201a0494-83d8-4a8b-80ed-5a01a8cec7df.jpg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\5b721660-98bc-485b-a5f1-a4c305059937\\201a0494-83d8-4a8b-80ed-5a01a8cec7df.jpg",
+      "original_bytes": 138351,
+      "backup_bytes": 138351,
+      "original_sha256": "9484375be52cd64cbb86f82abfed9173b48cb6a8fe0a356d9e2197f98912ac3d",
+      "backup_sha256": "9484375be52cd64cbb86f82abfed9173b48cb6a8fe0a356d9e2197f98912ac3d",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "5b721660-98bc-485b-a5f1-a4c305059937/5574cfe0-9a5a-480e-9a7b-79dcbce88bde.jpg",
+        "5b721660-98bc-485b-a5f1-a4c305059937/be90fcd3-0292-4b02-b6f3-a2038cee85a8.jpg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "41a7714a-6d89-440e-abee-4298e4fe0f4a/339e3575-47be-4527-9dc8-673fdb4057e0.jpg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\41a7714a-6d89-440e-abee-4298e4fe0f4a\\339e3575-47be-4527-9dc8-673fdb4057e0.jpg",
+      "original_bytes": 129148,
+      "backup_bytes": 129148,
+      "original_sha256": "80c13d16a1859ee3dcb1cf62c15000e8e4cefbac2b1bdf06d05f45fde685daac",
+      "backup_sha256": "80c13d16a1859ee3dcb1cf62c15000e8e4cefbac2b1bdf06d05f45fde685daac",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "41a7714a-6d89-440e-abee-4298e4fe0f4a/4d8b1cb7-9b66-47e5-963d-276d36c56f56.jpg",
+        "41a7714a-6d89-440e-abee-4298e4fe0f4a/c726a0c7-d3c4-47c6-8dfd-0e8f361c2540.jpg",
+        "41a7714a-6d89-440e-abee-4298e4fe0f4a/f9cf162d-85a7-4726-a91f-0e92d3ff58ef.jpg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "41a7714a-6d89-440e-abee-4298e4fe0f4a/54f1256a-be21-44a5-a37c-dd802d99bec2.jpg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\41a7714a-6d89-440e-abee-4298e4fe0f4a\\54f1256a-be21-44a5-a37c-dd802d99bec2.jpg",
+      "original_bytes": 97235,
+      "backup_bytes": 97235,
+      "original_sha256": "853bb5d6364ac72e935be72824e3e4a2264babedddabf1268da6e9f5e896051a",
+      "backup_sha256": "853bb5d6364ac72e935be72824e3e4a2264babedddabf1268da6e9f5e896051a",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "41a7714a-6d89-440e-abee-4298e4fe0f4a/8dcfd3a4-8e34-4dea-abda-c45992c02ab2.jpg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "Stage 3 Category A",
+      "bucket": "catalog-images",
+      "path": "bfaa07fd-ce0a-42ee-97bd-f97b1505ca92/fdf26ea5-68a2-41c4-a9da-1494ecc0da70.jpg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-storage-cleanup-A-20261205T051211Z\\catalog-images\\bfaa07fd-ce0a-42ee-97bd-f97b1505ca92\\fdf26ea5-68a2-41c4-a9da-1494ecc0da70.jpg",
+      "original_bytes": 23366,
+      "backup_bytes": 23366,
+      "original_sha256": "e5813aaa6a845e26cac843972b00902ef4dfe6007f2f837f055f1a8d88b57b85",
+      "backup_sha256": "e5813aaa6a845e26cac843972b00902ef4dfe6007f2f837f055f1a8d88b57b85",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [
+        "bfaa07fd-ce0a-42ee-97bd-f97b1505ca92/95313867-f6c2-4d0e-98cf-9433eb1557aa.jpg"
+      ],
+      "disposition": "Preserved; public legacy URL dependency unresolved."
+    },
+    {
+      "set": "WebP batch 25",
+      "path": "a30b5605-6e02-4463-a45a-653f16598c54/7199b724-de8e-476b-bc75-92de66a7aff8.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\a30b5605-6e02-4463-a45a-653f16598c54\\7199b724-de8e-476b-bc75-92de66a7aff8.png",
+      "original_bytes": 7306567,
+      "backup_bytes": 7306567,
+      "original_sha256": "74c534395ae6e3d5fb33198eca08b6f39749fde40c4e3c636fe3bbd94e1aeb52",
+      "backup_sha256": "74c534395ae6e3d5fb33198eca08b6f39749fde40c4e3c636fe3bbd94e1aeb52",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [],
+      "webp_replacement_path": "a30b5605-6e02-4463-a45a-653f16598c54/7199b724-de8e-476b-bc75-92de66a7aff8.webp",
+      "disposition": "Preserved; source of current WebP. Keep legacy URL object until external use is resolved."
+    },
+    {
+      "set": "WebP batch 25",
+      "path": "a30b5605-6e02-4463-a45a-653f16598c54/98a03a75-5bcb-4443-88ff-4bb70d6913aa.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\a30b5605-6e02-4463-a45a-653f16598c54\\98a03a75-5bcb-4443-88ff-4bb70d6913aa.png",
+      "original_bytes": 6524788,
+      "backup_bytes": 6524788,
+      "original_sha256": "59ae5d48562a4a1039e9d6c2cf4a7b9bf342e7e432329fdf9403e6563401fe45",
+      "backup_sha256": "59ae5d48562a4a1039e9d6c2cf4a7b9bf342e7e432329fdf9403e6563401fe45",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [],
+      "webp_replacement_path": "a30b5605-6e02-4463-a45a-653f16598c54/98a03a75-5bcb-4443-88ff-4bb70d6913aa.webp",
+      "disposition": "Preserved; source of current WebP. Keep legacy URL object until external use is resolved."
+    },
+    {
+      "set": "WebP batch 25",
+      "path": "a30b5605-6e02-4463-a45a-653f16598c54/b9d0feeb-c8ab-4800-ad99-ddb0dc3c5ac4.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\a30b5605-6e02-4463-a45a-653f16598c54\\b9d0feeb-c8ab-4800-ad99-ddb0dc3c5ac4.png",
+      "original_bytes": 4350193,
+      "backup_bytes": 4350193,
+      "original_sha256": "1aedf7e58b269f4f14bbbdae45625ba7f00b12521770520ea78525261fbad858",
+      "backup_sha256": "1aedf7e58b269f4f14bbbdae45625ba7f00b12521770520ea78525261fbad858",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [],
+      "webp_replacement_path": "a30b5605-6e02-4463-a45a-653f16598c54/b9d0feeb-c8ab-4800-ad99-ddb0dc3c5ac4.webp",
+      "disposition": "Preserved; source of current WebP. Keep legacy URL object until external use is resolved."
+    },
+    {
+      "set": "WebP batch 25",
+      "path": "6c8e20d2-bc0a-4136-a7cb-332b44af1755/eede73fb-ec97-4601-8b95-976a18399c91.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\6c8e20d2-bc0a-4136-a7cb-332b44af1755\\eede73fb-ec97-4601-8b95-976a18399c91.png",
+      "original_bytes": 3954688,
+      "backup_bytes": 3954688,
+      "original_sha256": "66361b1939e1948762a4f4a733e57f5ca41a6b2e0d5201b3270295357b548f22",
+      "backup_sha256": "66361b1939e1948762a4f4a733e57f5ca41a6b2e0d5201b3270295357b548f22",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [],
+      "webp_replacement_path": "6c8e20d2-bc0a-4136-a7cb-332b44af1755/eede73fb-ec97-4601-8b95-976a18399c91.webp",
+      "disposition": "Preserved; source of current WebP. Keep legacy URL object until external use is resolved."
+    },
+    {
+      "set": "WebP batch 25",
+      "path": "e8e4c333-7e14-4263-baa0-0d5a95b46175/570f30f7-4bdf-43d8-b432-4327f0d54bd7.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\e8e4c333-7e14-4263-baa0-0d5a95b46175\\570f30f7-4bdf-43d8-b432-4327f0d54bd7.png",
+      "original_bytes": 3554676,
+      "backup_bytes": 3554676,
+      "original_sha256": "cafb89f1f6181c8e7b51f961301ea45982a10fb7067572abc1633fb6635f7e59",
+      "backup_sha256": "cafb89f1f6181c8e7b51f961301ea45982a10fb7067572abc1633fb6635f7e59",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [],
+      "webp_replacement_path": "e8e4c333-7e14-4263-baa0-0d5a95b46175/570f30f7-4bdf-43d8-b432-4327f0d54bd7.webp",
+      "disposition": "Preserved; source of current WebP. Keep legacy URL object until external use is resolved."
+    },
+    {
+      "set": "WebP batch 25",
+      "path": "6c8e20d2-bc0a-4136-a7cb-332b44af1755/befcc2c6-3613-4499-86ca-765d25197af9.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\6c8e20d2-bc0a-4136-a7cb-332b44af1755\\befcc2c6-3613-4499-86ca-765d25197af9.png",
+      "original_bytes": 3097123,
+      "backup_bytes": 3097123,
+      "original_sha256": "50402eb196917568091eab6ea9780d07c8a8913423d347560a72c1d9a118b63f",
+      "backup_sha256": "50402eb196917568091eab6ea9780d07c8a8913423d347560a72c1d9a118b63f",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [],
+      "webp_replacement_path": "6c8e20d2-bc0a-4136-a7cb-332b44af1755/befcc2c6-3613-4499-86ca-765d25197af9.webp",
+      "disposition": "Preserved; source of current WebP. Keep legacy URL object until external use is resolved."
+    },
+    {
+      "set": "WebP batch 25",
+      "path": "6c8e20d2-bc0a-4136-a7cb-332b44af1755/223689bd-7b82-4ac8-95cc-318f29b8bbd4.jpg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\6c8e20d2-bc0a-4136-a7cb-332b44af1755\\223689bd-7b82-4ac8-95cc-318f29b8bbd4.jpg",
+      "original_bytes": 5689741,
+      "backup_bytes": 5689741,
+      "original_sha256": "1894b96eb4b3965cc58d0fc3d951b39182a34e2537ecf4ab40a457a26a2a5442",
+      "backup_sha256": "1894b96eb4b3965cc58d0fc3d951b39182a34e2537ecf4ab40a457a26a2a5442",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 1,
+      "current_keeper_paths": [],
+      "webp_replacement_path": null,
+      "disposition": "Preserved; conversion rejected by quality gate."
+    },
+    {
+      "set": "WebP batch 25",
+      "path": "6c8e20d2-bc0a-4136-a7cb-332b44af1755/19d2f33d-181c-496e-96a9-ad27be48d5d0.jpg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\6c8e20d2-bc0a-4136-a7cb-332b44af1755\\19d2f33d-181c-496e-96a9-ad27be48d5d0.jpg",
+      "original_bytes": 5253070,
+      "backup_bytes": 5253070,
+      "original_sha256": "0c0ca2d7edeb97c715db8dc0ee920ad38d3371ef9834a87cd67b2d0b36725c07",
+      "backup_sha256": "0c0ca2d7edeb97c715db8dc0ee920ad38d3371ef9834a87cd67b2d0b36725c07",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [],
+      "webp_replacement_path": "6c8e20d2-bc0a-4136-a7cb-332b44af1755/19d2f33d-181c-496e-96a9-ad27be48d5d0.webp",
+      "disposition": "Preserved; source of current WebP. Keep legacy URL object until external use is resolved."
+    },
+    {
+      "set": "WebP batch 25",
+      "path": "6c8e20d2-bc0a-4136-a7cb-332b44af1755/78620601-21eb-47c5-9833-1a93035875aa.jpg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\6c8e20d2-bc0a-4136-a7cb-332b44af1755\\78620601-21eb-47c5-9833-1a93035875aa.jpg",
+      "original_bytes": 4586991,
+      "backup_bytes": 4586991,
+      "original_sha256": "5cd5c10d414c1102343a87f8b2b416585fea17d1da047af9d32fe14aff76988d",
+      "backup_sha256": "5cd5c10d414c1102343a87f8b2b416585fea17d1da047af9d32fe14aff76988d",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [],
+      "webp_replacement_path": "6c8e20d2-bc0a-4136-a7cb-332b44af1755/78620601-21eb-47c5-9833-1a93035875aa.webp",
+      "disposition": "Preserved; source of current WebP. Keep legacy URL object until external use is resolved."
+    },
+    {
+      "set": "WebP batch 25",
+      "path": "6c8e20d2-bc0a-4136-a7cb-332b44af1755/1b060088-f8df-4fb6-94d3-d29164d077a8.jpg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\6c8e20d2-bc0a-4136-a7cb-332b44af1755\\1b060088-f8df-4fb6-94d3-d29164d077a8.jpg",
+      "original_bytes": 4335493,
+      "backup_bytes": 4335493,
+      "original_sha256": "57a94f999fa25e0366a9c6ef7f269825c6dc2ea35937e1c9b22adae5d408a06c",
+      "backup_sha256": "57a94f999fa25e0366a9c6ef7f269825c6dc2ea35937e1c9b22adae5d408a06c",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [],
+      "webp_replacement_path": "6c8e20d2-bc0a-4136-a7cb-332b44af1755/1b060088-f8df-4fb6-94d3-d29164d077a8.webp",
+      "disposition": "Preserved; source of current WebP. Keep legacy URL object until external use is resolved."
+    },
+    {
+      "set": "WebP batch 25",
+      "path": "a1fc1e4a-d303-4619-a689-81add2e36ce6/d332ac59-61ce-4141-9cdc-72ea615a0826.jpg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\a1fc1e4a-d303-4619-a689-81add2e36ce6\\d332ac59-61ce-4141-9cdc-72ea615a0826.jpg",
+      "original_bytes": 3034570,
+      "backup_bytes": 3034570,
+      "original_sha256": "da873be1f718160c65c45e6974d2738a98f51062cd043e34ef61625bc11dabe7",
+      "backup_sha256": "da873be1f718160c65c45e6974d2738a98f51062cd043e34ef61625bc11dabe7",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [],
+      "webp_replacement_path": "a1fc1e4a-d303-4619-a689-81add2e36ce6/d332ac59-61ce-4141-9cdc-72ea615a0826.webp",
+      "disposition": "Preserved; source of current WebP. Keep legacy URL object until external use is resolved."
+    },
+    {
+      "set": "WebP batch 25",
+      "path": "a1fc1e4a-d303-4619-a689-81add2e36ce6/93aa6a20-6096-4af1-96a0-80293bf0790a.jpg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\a1fc1e4a-d303-4619-a689-81add2e36ce6\\93aa6a20-6096-4af1-96a0-80293bf0790a.jpg",
+      "original_bytes": 3011310,
+      "backup_bytes": 3011310,
+      "original_sha256": "1c7413d6e30b1c15af9682605d696fa447efa8a1a7c1647337f58e177e25d650",
+      "backup_sha256": "1c7413d6e30b1c15af9682605d696fa447efa8a1a7c1647337f58e177e25d650",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [],
+      "webp_replacement_path": "a1fc1e4a-d303-4619-a689-81add2e36ce6/93aa6a20-6096-4af1-96a0-80293bf0790a.webp",
+      "disposition": "Preserved; source of current WebP. Keep legacy URL object until external use is resolved."
+    },
+    {
+      "set": "WebP batch 25",
+      "path": "a1fc1e4a-d303-4619-a689-81add2e36ce6/a58225f1-403b-41bc-a413-7cb71ae9af23.jpg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\a1fc1e4a-d303-4619-a689-81add2e36ce6\\a58225f1-403b-41bc-a413-7cb71ae9af23.jpg",
+      "original_bytes": 2981513,
+      "backup_bytes": 2981513,
+      "original_sha256": "3b613996543ca3f83f9d43ca10180bcb42f6d076fd6ec54ec8caf21778ea68ea",
+      "backup_sha256": "3b613996543ca3f83f9d43ca10180bcb42f6d076fd6ec54ec8caf21778ea68ea",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [],
+      "webp_replacement_path": "a1fc1e4a-d303-4619-a689-81add2e36ce6/a58225f1-403b-41bc-a413-7cb71ae9af23.webp",
+      "disposition": "Preserved; source of current WebP. Keep legacy URL object until external use is resolved."
+    },
+    {
+      "set": "WebP batch 25",
+      "path": "a1fc1e4a-d303-4619-a689-81add2e36ce6/27f8ddd1-bf5a-4f96-b9fd-2d30c653d0b8.jpg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\a1fc1e4a-d303-4619-a689-81add2e36ce6\\27f8ddd1-bf5a-4f96-b9fd-2d30c653d0b8.jpg",
+      "original_bytes": 1995908,
+      "backup_bytes": 1995908,
+      "original_sha256": "938fad9ecff94f247ee046e101c34de0c317f9c4b2fa42893c09b79a62a7a015",
+      "backup_sha256": "938fad9ecff94f247ee046e101c34de0c317f9c4b2fa42893c09b79a62a7a015",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [],
+      "webp_replacement_path": "a1fc1e4a-d303-4619-a689-81add2e36ce6/27f8ddd1-bf5a-4f96-b9fd-2d30c653d0b8.webp",
+      "disposition": "Preserved; source of current WebP. Keep legacy URL object until external use is resolved."
+    },
+    {
+      "set": "WebP batch 25",
+      "path": "41a7714a-6d89-440e-abee-4298e4fe0f4a/7f1de20d-c49e-46b1-81a0-b2ce662c1845.jpg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\41a7714a-6d89-440e-abee-4298e4fe0f4a\\7f1de20d-c49e-46b1-81a0-b2ce662c1845.jpg",
+      "original_bytes": 1201377,
+      "backup_bytes": 1201377,
+      "original_sha256": "53b795b2d7831effb57f7bc036ad675353d178e5bc27518942da7a5f335656b2",
+      "backup_sha256": "53b795b2d7831effb57f7bc036ad675353d178e5bc27518942da7a5f335656b2",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [],
+      "webp_replacement_path": "41a7714a-6d89-440e-abee-4298e4fe0f4a/7f1de20d-c49e-46b1-81a0-b2ce662c1845.webp",
+      "disposition": "Preserved; source of current WebP. Keep legacy URL object until external use is resolved."
+    },
+    {
+      "set": "WebP batch 25",
+      "path": "41a7714a-6d89-440e-abee-4298e4fe0f4a/993ecf4d-db9f-480f-bd77-77aedcbed6dd.jpg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\41a7714a-6d89-440e-abee-4298e4fe0f4a\\993ecf4d-db9f-480f-bd77-77aedcbed6dd.jpg",
+      "original_bytes": 1033867,
+      "backup_bytes": 1033867,
+      "original_sha256": "3e570f1d52960fe6fe77eb8556a3e28852a9b55ffc97ba7539d8b254a6296c7e",
+      "backup_sha256": "3e570f1d52960fe6fe77eb8556a3e28852a9b55ffc97ba7539d8b254a6296c7e",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [],
+      "webp_replacement_path": "41a7714a-6d89-440e-abee-4298e4fe0f4a/993ecf4d-db9f-480f-bd77-77aedcbed6dd.webp",
+      "disposition": "Preserved; source of current WebP. Keep legacy URL object until external use is resolved."
+    },
+    {
+      "set": "WebP batch 25",
+      "path": "e8e4c333-7e14-4263-baa0-0d5a95b46175/bcfd0de0-85cf-401c-b369-3af67ae57b4e.jpeg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\e8e4c333-7e14-4263-baa0-0d5a95b46175\\bcfd0de0-85cf-401c-b369-3af67ae57b4e.jpeg",
+      "original_bytes": 5919753,
+      "backup_bytes": 5919753,
+      "original_sha256": "3e06743e508a0d612ea533456df6de2e8307bb9e8da3f2d02422f89549427b90",
+      "backup_sha256": "3e06743e508a0d612ea533456df6de2e8307bb9e8da3f2d02422f89549427b90",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 1,
+      "current_keeper_paths": [],
+      "webp_replacement_path": null,
+      "disposition": "Preserved; conversion rejected by quality gate."
+    },
+    {
+      "set": "WebP batch 25",
+      "path": "e8e4c333-7e14-4263-baa0-0d5a95b46175/4d7dbb82-5406-40c4-a4fb-9af5bd89632a.jpeg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\e8e4c333-7e14-4263-baa0-0d5a95b46175\\4d7dbb82-5406-40c4-a4fb-9af5bd89632a.jpeg",
+      "original_bytes": 5829705,
+      "backup_bytes": 5829705,
+      "original_sha256": "1285edc80b581bc675dd316f2cbba2bc91049d9108cd29a578370b3508f3c739",
+      "backup_sha256": "1285edc80b581bc675dd316f2cbba2bc91049d9108cd29a578370b3508f3c739",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 1,
+      "current_keeper_paths": [],
+      "webp_replacement_path": null,
+      "disposition": "Preserved; conversion rejected by quality gate."
+    },
+    {
+      "set": "WebP batch 25",
+      "path": "e8e4c333-7e14-4263-baa0-0d5a95b46175/01441b9b-e7bd-4fad-b343-68b881ee8ee7.jpeg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\e8e4c333-7e14-4263-baa0-0d5a95b46175\\01441b9b-e7bd-4fad-b343-68b881ee8ee7.jpeg",
+      "original_bytes": 5520079,
+      "backup_bytes": 5520079,
+      "original_sha256": "57cae272388a20b1802722de5e9314b5d15a14287325a43e81b9c31923136a8b",
+      "backup_sha256": "57cae272388a20b1802722de5e9314b5d15a14287325a43e81b9c31923136a8b",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 1,
+      "current_keeper_paths": [],
+      "webp_replacement_path": null,
+      "disposition": "Preserved; conversion rejected by quality gate."
+    },
+    {
+      "set": "WebP batch 25",
+      "path": "e8e4c333-7e14-4263-baa0-0d5a95b46175/3e57e2f6-52d6-452d-a164-1c657fd8f17f.jpeg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\e8e4c333-7e14-4263-baa0-0d5a95b46175\\3e57e2f6-52d6-452d-a164-1c657fd8f17f.jpeg",
+      "original_bytes": 5278428,
+      "backup_bytes": 5278428,
+      "original_sha256": "397b18ce16db4cdeede5e61be0032947391503b493b30a39135278416c0e4e1c",
+      "backup_sha256": "397b18ce16db4cdeede5e61be0032947391503b493b30a39135278416c0e4e1c",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 1,
+      "current_keeper_paths": [],
+      "webp_replacement_path": null,
+      "disposition": "Preserved; conversion rejected by quality gate."
+    },
+    {
+      "set": "WebP batch 25",
+      "path": "a30b5605-6e02-4463-a45a-653f16598c54/29458bbd-79d6-434a-9927-8ec282a14eb7.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\a30b5605-6e02-4463-a45a-653f16598c54\\29458bbd-79d6-434a-9927-8ec282a14eb7.png",
+      "original_bytes": 2690165,
+      "backup_bytes": 2690165,
+      "original_sha256": "227d6938fcf1effa4248540e2efc6284c06b6aa91e2f293c01a2e2d1557e1cb2",
+      "backup_sha256": "227d6938fcf1effa4248540e2efc6284c06b6aa91e2f293c01a2e2d1557e1cb2",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [],
+      "webp_replacement_path": "a30b5605-6e02-4463-a45a-653f16598c54/29458bbd-79d6-434a-9927-8ec282a14eb7.webp",
+      "disposition": "Preserved; source of current WebP. Keep legacy URL object until external use is resolved."
+    },
+    {
+      "set": "WebP batch 25",
+      "path": "a30b5605-6e02-4463-a45a-653f16598c54/e6103d31-7532-4b95-8ae5-214d508d540a.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\a30b5605-6e02-4463-a45a-653f16598c54\\e6103d31-7532-4b95-8ae5-214d508d540a.png",
+      "original_bytes": 2673229,
+      "backup_bytes": 2673229,
+      "original_sha256": "f1ea871d7a9a7961aad22cb6fcaa2a1298c4c5ead0f5fb2b8021202d03d38a11",
+      "backup_sha256": "f1ea871d7a9a7961aad22cb6fcaa2a1298c4c5ead0f5fb2b8021202d03d38a11",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [],
+      "webp_replacement_path": "a30b5605-6e02-4463-a45a-653f16598c54/e6103d31-7532-4b95-8ae5-214d508d540a.webp",
+      "disposition": "Preserved; source of current WebP. Keep legacy URL object until external use is resolved."
+    },
+    {
+      "set": "WebP batch 25",
+      "path": "a1fc1e4a-d303-4619-a689-81add2e36ce6/9836ede8-2976-44ba-85da-ed3ba51ab7e8.jpg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\a1fc1e4a-d303-4619-a689-81add2e36ce6\\9836ede8-2976-44ba-85da-ed3ba51ab7e8.jpg",
+      "original_bytes": 3075134,
+      "backup_bytes": 3075134,
+      "original_sha256": "cc5480aeffa4433739bbeb85cda26de8776b7d63ddae05ea5a935ddb04025542",
+      "backup_sha256": "cc5480aeffa4433739bbeb85cda26de8776b7d63ddae05ea5a935ddb04025542",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [],
+      "webp_replacement_path": "a1fc1e4a-d303-4619-a689-81add2e36ce6/9836ede8-2976-44ba-85da-ed3ba51ab7e8.webp",
+      "disposition": "Preserved; source of current WebP. Keep legacy URL object until external use is resolved."
+    },
+    {
+      "set": "WebP batch 25",
+      "path": "6a986a38-ad6b-47b9-b79b-6658d73bb70d/6aa787fb-b03f-4f15-bd84-d74fcb08971b.png",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\6a986a38-ad6b-47b9-b79b-6658d73bb70d\\6aa787fb-b03f-4f15-bd84-d74fcb08971b.png",
+      "original_bytes": 8937317,
+      "backup_bytes": 8937317,
+      "original_sha256": "165b7699566835a1ed59cb47fd9f9a949b858a44cca5676f748fbc2c1453d6d6",
+      "backup_sha256": "165b7699566835a1ed59cb47fd9f9a949b858a44cca5676f748fbc2c1453d6d6",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 0,
+      "current_keeper_paths": [],
+      "webp_replacement_path": "6a986a38-ad6b-47b9-b79b-6658d73bb70d/6aa787fb-b03f-4f15-bd84-d74fcb08971b.webp",
+      "disposition": "Preserved; source of current WebP. Keep legacy URL object until external use is resolved."
+    },
+    {
+      "set": "WebP batch 25",
+      "path": "e32cfc6d-9f72-4d62-afbe-1352cce1bce1/402f84db-ce1b-4fee-9c07-5fd1a6893db5.jpeg",
+      "backup_path": "C:\\Secure\\Backups\\vitrine-webp-batch-01-20261205T085256Z\\catalog-images\\e32cfc6d-9f72-4d62-afbe-1352cce1bce1\\402f84db-ce1b-4fee-9c07-5fd1a6893db5.jpeg",
+      "original_bytes": 248689,
+      "backup_bytes": 248689,
+      "original_sha256": "6800a76372dd4ade3025f54e4241183c2b5ab1770979e9e9080817cb6b1b3cca",
+      "backup_sha256": "6800a76372dd4ade3025f54e4241183c2b5ab1770979e9e9080817cb6b1b3cca",
+      "verified_in_prior_manifest": true,
+      "reverified_stage15": true,
+      "live_content_sha_matches_backup": true,
+      "current_db_reference_count": 1,
+      "current_keeper_paths": [],
+      "webp_replacement_path": null,
+      "disposition": "Preserved; conversion rejected by quality gate."
+    }
+  ]
+}
