@@ -1,5 +1,7 @@
 # Plano de rollback — lote WebP local 25
 
+> **Snapshot histórico de preparação, anterior à migração de produção.** O estado e o procedimento atuais estão em `storage-final-rollback-report.md`.
+
 ## Estado atual
 
 Nenhum objeto de produção foi criado, substituído ou removido e nenhuma referência de banco foi alterada. Não há produção para reverter. Os originais continuam nos paths e URLs atuais; WebPs e backups são cópias locais.

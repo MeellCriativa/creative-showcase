@@ -1,5 +1,7 @@
 # Lote WebP local — 25 imagens
 
+> **Snapshot histórico de preparação, anterior à migração de produção.** Para o estado pós-upload, validação funcional e uso real do Storage, consulte `storage-final-migration-report.md` e `storage-final-usage-report.md`.
+
 **Projeto:** `wdcufpvlbisnqtvmbyso`  
 **Origem da seleção:** inventário reconciliado da Etapa 10, gerado em `2026-12-05T07:24:26.374Z`  
 **Modo:** cópias locais; nenhum upload ou substituição em produção  
