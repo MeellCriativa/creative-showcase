@@ -1,6 +1,6 @@
 # Vitrine Criativa — prontidão para App Review / Live (Meta)
 
-Data: 30/11/2026. Status: **Etapas 1 a 5 concluídas no documento/código e Etapa 18 (segurança OAuth/App Review) concluída em HOMOLOGAÇÃO: rota `/termos` implementada localmente, auditoria técnica de prontidão pública, revisão final de segurança/jurídica das três páginas legais, rate limit persistente, recriptografia idempotente de tokens legados e distinção entre revogação remota e limpeza local. Ainda sem deploy, publicação em produção, alteração de secrets, configuração da Meta ou envio de App Review.**
+Data: 01/12/2026. **Etapa 19 — CONCLUÍDA COM RESSALVAS.** As cinco funções Meta v2, o painel e as três páginas legais estão publicados e validados em homologação. A seção 15 distingue os testes no ambiente publicado, os testes controlados e o que depende de autorização real da Meta. A etapa de produção não foi iniciada.
 
 Este documento descreve fielmente a implementação atual do repositório, separa o que já existe em código do que depende de decisão da proprietária ou da Meta e registra o que deve ser enviado no App Review. Nenhuma conta de cliente foi adicionada como tester, nenhum token pessoal do administrador foi reutilizado e nenhuma permissão foi acrescentada ao código nesta etapa.
 
@@ -350,3 +350,21 @@ Pesquisa pública, sem login/credenciais, em documentação oficial Meta/WhatsAp
 - As cinco funções Meta seguem publicadas em homologação; nenhuma foi publicada em produção nesta etapa.
 - **Não alterado:** migrations da Etapa 15, SQL de produção, secrets, conexão da `meell-criativa`, app Meta, Worker de produção, dados de clientes.
 - **Pendências que continuam externas:** Business Verification, App Purpose/App Type, URLs legais publicadas e validadas em produção, App Review/Advanced Access e teste com conta externa sem papel no app. Nada disso foi feito ou simulado nesta etapa.
+
+## 15. Validação final de homologação — 01/12/2026
+
+Supabase `ardpqimdllzbbdvwamkh`: `meta-oauth-start`, `meta-oauth-callback`, `meta-disconnect`, `meta-sync-products` e `meta-sync-status` passaram de v1 a **v2 ACTIVE**. As cinco validam a sessão dentro da função e devolveram 401 sem usuário. Foram conferidos a tabela, RLS, RPCs e colunas da Etapa 18. A migration incremental `supabase/migrations/20261201000000_meta_validation.sql` foi aplicada exclusivamente nesse projeto.
+
+| Controle | Evidência |
+| --- | --- |
+| Limite e consumo único | A função de início retornou o redirect do Worker de homologação. Para não enviar um código à Meta, consumimos o `state` da loja sintética pela RPC: uma linha no primeiro consumo, zero no segundo. Cinco chamadas ao callback passaram pelo limite e receberam 400 por `state` já utilizado. A sexta devolveu **429, `Retry-After: 597`**, com o cabeçalho acessível ao navegador. Em outra verificação da RPC, após vencer a janela de 600 s, seis tentativas concorrentes do mesmo usuário com lojas/IPs distintos tiveram exatamente cinco liberações. |
+| Criptografia | Testes com WebCrypto e chaves de teste: recuperação do texto original, recusa de chave errada, leitura do formato legado e preservação de `v1:`. Não havia conexão nem token real em homologação para validar a chave contra um dado da Meta. |
+| Revogação | Conforme a [documentação do Facebook Login](https://developers.facebook.com/documentation/facebook-login/guides/permissions/request-revoke), `DELETE /me/permissions` exige confirmação positiva da Graph. A autorização é por pessoa/app; a função verifica se outra loja ainda a usa antes de pedir a revogação. Respostas positivas, negativas, malformadas e falha de rede foram testadas localmente com transporte controlado. **Não foi revogada uma autorização real.** |
+| Persistência da desconexão | A limpeza dos tokens, a atualização do catálogo e o log agora são transacionais. No endpoint publicado, ausência de token produziu `skipped`; um valor cifrado de teste ilegível produziu `failed` sem chamada externa. Repetir o pedido preservou o resultado e não duplicou o log. `revoked` foi gravado e relido pela RPC com entrada sintética para testar **só a persistência**. |
+| Painel e páginas legais | O diálogo de desconexão estava no ramo da tela que não mostrava o botão. Em Chromium, no endereço público de homologação com sessão temporária, o diálogo abriu, os avisos de `failed`/`skipped` apareceram, e os textos sobre desenvolvimento e permissões ficaram visíveis. No Worker `vitrine-homolog` (`ed32572e-aab6-4df7-8231-97d937f85473`), `/privacidade`, `/exclusao-de-dados` e `/termos` passaram de 404 para 200 com HTML renderizado. |
+| Logs | Removido o registro de objetos de erro e mensagens externas brutas nos fluxos Meta. Entre 02:35 e 03:20 UTC, a verificação de mensagens e URLs de **55 eventos de runtime e 52 de invocação** das cinco funções v2 não encontrou padrões de tokens, segredos ou marcadores dos testes. A conclusão é restrita a essa amostra. |
+| Verificações locais | `npm test`: **721/721**. `tsc --noEmit`, ESLint dos arquivos alterados e `npm run build -- --mode homolog`: passaram. O ESLint global reportou 7.763 erros e 9 avisos fora da alteração, incluindo finais de linha. |
+
+Somente as fixtures criadas para o teste foram removidas. Conferência final: zero contas/lojas da Etapa 19, conexões Meta, tentativas, states e logs de sincronização no ambiente de teste. Nenhum secret foi alterado.
+
+**Gate externo:** falta uma autorização Meta de demonstração para testar o ciclo completo (concessão, token real, sincronização e revogação). Permanecem pendentes a Business Verification, a confirmação dos campos do app e o Advanced Access para `catalog_management` e `business_management`, com instruções e vídeos de revisão. A liberação para lojistas depende do teste com conta externa sem papel no app após aprovação. Nada foi enviado ao App Review. Produção não foi consultada nem modificada; sua etapa depende de autorização expressa.

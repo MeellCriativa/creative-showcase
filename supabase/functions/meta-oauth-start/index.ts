@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.208.0/http/server.ts";
 import { corsHeaders } from "../_shared/cors.ts";
 import { verifyUser, getSupabaseAdmin } from "../_shared/meta-api.ts";
+import { getMetaApiVersion } from "../_shared/meta-token-request.ts";
 import {
   createMetaOAuthState,
   getMetaCredentials,
@@ -75,7 +76,7 @@ serve(async (req) => {
       expires_at: new Date(stateData.expiresAt).toISOString(),
     });
     if (stateError) {
-      console.error("[meta-oauth-start] state save error:", stateError);
+      console.error("[meta-oauth-start] state save error");
       if (isMissingMetaSchema(stateError)) {
         return json(503, {
           error: "A proteção do OAuth da Meta ainda não foi aplicada no banco. Contate o suporte.",
@@ -91,7 +92,7 @@ serve(async (req) => {
         .eq("catalog_id", catalogId)
         .maybeSingle();
       if (lookupError) {
-        console.error("[meta-oauth-start] connection lookup error:", lookupError);
+        console.error("[meta-oauth-start] connection lookup error");
         return json(500, {
           error: "Não foi possível salvar o número do WhatsApp. Tente novamente.",
         });
@@ -122,14 +123,14 @@ serve(async (req) => {
         phoneSaveError = insert.error;
       }
       if (phoneSaveError) {
-        console.error("[meta-oauth-start] phone save error:", phoneSaveError);
+        console.error("[meta-oauth-start] phone save error");
         return json(500, {
           error: "Não foi possível salvar o número do WhatsApp. Tente novamente.",
         });
       }
     }
 
-    const apiVersion = Deno.env.get("META_CATALOG_API_VERSION") || "v23.0";
+    const apiVersion = getMetaApiVersion();
     const params = new URLSearchParams({
       client_id: credentials.appId,
       redirect_uri: getMetaRedirectUri(),
@@ -140,8 +141,8 @@ serve(async (req) => {
     const oauthUrl = `https://www.facebook.com/${apiVersion}/dialog/oauth?${params.toString()}`;
 
     return json(200, { url: oauthUrl });
-  } catch (err) {
-    console.error("[meta-oauth-start]", err);
+  } catch {
+    console.error("[meta-oauth-start] internal error");
     return json(500, { error: "Internal error" });
   }
 });

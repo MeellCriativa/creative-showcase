@@ -18,7 +18,8 @@ export type MetaConnection = {
 export type MetaProductMapping = {
   id: string;
   catalog_id: string;
-  product_id: string;
+  catalog_id_meta: string | null;
+  product_id: string | null;
   meta_retailer_id: string;
   meta_item_id: string | null;
   sync_state: string;

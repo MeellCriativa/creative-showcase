@@ -1,7 +1,8 @@
 import { serve } from "https://deno.land/std@0.208.0/http/server.ts";
 import { corsHeaders } from "../_shared/cors.ts";
-import { getSupabaseAdmin, revokeMetaToken, verifyUser } from "../_shared/meta-api.ts";
-import { decryptMetaToken, getMetaCredentials } from "../_shared/meta-oauth.ts";
+import { getSupabaseAdmin, GRAPH_URL, verifyUser } from "../_shared/meta-api.ts";
+import { decryptMetaToken } from "../_shared/meta-oauth.ts";
+import { revokeMetaToken } from "../_shared/meta-revocation.ts";
 
 function json(status: number, body: Record<string, unknown>) {
   return new Response(JSON.stringify(body), {
@@ -39,93 +40,59 @@ serve(async (req) => {
       return json(404, { error: "Catalog not found" });
     }
 
-    const { data: conn } = await admin
+    const { data: conn, error: lookupError } = await admin
       .from("meta_catalog_connections")
-      .select("id, facebook_access_token")
+      .select("facebook_access_token, facebook_user_id, sync_status, updated_at")
       .eq("catalog_id", catalogId)
       .eq("user_id", user.id)
-      .single();
+      .maybeSingle();
 
+    if (lookupError) return json(500, { error: "Falha ao consultar conexão." });
     if (!conn) {
       return json(404, { error: "Conexão não encontrada" });
     }
 
     // Desconexão local e revogação remota são resultados distintos. A falha da
     // Meta nunca impede a limpeza local, mas também nunca é chamada de sucesso.
-    const revocationAttemptedAt = new Date().toISOString();
+    if (conn.sync_status === "syncing") return json(409, { error: "Sincronização em andamento." });
     let revocationStatus: "revoked" | "failed" | "skipped" = "skipped";
-    const credentials = getMetaCredentials();
-    const token = credentials ? await decryptMetaToken(conn.facebook_access_token) : null;
-    if (credentials && token) {
-      try {
-        const result = await revokeMetaToken(token, credentials.appId, credentials.appSecret);
-        revocationStatus = result.ok ? "revoked" : "failed";
-      } catch (err) {
-        revocationStatus = "failed";
-        console.error(
-          "[meta-disconnect] falha ao revogar token:",
-          err instanceof Error ? err.message : "erro desconhecido",
-        );
+    if (conn.facebook_access_token && conn.sync_status !== "disconnected") {
+      // Facebook revoga a autorização da pessoa para o app inteiro.
+      const { data: shared, error } = await admin
+        .from("meta_catalog_connections")
+        .select("id")
+        .eq("facebook_user_id", conn.facebook_user_id)
+        .neq("catalog_id", catalogId)
+        .neq("sync_status", "disconnected")
+        .limit(1);
+      if (error) return json(503, { error: "Falha ao verificar a autorização." });
+      if (!shared?.length) {
+        const token = await decryptMetaToken(conn.facebook_access_token);
+        revocationStatus =
+          token && (await revokeMetaToken(GRAPH_URL, token)) ? "revoked" : "failed";
       }
     }
 
-    await admin
-      .from("meta_catalog_connections")
-      .update({
-        facebook_access_token: "",
-        refresh_token: null,
-        facebook_user_id: "pending",
-        business_id: "",
-        business_name: null,
-        catalog_id_meta: "",
-        catalog_name: null,
-        token_expires_at: new Date(0).toISOString(),
-        sync_status: "disconnected",
-        last_sync_error: null,
-        remote_revocation_status: revocationStatus,
-        remote_revocation_attempted_at: revocationAttemptedAt,
-      })
-      .eq("catalog_id", catalogId)
-      .eq("user_id", user.id);
-
-    await admin
-      .from("catalogs")
-      .update({ meta_catalog_connected: false })
-      .eq("id", catalogId)
-      .eq("user_id", user.id);
-
-    await admin.from("meta_sync_logs").insert({
-      catalog_id: catalogId,
-      operation: "disconnect",
-      status: "completed",
-      items_total: 0,
-      items_created: 0,
-      items_updated: 0,
-      items_deleted: 0,
-      items_failed: 0,
-      error_details:
-        revocationStatus === "failed"
-          ? [
-              {
-                code: "remote_revocation_failed",
-                message:
-                  "A autorização foi removida localmente, mas a revogação na Meta falhou. Remova o app em Configurações → Apps e sites.",
-              },
-            ]
-          : [],
-      completed_at: new Date().toISOString(),
+    const { data: saved, error } = await admin.rpc("finish_meta_disconnect", {
+      p_catalog_id: catalogId,
+      p_user_id: user.id,
+      p_version: conn.updated_at,
+      p_revocation: revocationStatus,
     });
-
+    if (saved === "changed") return json(409, { error: "A conexão mudou. Atualize a página." });
+    if (error || !["revoked", "failed", "skipped"].includes(saved)) {
+      return json(503, { error: "Não foi possível confirmar a desconexão local." });
+    }
     return json(200, {
       success: true,
-      revocation: revocationStatus,
+      revocation: saved,
       message:
-        revocationStatus === "failed"
+        saved === "failed"
           ? "Desconectado, mas não foi possível revogar a autorização na Meta. Remova o app em Configurações → Apps e sites."
           : "Desconectado. Produtos no catálogo Meta foram mantidos.",
     });
-  } catch (err) {
-    console.error("[meta-disconnect]", err);
+  } catch {
+    console.error("[meta-disconnect] internal error");
     return json(500, { error: "Internal error" });
   }
 });

@@ -61,7 +61,7 @@ test("falha ao salvar conexão Meta nunca é reportada como sucesso", () => {
   assert.match(start, /phoneSaveError = update\.error/);
   assert.match(start, /phoneSaveError = insert\.error/);
   assert.match(start, /if \(phoneSaveError\)/);
-  assert.match(callback, /const \{ error: upsertError \} = await admin/);
+  assert.match(callback, /await admin\.rpc\("save_meta_oauth_connection"/);
   assert.match(callback, /if \(upsertError\)/);
   assert.match(callback, /json\(500,/);
 });

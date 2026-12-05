@@ -46,27 +46,31 @@ serve(async (req) => {
       .order("started_at", { ascending: false })
       .limit(10);
 
-    const { data: mappingStats } = await admin
-      .from("meta_product_mapping")
-      .select("sync_state")
-      .eq("catalog_id", catalogId);
-
-    const stats = {
-      synced: 0,
-      pending: 0,
-      error: 0,
-      deleted: 0,
-    };
-    for (const m of mappingStats ?? []) {
-      if (m.sync_state === "synced") stats.synced++;
-      else if (m.sync_state === "pending") stats.pending++;
-      else if (m.sync_state === "error") stats.error++;
-      else if (m.sync_state === "deleted") stats.deleted++;
+    // Contagem exata por estado: não perde linhas por limite de página.
+    const states = ["synced", "pending", "error", "deleted"] as const;
+    const results = await Promise.all(
+      states.map((state) =>
+        admin
+          .from("meta_product_mapping")
+          .select("id", { count: "exact", head: true })
+          .eq("catalog_id", catalogId)
+          .eq("sync_state", state),
+      ),
+    );
+    if (results.some((result) => result.error)) {
+      return json(503, { error: "Não foi possível ler o status da sincronização." });
     }
 
+    const stats = {
+      synced: results[0].count ?? 0,
+      pending: results[1].count ?? 0,
+      error: results[2].count ?? 0,
+      deleted: results[3].count ?? 0,
+    };
+
     return json(200, { logs: logs ?? [], mapping_stats: stats });
-  } catch (err) {
-    console.error("[meta-sync-status]", err);
+  } catch {
+    console.error("[meta-sync-status] internal error");
     return json(500, { error: "Internal error" });
   }
 });

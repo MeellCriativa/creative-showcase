@@ -16,8 +16,15 @@ export type MetaTokenRequest = {
   };
 };
 
+export function getMetaApiVersion(): string {
+  // v26.0 (lançada em jul/2026) está na janela oficial de suporte da Marketing
+  // API e permanece compatível com catálogo/items_batch. A versão antiga do
+  // projeto (v23) saiu da janela de suporte em jun/2026.
+  return readEnv("META_CATALOG_API_VERSION") || "v26.0";
+}
+
 export function buildMetaTokenRequest(params: Record<string, string>): MetaTokenRequest {
-  const version = readEnv("META_CATALOG_API_VERSION") || "v23.0";
+  const version = getMetaApiVersion();
   return {
     url: `https://graph.facebook.com/${version}/oauth/access_token`,
     init: {

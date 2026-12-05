@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.208.0/http/server.ts";
 import { corsHeaders } from "../_shared/cors.ts";
-import { getSupabaseAdmin, graphGetJson, verifyUser } from "../_shared/meta-api.ts";
+import { getSupabaseAdmin, graphAssets, graphGetJson, verifyUser } from "../_shared/meta-api.ts";
 import {
   getMetaOAuthClientIpHash,
   META_OAUTH_RATE_LIMIT,
@@ -8,8 +8,8 @@ import {
 } from "../_shared/meta-rate-limit.ts";
 import { buildMetaTokenRequest } from "../_shared/meta-token-request.ts";
 import {
-  decryptMetaToken,
   encryptMetaToken,
+  decryptMetaToken,
   getMetaCredentials,
   getMetaRedirectUri,
   hashMetaOAuthState,
@@ -43,8 +43,8 @@ async function exchangeCode(
   const res = await fetch(url, init);
   const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   const apiError = data["error"] as { message?: string } | undefined;
-  if (!res.ok || apiError || typeof data["access_token"] !== "string") {
-    console.error("[meta-oauth-callback] falha ao trocar código:", apiError?.message || res.status);
+  if (!res.ok || apiError || typeof data["access_token"] !== "string" || !data["access_token"].trim()) {
+    console.error("[meta-oauth-callback] falha ao trocar código:", res.status);
     return null;
   }
   return data["access_token"];
@@ -70,14 +70,12 @@ async function exchangeLongLivedToken(
     !res.ok ||
     apiError ||
     typeof accessToken !== "string" ||
+    !accessToken.trim() ||
     !Number.isFinite(expiresIn) ||
     expiresIn <= 0
   ) {
     // Nunca persistir o token de curta duração como se fosse de longa duração.
-    console.error(
-      "[meta-oauth-callback] falha ao obter token de longa duração:",
-      apiError?.message || res.status,
-    );
+    console.error("[meta-oauth-callback] falha ao obter token de longa duração:", res.status);
     return null;
   }
   return {
@@ -134,7 +132,7 @@ serve(async (req) => {
       },
     );
     if (rateLimitError) {
-      console.error("[meta-oauth-callback] rate limit error:", rateLimitError);
+      console.error("[meta-oauth-callback] rate limit error");
       if (isMissingMetaSchema(rateLimitError)) {
         return json(503, {
           error: "A proteção do OAuth da Meta ainda não foi aplicada no banco. Contate o suporte.",
@@ -143,7 +141,10 @@ serve(async (req) => {
       return json(500, { error: "Não foi possível validar a autorização." });
     }
     const decision = Array.isArray(rateLimit) ? rateLimit[0] : rateLimit;
-    if (decision && decision.allowed === false) {
+    if (typeof decision?.allowed !== "boolean") {
+      return json(503, { error: "Não foi possível validar a autorização." });
+    }
+    if (!decision.allowed) {
       // Resposta genérica: não revela qual escopo bloqueou nem o IP do ator.
       const retryAfter = Math.max(1, Math.ceil(Number(decision.retry_after_seconds) || 60));
       return json(
@@ -151,6 +152,7 @@ serve(async (req) => {
         { error: "Muitas tentativas de conexão. Aguarde alguns minutos." },
         {
           "Retry-After": String(retryAfter),
+          "Access-Control-Expose-Headers": "Retry-After",
         },
       );
     }
@@ -160,7 +162,7 @@ serve(async (req) => {
       { p_state_hash: await hashMetaOAuthState(state) },
     );
     if (consumeError) {
-      console.error("[meta-oauth-callback] consume state error:", consumeError);
+      console.error("[meta-oauth-callback] consume state error");
       if (isMissingMetaSchema(consumeError)) {
         return json(503, {
           error: "A proteção do OAuth da Meta ainda não foi aplicada no banco. Contate o suporte.",
@@ -198,61 +200,64 @@ serve(async (req) => {
       });
     }
 
-    let meData: Record<string, unknown>;
-    let bizData: Record<string, unknown>;
+    const { data: existingConn, error: lookupError } = await admin
+      .from("meta_catalog_connections")
+      .select("catalog_id_meta, updated_at, sync_status")
+      .eq("catalog_id", catalogId)
+      .eq("user_id", user.id)
+      .maybeSingle();
+    if (lookupError) return json(500, { error: "Não foi possível consultar a conexão." });
+    if (existingConn?.sync_status === "syncing") return json(409, { error: "Sincronização em andamento." });
+
+    let meData: Record<string, unknown> = {};
+    let bestBusinessId = "";
+    let bestBusinessName = "";
+    let bestCatalogIdMeta = "";
+    let bestCatalogName = "";
     try {
       meData = await graphGetJson("me?fields=id,name", longToken.accessToken);
-      bizData = await graphGetJson("me/businesses?fields=id,name", longToken.accessToken);
-    } catch (err) {
-      console.error(
-        "[meta-oauth-callback] falha ao consultar conta Meta:",
-        err instanceof Error ? err.message : "erro desconhecido",
-      );
+      for await (const biz of graphAssets("me/businesses?fields=id,name", longToken.accessToken)) {
+        try {
+          for await (
+            const asset of graphAssets(
+              `${biz.id}/owned_product_catalogs?fields=id,name`,
+              longToken.accessToken,
+            )
+          ) {
+            if (existingConn?.catalog_id_meta && asset.id !== existingConn.catalog_id_meta) continue;
+            if (bestCatalogIdMeta && bestCatalogIdMeta !== asset.id) {
+              return json(409, { error: "Autorize apenas um catálogo para esta loja." });
+            }
+            bestCatalogIdMeta = asset.id;
+            bestCatalogName = asset.name || "";
+            bestBusinessId = biz.id;
+            bestBusinessName = biz.name || "";
+          }
+        } catch {
+          // Um business sem permissão não pode impedir os demais.
+          console.error("[meta-oauth-callback] falha ao listar catálogos de um business");
+        }
+      }
+    } catch {
+      console.error("[meta-oauth-callback] falha ao consultar conta Meta");
       return json(400, { error: "Não foi possível ler sua conta Meta. Tente novamente." });
     }
 
     const facebookUserId = typeof meData["id"] === "string" ? meData["id"] : "";
     const facebookUserName = typeof meData["name"] === "string" ? meData["name"] : "";
-    const businesses = Array.isArray(bizData["data"])
-      ? (bizData["data"] as Array<Record<string, unknown>>)
-      : [];
 
-    let bestBusinessId = "";
-    let bestBusinessName = "";
-    let bestCatalogIdMeta = "";
-    let bestCatalogName = "";
-
-    for (const biz of businesses) {
-      const bizId = typeof biz["id"] === "string" ? biz["id"] : "";
-      if (!bizId) continue;
-      let catalogs: Array<Record<string, unknown>> = [];
-      try {
-        const catData = await graphGetJson(
-          `${bizId}/owned_product_catalogs?fields=id,name`,
-          longToken.accessToken,
-        );
-        if (Array.isArray(catData["data"])) {
-          catalogs = catData["data"] as Array<Record<string, unknown>>;
-        }
-      } catch (err) {
-        console.error(
-          "[meta-oauth-callback] falha ao listar catálogos:",
-          err instanceof Error ? err.message : "erro desconhecido",
-        );
-        continue;
-      }
-      if (catalogs.length > 0) {
-        bestBusinessId = bizId;
-        bestBusinessName = typeof biz["name"] === "string" ? biz["name"] : "";
-        bestCatalogIdMeta =
-          typeof catalogs[0]!["id"] === "string" ? String(catalogs[0]!["id"]) : "";
-        bestCatalogName =
-          typeof catalogs[0]!["name"] === "string" ? String(catalogs[0]!["name"]) : "";
-        break;
-      }
+    if (!facebookUserId) {
+      return json(400, { error: "Não foi possível ler sua conta Meta. Tente novamente." });
     }
 
-    if (!bestCatalogIdMeta || !facebookUserId) {
+    if (!bestCatalogIdMeta) {
+      // Reconexão só aceita o catálogo já vinculado; trocar exige desconectar.
+      if (existingConn?.catalog_id_meta) {
+        return json(409, {
+          error:
+            "O catálogo já vinculado não foi encontrado na sua conta Meta. Desconecte a loja antes de autorizar outro catálogo.",
+        });
+      }
       return json(400, {
         error: "Nenhum catálogo encontrado. Crie um catálogo no Meta Commerce Manager primeiro.",
       });
@@ -271,43 +276,21 @@ serve(async (req) => {
       });
     }
 
-    const { data: existingConn, error: lookupError } = await admin
-      .from("meta_catalog_connections")
-      .select("phone_number, facebook_access_token")
-      .eq("catalog_id", catalogId)
-      .maybeSingle();
-    if (lookupError) {
-      console.error("[meta-oauth-callback] lookup error:", lookupError);
-      return json(500, { error: "Não foi possível salvar a conexão com a Meta." });
-    }
-
     const storedToken = await encryptMetaToken(longToken.accessToken);
-    if (!storedToken) {
+    if (!storedToken || await decryptMetaToken(storedToken) !== longToken.accessToken) {
       return json(503, {
         error: "Não foi possível proteger o token da Meta. Contate o suporte.",
       });
     }
 
-    const { error: upsertError } = await admin.from("meta_catalog_connections").upsert(
-      {
-        catalog_id: catalogId,
-        user_id: user.id,
-        facebook_user_id: facebookUserId,
-        facebook_access_token: storedToken,
-        token_expires_at: longToken.expiresAt,
-        refresh_token: storedToken,
-        business_id: bestBusinessId,
-        business_name: bestBusinessName,
-        catalog_id_meta: bestCatalogIdMeta,
-        catalog_name: bestCatalogName,
-        sync_status: "connected",
-        last_sync_error: null,
-        phone_number: existingConn?.phone_number || null,
-      },
-      { onConflict: "catalog_id" },
-    );
+    const { data: saved, error: upsertError } = await admin.rpc("save_meta_oauth_connection", {
+      p_catalog_id: catalogId, p_user_id: user.id, p_version: existingConn?.updated_at ?? null,
+      p_facebook_user: facebookUserId, p_token: storedToken, p_expires_at: longToken.expiresAt,
+      p_business: bestBusinessId, p_business_name: bestBusinessName,
+      p_catalog_meta: bestCatalogIdMeta, p_catalog_name: bestCatalogName,
+    });
     if (upsertError) {
-      console.error("[meta-oauth-callback] upsert error:", upsertError);
+      console.error("[meta-oauth-callback] upsert error");
       if (isMetaUniqueViolation(upsertError)) {
         return json(409, {
           error: "Este catálogo da Meta já está conectado a outra loja.",
@@ -316,13 +299,7 @@ serve(async (req) => {
       return json(500, { error: "Não foi possível salvar a conexão com a Meta." });
     }
 
-    const { error: catalogUpdateError } = await admin
-      .from("catalogs")
-      .update({ meta_catalog_connected: true })
-      .eq("id", catalogId);
-    if (catalogUpdateError) {
-      console.error("[meta-oauth-callback] catalog update error:", catalogUpdateError);
-    }
+    if (saved !== true) return json(409, { error: "A conexão mudou. Reinicie a autorização." });
 
     // Usado pelo frontend para invalidar o cache: `state` não é mais o catalog_id.
     return json(200, {
@@ -332,8 +309,8 @@ serve(async (req) => {
       catalog_name: bestCatalogName,
       facebook_user_name: facebookUserName,
     });
-  } catch (err) {
-    console.error("[meta-oauth-callback]", err);
+  } catch {
+    console.error("[meta-oauth-callback] internal error");
     return json(500, { error: "Internal error" });
   }
 });

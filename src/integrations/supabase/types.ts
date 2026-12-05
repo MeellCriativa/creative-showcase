@@ -762,37 +762,40 @@ export type Database = {
       meta_product_mapping: {
         Row: {
           catalog_id: string
+          catalog_id_meta: string | null
           created_at: string
           error_message: string | null
           id: string
           last_synced_at: string | null
           meta_item_id: string | null
           meta_retailer_id: string
-          product_id: string
+          product_id: string | null
           sync_state: string
           updated_at: string
         }
         Insert: {
           catalog_id: string
+          catalog_id_meta?: string | null
           created_at?: string
           error_message?: string | null
           id?: string
           last_synced_at?: string | null
           meta_item_id?: string | null
           meta_retailer_id: string
-          product_id: string
+          product_id?: string | null
           sync_state?: string
           updated_at?: string
         }
         Update: {
           catalog_id?: string
+          catalog_id_meta?: string | null
           created_at?: string
           error_message?: string | null
           id?: string
           last_synced_at?: string | null
           meta_item_id?: string | null
           meta_retailer_id?: string
-          product_id?: string
+          product_id?: string | null
           sync_state?: string
           updated_at?: string
         }
