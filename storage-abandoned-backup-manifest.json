@@ -1,0 +1,14 @@
+﻿{
+    "generated_at":  "2026-12-06T08:50:01.114Z",
+    "project_ref":  "wdcufpvlbisnqtvmbyso",
+    "bucket":  "catalog-images",
+    "files_analyzed":  259,
+    "files_deleted":  0,
+    "deletion_bytes":  0,
+    "removal_candidates":  [
+
+                           ],
+    "backup_created":  false,
+    "existing_stage18_backups_changed":  false,
+    "note":  "No candidates met the explicit abandonment tests. The 259 unique unreferenced objects were each validated against the live object and current owner/catalog records; all were preserved."
+}
