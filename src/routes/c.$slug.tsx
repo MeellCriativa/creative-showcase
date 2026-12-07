@@ -71,6 +71,11 @@ import {
   publicImageUrl,
 } from "@/lib/imageUrls";
 import { parseProductCheckoutParams } from "@/lib/productLinks";
+import {
+  parseAffiliateAttribution,
+  readStoredAffiliateAttribution,
+  resolveAffiliateAttribution,
+} from "@/lib/affiliateAttribution";
 import { notifySellerAboutOrder } from "@/lib/sellerNotifications";
 import { SITE_OG_IMAGE, SITE_OG_IMAGE_ALT, SITE_URL } from "@/lib/site";
 import { getShippingAvailability, quoteShipping } from "@/lib/shipping";
@@ -96,6 +101,15 @@ const PRODUCT_QUERY_COLUMNS =
  */
 const PRODUCT_QUERY_COLUMNS_LEGACY =
   "id,catalog_id,category_id,name,description,price,sale_price,images,variations,available,is_new,is_bestseller,position,created_at,updated_at,price_options,weight_grams,length_cm,width_cm,height_cm,product_type,digital_file_path,digital_file_name,digital_file_mime,digital_file_size,digital_file_checksum,digital_instructions,digital_link_ttl_minutes,digital_max_downloads";
+
+function isAffiliateAttributionColumnMissing(error: unknown): boolean {
+  const value = error as { code?: string; message?: string } | null;
+  const message = String(value?.message ?? "");
+  return (
+    (value?.code === "42703" || value?.code === "PGRST204") &&
+    /affiliate_(ref|click_id)/i.test(message)
+  );
+}
 
 export const Route = createFileRoute("/c/$slug")({
   loader: async ({ params }) => {
@@ -466,6 +480,14 @@ function PixReminderCard({
 
 function PublicCatalog() {
   const { slug } = Route.useParams();
+  const [affiliateAttribution] = useState(() => {
+    if (typeof window === "undefined") return null;
+    try {
+      return resolveAffiliateAttribution(slug, window.location.search, window.localStorage);
+    } catch {
+      return parseAffiliateAttribution(window.location.search);
+    }
+  });
   const { user } = useAuth();
   const { t, tp } = useI18n();
   /**
@@ -934,6 +956,15 @@ function PublicCatalog() {
       payment: { provider: PaymentProviderKey | "pix_manual" } | null,
     ): Promise<boolean | PixOrderResult> => {
       if (!catalog) return false;
+      let orderAffiliateAttribution = affiliateAttribution;
+      if (typeof window !== "undefined") {
+        try {
+          orderAffiliateAttribution =
+            readStoredAffiliateAttribution(slug, window.localStorage) ?? affiliateAttribution;
+        } catch {
+          // Preserve the URL attribution if browser storage is unavailable.
+        }
+      }
       const onlinePaymentAvailable = (paymentMethods?.length ?? 0) > 0 || !!pixConfig?.available;
       // Com pagamento online, o WhatsApp deixa de ser canal de finalização.
       if (!payment && onlinePaymentAvailable) {
@@ -1046,7 +1077,7 @@ function PublicCatalog() {
 
       /** Gravação direta (comportamento anterior à etapa 2). */
       const insertOrderDirectly = async (): Promise<boolean> => {
-        const { error } = await supabase.from("orders").insert({
+        const directOrder: Record<string, unknown> = {
           catalog_id: catalog.id,
           customer_name: customerName.trim(),
           customer_phone: customerPhone.trim() || null,
@@ -1084,7 +1115,25 @@ function PublicCatalog() {
           customer_district: shipAddress?.district || null,
           customer_city: shipAddress?.city || null,
           customer_state: shipAddress?.state || null,
-        } as never);
+          ...(orderAffiliateAttribution
+            ? {
+                affiliate_ref: orderAffiliateAttribution.ref,
+                affiliate_click_id: orderAffiliateAttribution.clickId,
+              }
+            : {}),
+        };
+        let { error } = await supabase.from("orders").insert(directOrder as never);
+        if (error && isAffiliateAttributionColumnMissing(error) && affiliateAttribution) {
+          const {
+            affiliate_ref: _affiliateRef,
+            affiliate_click_id: _affiliateClickId,
+            ...legacyOrder
+          } = directOrder;
+          ({ error } = await supabase.from("orders").insert(legacyOrder as never));
+          console.warn(
+            "[checkout] attribution columns missing; referral was not persisted until the migration is applied",
+          );
+        }
         if (error) {
           console.error("[checkout] gravação direta do pedido falhou:", error);
           return false;
@@ -1121,6 +1170,8 @@ function PublicCatalog() {
                 state: shipping.address.state || null,
               }
             : null,
+          affiliateRef: orderAffiliateAttribution?.ref ?? null,
+          affiliateClickId: orderAffiliateAttribution?.clickId ?? null,
         });
         if (!pixOrder.success || !pixOrder.order_id) {
           toast.error(String(pixOrder.error || t("catalog.pix.invalid")), { duration: 9000 });
@@ -1154,6 +1205,8 @@ function PublicCatalog() {
               state: shipping.address.state || null,
             }
           : null,
+        affiliateRef: orderAffiliateAttribution?.ref ?? null,
+        affiliateClickId: orderAffiliateAttribution?.clickId ?? null,
       });
 
       if (!created.success || !created.order_id) {
@@ -1272,7 +1325,7 @@ function PublicCatalog() {
       setCartOpen(false);
       return true;
     },
-    [catalog, cart, currency, paymentMethods, pixConfig, t, total],
+    [affiliateAttribution, catalog, cart, currency, paymentMethods, pixConfig, slug, t, total],
   );
 
   if (isLoading) {

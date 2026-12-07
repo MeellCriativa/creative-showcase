@@ -148,6 +148,8 @@ serve(async (req) => {
         deliveryMethod: body.delivery_method == null ? null : text(body.delivery_method, 40),
         shippingZip: body.shipping_zip == null ? null : text(body.shipping_zip, 20),
         shippingService: body.shipping_service == null ? null : text(body.shipping_service, 60),
+        affiliateRef: body.affiliate_ref == null ? null : text(body.affiliate_ref, 24),
+        affiliateClickId: body.affiliate_click_id == null ? null : text(body.affiliate_click_id, 50),
         address: (body.address as never) ?? null,
         paymentMethod: "pix_manual",
       });

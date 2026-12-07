@@ -68,6 +68,8 @@ export function createPixOrder(input: {
   deliveryMethod?: string | null;
   shippingZip?: string | null;
   shippingService?: string | null;
+  affiliateRef?: string | null;
+  affiliateClickId?: string | null;
   address?: Record<string, string | null> | null;
 }) {
   return callPix<PixOrderResult>("create_order", {
@@ -80,6 +82,8 @@ export function createPixOrder(input: {
     delivery_method: input.deliveryMethod ?? null,
     shipping_zip: input.shippingZip ?? null,
     shipping_service: input.shippingService ?? null,
+    ...(input.affiliateRef ? { affiliate_ref: input.affiliateRef } : {}),
+    ...(input.affiliateClickId ? { affiliate_click_id: input.affiliateClickId } : {}),
     address: input.address ?? null,
   });
 }

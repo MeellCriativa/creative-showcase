@@ -22,6 +22,8 @@ export type SecureOrderInput = {
   deliveryMethod?: string | null;
   shippingZip?: string | null;
   shippingService?: string | null;
+  affiliateRef?: string | null;
+  affiliateClickId?: string | null;
   /** Modalidade de pagamento usada por fluxos manuais (ex.: Pix manual). */
   paymentMethod?: "pix_manual" | null;
   address?: {
@@ -50,6 +52,9 @@ export type SecureOrderResult =
 
 const MAX_NAME = 120;
 const MAX_NOTE = 1000;
+const AFFILIATE_CODE_RE = /^[A-F0-9]{8}$/i;
+const AFFILIATE_CLICK_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function digits(value: string | null | undefined): string {
   return String(value ?? "").replace(/\D/g, "");
@@ -300,6 +305,16 @@ export async function createSecureOrder(input: SecureOrderInput): Promise<Secure
   });
 
   const address = input.address ?? null;
+  const affiliateRef = String(input.affiliateRef ?? "").trim().toUpperCase();
+  const affiliateClickId = String(input.affiliateClickId ?? "").trim().toLowerCase();
+  const attribution = AFFILIATE_CODE_RE.test(affiliateRef)
+    ? {
+        affiliate_ref: affiliateRef,
+        ...(AFFILIATE_CLICK_RE.test(affiliateClickId)
+          ? { affiliate_click_id: affiliateClickId }
+          : {}),
+      }
+    : {};
   const insertPayload = {
     catalog_id: catalog.id,
     customer_name: customerName,
@@ -326,13 +341,34 @@ export async function createSecureOrder(input: SecureOrderInput): Promise<Secure
     customer_district: cleanText(address?.district, 80),
     customer_city: cleanText(address?.city, 80),
     customer_state: cleanText(address?.state, 40),
+    ...attribution,
   };
 
-  const { data: order, error: orderError } = await admin
+  let { data: order, error: orderError } = await admin
     .from("orders")
     .insert(insertPayload)
     .select("id")
     .maybeSingle();
+
+  // Implantação segura em etapas: se o app atualizar antes da migration, o
+  // pedido continua sendo gravado normalmente, embora sem atribuição naquele
+  // pedido. A migration adiciona somente essas duas colunas opcionais.
+  if (
+    orderError &&
+    "affiliate_ref" in attribution &&
+    (orderError.code === "42703" || orderError.code === "PGRST204") &&
+    /affiliate_(ref|click_id)/i.test(orderError.message ?? "")
+  ) {
+    const legacyPayload = { ...insertPayload } as Record<string, unknown>;
+    delete legacyPayload.affiliate_ref;
+    delete legacyPayload.affiliate_click_id;
+    ({ data: order, error: orderError } = await admin
+      .from("orders")
+      .insert(legacyPayload as never)
+      .select("id")
+      .maybeSingle());
+    console.warn("[orders] referral fields unavailable until migration is applied");
+  }
 
   if (orderError || !order) {
     console.error("[orders] insert", orderError?.message);

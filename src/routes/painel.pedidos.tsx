@@ -40,6 +40,8 @@ type OrderRow = {
   customer_name: string;
   customer_phone: string | null;
   customer_email?: string | null;
+  affiliate_ref?: string | null;
+  affiliate_click_id?: string | null;
   payment_status?: string | null;
   payment_provider?: string | null;
   payment_method?: string | null;
@@ -610,6 +612,17 @@ function OrderCard({
           </span>
         </div>
       </div>
+
+      {order.affiliate_ref && (
+        <div className="mt-3 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-xs text-violet-900">
+          <p className="font-semibold">Indicação de afiliado · {order.affiliate_ref}</p>
+          {order.affiliate_click_id && (
+            <p className="mt-1 break-all font-mono text-[10px]">
+              aff_click: {order.affiliate_click_id}
+            </p>
+          )}
+        </div>
+      )}
 
       {order.payment_method === "pix_manual" && (
         <div className={`mt-3 space-y-2 rounded-xl border p-3 text-xs ${pixStatusClass}`}>

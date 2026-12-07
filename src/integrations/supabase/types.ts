@@ -951,6 +951,8 @@ export type Database = {
           customer_state: string | null
           customer_street: string | null
           delivery_method: string | null
+          affiliate_click_id: string | null
+          affiliate_ref: string | null
           id: string
           is_test_order: boolean
           items: Json
@@ -994,6 +996,8 @@ export type Database = {
           customer_state?: string | null
           customer_street?: string | null
           delivery_method?: string | null
+          affiliate_click_id?: string | null
+          affiliate_ref?: string | null
           id?: string
           is_test_order?: boolean
           items?: Json
@@ -1037,6 +1041,8 @@ export type Database = {
           customer_state?: string | null
           customer_street?: string | null
           delivery_method?: string | null
+          affiliate_click_id?: string | null
+          affiliate_ref?: string | null
           id?: string
           is_test_order?: boolean
           items?: Json

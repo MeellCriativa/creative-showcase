@@ -327,6 +327,8 @@ async function createOrderAction(ctx: PublicCtx): Promise<Response> {
     deliveryMethod: (ctx.body.delivery_method as string) ?? null,
     shippingZip: (ctx.body.shipping_zip as string) ?? null,
     shippingService: (ctx.body.shipping_service as string) ?? null,
+    affiliateRef: (ctx.body.affiliate_ref as string) ?? null,
+    affiliateClickId: (ctx.body.affiliate_click_id as string) ?? null,
     address: (ctx.body.address as never) ?? null,
   });
 
