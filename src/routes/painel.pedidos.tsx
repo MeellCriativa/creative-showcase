@@ -18,6 +18,7 @@ import type { DigitalDelivery } from "@/lib/catalog";
 import { meApi } from "@/lib/shipping";
 import { confirmPixPayment, discardOrderRequest } from "@/lib/pixManual";
 import { OrderPushOptIn } from "@/components/OrderPushOptIn";
+import { getAffiliateOrderIdentities, type AffiliateOrderIdentity } from "@/lib/affiliateOrders";
 import { EmptyCatalog } from "./painel.categorias";
 
 export const Route = createFileRoute("/painel/pedidos")({
@@ -139,6 +140,19 @@ function PedidosPage() {
       return (data ?? []) as unknown as OrderRow[];
     },
   });
+
+  const affiliateOrderIds = (orders ?? [])
+    .filter((order) => !!order.affiliate_ref)
+    .map((order) => order.id);
+  const affiliateIdentityQuery = useQuery<AffiliateOrderIdentity[]>({
+    queryKey: ["affiliate-order-identities", catalog?.id, affiliateOrderIds.join(",")],
+    enabled: catalog?.slug === "meell-criativa" && affiliateOrderIds.length > 0,
+    retry: false,
+    queryFn: () => getAffiliateOrderIdentities(affiliateOrderIds),
+  });
+  const affiliateIdentityByOrder = new Map(
+    (affiliateIdentityQuery.data ?? []).map((identity) => [identity.order_id, identity]),
+  );
 
   // O e-mail do comprador e os detalhes das entregas vêm de uma Edge Function
   // autenticada: RLS direta não expõe hash de token nem dados a anônimos.
@@ -302,6 +316,9 @@ function PedidosPage() {
           <OrderCard
             key={order.id}
             order={order}
+            showAffiliateIdentity={catalog?.slug === "meell-criativa"}
+            affiliateIdentity={affiliateIdentityByOrder.get(order.id) ?? null}
+            affiliateIdentityUnavailable={affiliateIdentityQuery.isError}
             deliveries={(deliveries ?? []).filter((d) => d.order_id === order.id)}
             onStatusChange={updateStatus}
             onDiscardOrder={discardOrder}
@@ -328,12 +345,18 @@ function StatCard({ label, value }: { label: string; value: string }) {
 
 function OrderCard({
   order,
+  showAffiliateIdentity,
+  affiliateIdentity,
+  affiliateIdentityUnavailable,
   deliveries,
   onStatusChange,
   onDiscardOrder,
   onDeliveryChanged,
 }: {
   order: OrderRow;
+  showAffiliateIdentity: boolean;
+  affiliateIdentity: AffiliateOrderIdentity | null;
+  affiliateIdentityUnavailable: boolean;
   deliveries: DigitalDelivery[];
   onStatusChange: (id: string, status: string) => Promise<boolean>;
   onDiscardOrder: (id: string) => Promise<boolean>;
@@ -616,6 +639,17 @@ function OrderCard({
       {order.affiliate_ref && (
         <div className="mt-3 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-xs text-violet-900">
           <p className="font-semibold">Indicação de afiliado · {order.affiliate_ref}</p>
+          {affiliateIdentity ? (
+            <p className="mt-1">
+              Afiliado: <b>{affiliateIdentity.name}</b> · {affiliateIdentity.email}
+            </p>
+          ) : showAffiliateIdentity ? (
+            <p className="mt-1 text-violet-700">
+              {affiliateIdentityUnavailable
+                ? "Não foi possível consultar a identidade do afiliado."
+                : "Consultando identidade do afiliado…"}
+            </p>
+          ) : null}
           {order.affiliate_click_id && (
             <p className="mt-1 break-all font-mono text-[10px]">
               aff_click: {order.affiliate_click_id}

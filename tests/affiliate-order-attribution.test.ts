@@ -41,3 +41,16 @@ test("seller order detail shows the referral code and click id for manual Pix re
   assert.ok(orders.includes("Indicação de afiliado"));
   assert.ok(orders.includes("aff_click:"));
 });
+
+test("Vitrine reveals affiliate name/email only to the owner of the main storefront", () => {
+  const lookup = read("supabase/functions/affiliate-identity/index.ts");
+  const panel = read("src/routes/painel.pedidos.tsx");
+  assert.ok(lookup.includes("verifyUser(req)"));
+  assert.ok(lookup.includes('catalog.slug === "meell-criativa"'));
+  assert.ok(lookup.includes("catalog.user_id === user.id"));
+  assert.ok(lookup.includes("AFFILIATE_LOOKUP_SECRET"));
+  assert.ok(lookup.includes("affiliate_ref"));
+  assert.ok(panel.includes('enabled: catalog?.slug === "meell-criativa"'));
+  assert.ok(panel.includes('showAffiliateIdentity={catalog?.slug === "meell-criativa"}'));
+  assert.ok(panel.includes("getAffiliateOrderIdentities"));
+});

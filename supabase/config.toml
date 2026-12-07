@@ -45,3 +45,8 @@ verify_jwt = false
 # a reserva atômica no banco impede e-mails duplicados.
 [functions.seller-order-notify]
 verify_jwt = false
+
+# Affiliate seller identities are disclosed only after the Edge Function
+# verifies the caller and ownership of the main meell-criativa catalog.
+[functions.affiliate-identity]
+verify_jwt = false
