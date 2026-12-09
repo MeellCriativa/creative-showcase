@@ -41,6 +41,7 @@ import {
   formatCep,
   isValidCep,
   type Banner,
+  normalizeVariationGroups,
   type Catalog,
   type Category,
   type Product,
@@ -1257,7 +1258,7 @@ function PublicCatalog() {
           setCartOpen(false);
           return true;
         }
-        toast.error(payment ? t("catalog.errors.paymentUnavailable") : reason, {
+        toast.error(reason, {
           duration: 9000,
         });
         return false;
@@ -2109,7 +2110,7 @@ function ProductSheet({
       toast.error(t("catalog.product.priceChoiceRequired"));
       return;
     }
-    const missing = (product.variations ?? []).find((g) => g.options.length && !choices[g.name]);
+    const missing = normalizeVariationGroups(product.variations ?? []).find((g) => g.options.length && !choices[g.name]);
     if (missing) {
       toast.error(t("catalog.product.variationRequired", { name: missing.name }));
       return;
@@ -2325,7 +2326,7 @@ function ProductSheet({
             </div>
           )}
 
-          {(product.variations ?? []).map((group) => (
+          {normalizeVariationGroups(product.variations ?? []).map((group) => (
             <div key={group.name} className="mt-5">
               <p className="text-sm font-semibold text-foreground">{group.name}</p>
               <div className="mt-2 flex flex-wrap gap-2">

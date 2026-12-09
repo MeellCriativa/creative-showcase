@@ -6,6 +6,37 @@ export { onlyDigits, normalizeWhatsappNumber, whatsappLink } from "./whatsapp";
 
 export type VariationGroup = { name: string; options: string[] };
 
+/**
+ * Normaliza grupos de variação legados salvos com o mesmo nome repetido
+ * (ex.: "Modelo" em várias linhas, uma opção por linha). Mescla as opções em
+ * um único grupo por nome, preserva a ordem e remove vazios/duplicados.
+ * Não altera grupos já corretos.
+ */
+export function normalizeVariationGroups(groups: VariationGroup[] | null | undefined): VariationGroup[] {
+  const list = Array.isArray(groups) ? groups : [];
+  const out: VariationGroup[] = [];
+  const indexByName = new Map<string, number>();
+  for (const g of list) {
+    if (!g) continue;
+    const name = String((g as any).name ?? "").trim();
+    if (!name) continue;
+    const options = Array.isArray((g as any).options)
+      ? (g as any).options.map((o: unknown) => String(o ?? "").trim()).filter(Boolean)
+      : [];
+    const existingIdx = indexByName.get(name);
+    if (existingIdx === undefined) {
+      indexByName.set(name, out.length);
+      out.push({ name, options: Array.from(new Set(options)) });
+    } else {
+      const existing = out[existingIdx]!;
+      for (const opt of options) {
+        if (!existing.options.includes(opt)) existing.options.push(opt);
+      }
+    }
+  }
+  return out;
+}
+
 export const LILAS = "#8b5cf6";
 export const LILAS_LIGHT = "#f3eefc";
 export const WHITE = "#FFFFFF";

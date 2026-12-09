@@ -22,7 +22,12 @@ import { useAuth } from "@/hooks/useAuth";
 import { useCategories, useMyCatalog, useProducts } from "@/hooks/useCatalog";
 import { useMetaConnection, useMetaMappings } from "@/hooks/useMetaCatalog";
 import { useI18n } from "@/i18n";
-import { type PriceOption, type Product, type VariationGroup } from "@/lib/catalog";
+import {
+  normalizeVariationGroups,
+  type PriceOption,
+  type Product,
+  type VariationGroup,
+} from "@/lib/catalog";
 import { writeToClipboard } from "@/lib/clipboard";
 import { formatMoney, getCurrencySymbol, resolveStoreCurrency } from "@/lib/currency";
 import { normalizeDecimalInput, parseDecimalInput } from "@/lib/decimalInput";
@@ -153,7 +158,7 @@ function ProdutosPage() {
       price_options: product.price_options ?? [],
       category_id: product.category_id ?? "",
       images: product.images ?? [],
-      variations: product.variations ?? [],
+      variations: normalizeVariationGroups(product.variations ?? []),
       available: product.available,
       is_new: product.is_new,
       is_bestseller: product.is_bestseller,
@@ -524,7 +529,7 @@ function ProductEditor({
         .filter((o) => o.label.trim() && o.price > 0),
       category_id: draft.category_id || null,
       images: draft.images,
-      variations: draft.variations.filter((v) => v.name.trim() && v.options.length),
+      variations: normalizeVariationGroups(draft.variations),
       available: draft.available,
       is_new: draft.is_new,
       is_bestseller: draft.is_bestseller,

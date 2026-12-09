@@ -409,3 +409,22 @@ test("somente melhor_envio pode ter custo de frete", () => {
   assert.equal(shippingAllowedForMethod("local_delivery"), false);
   assert.equal(shippingAllowedForMethod(null), false);
 });
+
+test("grupos legados com mesmo nome repetido (uma opção por grupo) são aceitos após normalização", () => {
+  const p = product({
+    variations: [
+      { name: "Modelo", options: ["Caixa Maleta"] },
+      { name: "Modelo", options: ["Caixa Pirâmide"] },
+      { name: "Modelo", options: ["Caixa Coração"] },
+    ],
+  });
+  const maleta = resolveUnitPrice(p, "Modelo: Caixa Maleta");
+  assert.equal(maleta.ok, true);
+  assert.equal(maleta.ok === true && maleta.canonicalVariation, "Modelo: Caixa Maleta");
+  const coracao = resolveUnitPrice(p, "Modelo: Caixa Coração");
+  assert.equal(coracao.ok, true);
+  assert.equal(coracao.ok === true && coracao.canonicalVariation, "Modelo: Caixa Coração");
+  const invalida = resolveUnitPrice(p, "Modelo: Caixa Inexistente");
+  assert.equal(invalida.ok, false);
+  assert.equal(invalida.ok === false && invalida.code, "invalid_variation");
+});

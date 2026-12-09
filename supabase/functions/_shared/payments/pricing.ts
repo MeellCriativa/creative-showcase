@@ -204,8 +204,29 @@ export function resolveUnitPrice(
   }
 
   // Grupos de variação: todos os obrigatórios devem estar presentes e válidos.
+  // Normaliza grupos legados salvos com o mesmo nome repetido (ex.: "Modelo"
+  // em várias linhas) mesclando as opções; isso mantém a validação estrita e
+  // aceita as opções que o lojista realmente cadastrou.
   const groups = Array.isArray(product.variations) ? product.variations : [];
-  const required = groups.filter((g) => Array.isArray(g.options) && g.options.length > 0);
+  const requiredMap = new Map<string, { name: string; options: string[] }>();
+  for (const g of groups) {
+    if (!g || !Array.isArray(g.options) || g.options.length === 0) continue;
+    const name = String(g.name ?? "").trim();
+    if (!name) continue;
+    const existing = requiredMap.get(name);
+    if (existing) {
+      for (const opt of g.options) {
+        const v = String(opt).trim();
+        if (v && !existing.options.includes(v)) existing.options.push(v);
+      }
+    } else {
+      requiredMap.set(name, {
+        name,
+        options: Array.from(new Set(g.options.map((o) => String(o).trim()).filter(Boolean))),
+      });
+    }
+  }
+  const required = Array.from(requiredMap.values());
   for (const group of required) {
     const value = parsed.groups[group.name];
     if (!value) {
