@@ -16,6 +16,8 @@ const read = (path: string) => readFileSync(`${root}${path}`, "utf8");
 const base = {
   storeName: "Loja da Ana",
   customerName: "Maria",
+  customerEmail: "maria@example.com",
+  customerPhone: "11987654321",
   orderId: "12345678-1234-4234-8234-123456789012",
   total: 59.9,
   currency: "BRL",
@@ -29,10 +31,15 @@ test("e-mail do vendedor traz cliente, total, itens e link do painel", () => {
   assert.match(email.subject, /12345678/);
   assert.match(email.subject, /Loja da Ana/);
   assert.match(email.html, /Maria/);
+  assert.match(email.html, /maria@example\.com/);
+  assert.match(email.html, /11987654321/);
+  assert.match(email.html, /https:\/\/wa\.me\/5511987654321/);
   assert.match(email.html, /Pdf/);
   assert.match(email.html, /R\$\s?59,90/);
   assert.match(email.html, /\/painel\/pedidos/);
   assert.match(email.text, /Total: R\$\s?59,90/);
+  assert.match(email.text, /maria@example\.com/);
+  assert.match(email.text, /WhatsApp da cliente: 11987654321/);
 });
 
 test("e-mail escapa HTML para não injetar conteúdo do comprador", () => {
@@ -74,6 +81,14 @@ test("toda criação de pedido dispara a notificação e o painel ouve a tabela"
   assert.match(sql, /after insert on public\.orders/);
   assert.match(sql, /add table public\.seller_order_notifications/);
   assert.match(panel, /postgres_changes/);
+});
+
+test("painel de pedidos mostra o e-mail e oferece WhatsApp para qualquer tipo de pedido", () => {
+  const panel = read("src/routes/painel.pedidos.tsx");
+  assert.match(panel, /order\.customer_email && <span>\{order\.customer_email\}<\/span>/);
+  assert.match(panel, /href=\{whatsappLink\(\s*order\.customer_phone/);
+  assert.match(panel, /orders\.contact\.whatsappMessage/);
+  assert.match(panel, /MessageCircle/);
 });
 
 test("toast de novo pedido tem botão para fechar no lado direito", () => {

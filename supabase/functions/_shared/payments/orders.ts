@@ -153,6 +153,16 @@ export async function createSecureOrder(input: SecureOrderInput): Promise<Secure
   if (!customerName) {
     return { ok: false, status: 400, code: "missing_customer_name", error: "Informe seu nome para continuar." };
   }
+  const customerPhone = cleanText(input.customerPhone, 40);
+  const customerPhoneDigits = digits(customerPhone);
+  if (customerPhoneDigits.length < 10 || customerPhoneDigits.length > 13) {
+    return {
+      ok: false,
+      status: 400,
+      code: "invalid_customer_phone",
+      error: "Informe um número de WhatsApp válido para continuar.",
+    };
+  }
 
   const requestedIds = (input.items ?? [])
     .map((item) => String(item.product_id ?? item.productId ?? "").trim())
@@ -175,18 +185,16 @@ export async function createSecureOrder(input: SecureOrderInput): Promise<Secure
     return { ok: false, status: 400, code: priced.code, error: priced.error };
   }
 
-  // E-mail é obrigatório somente quando há produto digital no carrinho.
-  // O tipo vem do banco (nunca do navegador).
+  // O e-mail é usado para a confirmação da compra em todos os pedidos e,
+  // quando há produto digital, também para a entrega.
   const customerEmail = normalizeEmail(String(input.customerEmail ?? ""));
-  if (priced.items.some((item) => item.product_type === "digital")) {
-    if (!isValidEmail(customerEmail)) {
-      return {
-        ok: false,
-        status: 400,
-        code: "invalid_customer_email",
-        error: "Informe um e-mail válido para receber o produto digital.",
-      };
-    }
+  if (!isValidEmail(customerEmail)) {
+    return {
+      ok: false,
+      status: 400,
+      code: "invalid_customer_email",
+      error: "Informe um e-mail válido para receber a confirmação do pedido.",
+    };
   }
 
   // ── Entrega ──────────────────────────────────────────────────────────────
@@ -318,7 +326,7 @@ export async function createSecureOrder(input: SecureOrderInput): Promise<Secure
   const insertPayload = {
     catalog_id: catalog.id,
     customer_name: customerName,
-    customer_phone: cleanText(input.customerPhone, 40),
+    customer_phone: customerPhone,
     customer_email: customerEmail || null,
     items: priced.items,
     note: cleanText(input.note, MAX_NOTE),

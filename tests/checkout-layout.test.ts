@@ -64,3 +64,18 @@ test("layout compacto preserva moeda, valores e formas de recebimento/pagamento"
   assert.match(sheet, /pix_manual/);
   assert.match(sheet, /handleFinish/);
 });
+
+test("checkout pede WhatsApp e e-mail confirmado para todo tipo de produto", () => {
+  const checkout = read("src/routes/c.$slug.tsx");
+  const orders = read("supabase/functions/_shared/payments/orders.ts");
+  const sheet = checkout.slice(checkout.indexOf("function CartSheet("));
+  const contactFields = sheet.slice(sheet.indexOf("value={customerName}"), sheet.indexOf("noteLabel"));
+
+  assert.match(contactFields, /required[\s\S]{0,180}value=\{customerPhone\}/);
+  assert.match(contactFields, /required[\s\S]{0,180}value=\{customerEmail\}/);
+  assert.match(contactFields, /required[\s\S]{0,180}value=\{confirmEmail\}/);
+  assert.match(checkout, /phoneDigits\.length < 10/);
+  assert.match(orders, /customerPhoneDigits\.length < 10/);
+  assert.match(orders, /if \(!isValidEmail\(customerEmail\)\)/);
+  assert.doesNotMatch(orders, /E-mail é obrigatório somente quando há produto digital/);
+});

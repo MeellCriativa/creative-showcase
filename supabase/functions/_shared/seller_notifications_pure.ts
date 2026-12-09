@@ -3,6 +3,8 @@
 export type SellerOrderEmailInput = {
   storeName: string;
   customerName: string;
+  customerEmail?: string | null;
+  customerPhone?: string | null;
   orderId: string;
   total: number;
   currency: string;
@@ -47,6 +49,8 @@ export function buildSellerOrderEmail(input: SellerOrderEmailInput): {
 } {
   const store = String(input.storeName || "Sua vitrine").slice(0, 120);
   const customer = String(input.customerName || "Cliente").slice(0, 120);
+  const customerEmail = String(input.customerEmail ?? "").trim().slice(0, 200);
+  const customerPhone = String(input.customerPhone ?? "").trim().slice(0, 40);
   const shortId = shortOrderId(input.orderId);
   const total = formatSellerMoney(input.total, input.currency);
   const payment = input.paymentMethod ? String(input.paymentMethod) : "a confirmar";
@@ -61,6 +65,18 @@ export function buildSellerOrderEmail(input: SellerOrderEmailInput): {
         )}</td></tr>`,
     )
     .join("");
+  const phoneDigits = customerPhone.replace(/\D/g, "");
+  const whatsappNumber =
+    phoneDigits.length >= 10 && phoneDigits.length <= 13
+      ? phoneDigits.length <= 11 && !phoneDigits.startsWith("55")
+        ? `55${phoneDigits}`
+        : phoneDigits
+      : "";
+  const whatsappUrl = whatsappNumber
+    ? `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
+        `Olá, ${customer}! Estou falando sobre seu pedido #${shortId}.`,
+      )}`
+    : "";
 
   const subject = `Novo pedido #${shortId} — ${store}`;
   const html =
@@ -68,6 +84,16 @@ export function buildSellerOrderEmail(input: SellerOrderEmailInput): {
     `<h2 style="color:#7c3aed">Novo pedido recebido! 🎉</h2>` +
     `<p>Loja: <strong>${escapeHtml(store)}</strong></p>` +
     `<p>Cliente: <strong>${escapeHtml(customer)}</strong></p>` +
+    (customerEmail
+      ? `<p>E-mail da cliente: <a href="mailto:${escapeHtml(customerEmail)}">${escapeHtml(customerEmail)}</a></p>`
+      : "") +
+    (customerPhone
+      ? `<p>WhatsApp da cliente: <strong>${escapeHtml(customerPhone)}</strong>` +
+        (whatsappUrl
+          ? ` · <a href="${escapeHtml(whatsappUrl)}">Abrir conversa</a>`
+          : "") +
+        `</p>`
+      : "") +
     `<p>Pedido: <strong>#${escapeHtml(shortId)}</strong></p>` +
     `<p>Pagamento: <strong>${escapeHtml(payment)}</strong></p>` +
     (rows
@@ -81,6 +107,9 @@ export function buildSellerOrderEmail(input: SellerOrderEmailInput): {
   const text =
     `Novo pedido recebido!\n\n` +
     `Loja: ${store}\nCliente: ${customer}\nPedido: #${shortId}\n` +
+    (customerEmail ? `E-mail da cliente: ${customerEmail}\n` : "") +
+    (customerPhone ? `WhatsApp da cliente: ${customerPhone}\n` : "") +
+    (whatsappUrl ? `Abrir conversa no WhatsApp: ${whatsappUrl}\n` : "") +
     `Pagamento: ${payment}\nTotal: ${total}\n\n` +
     `Itens:\n` +
     (items.length

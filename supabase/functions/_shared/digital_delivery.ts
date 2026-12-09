@@ -1,10 +1,11 @@
 /**
- * Orquestração da entrega digital pós-pagamento.
+ * Orquestração dos e-mails de confirmação e das entregas digitais pós-pagamento.
  *
  * Regras:
  *   - chamada somente depois de applyOfficialSnapshot() confirmar o pagamento
  *     na API oficial do provedor;
  *   - UM único e-mail de compra confirmada por pedido (reserva atômica no banco);
+ *   - pedidos só físicos também recebem confirmação, sem exigir produto digital;
  *   - reenvio usa exatamente o mesmo conteúdo/link, sem criar token novo;
  *   - "novo link" revoga os anteriores e gera um novo token;
  *   - o token bruto nunca fica em coluna isolada: só o hash é usado na consulta
@@ -17,6 +18,7 @@ import {
   brevoFailureReason,
   buildBrevoEmailPayload,
   buildDeliveryEmail,
+  buildOrderConfirmationEmail,
   buildDownloadUrl,
   clampInteger,
   DIGITAL_BUCKET,
@@ -83,6 +85,22 @@ function itemPrices(orderItems: unknown): Map<string, string | number> {
     if (id && raw !== null && raw !== undefined && raw !== "") map.set(id, raw as string | number);
   }
   return map;
+}
+
+function orderConfirmationItems(orderItems: unknown) {
+  const list = Array.isArray(orderItems) ? (orderItems as Array<Record<string, unknown>>) : [];
+  return list.slice(0, 40).map((item) => {
+    const quantity = Math.max(1, Number(item.quantity) || 1);
+    const rawTotal = item.line_total;
+    return {
+      name: String(item.name ?? item.product_name ?? "Produto"),
+      quantity,
+      lineTotal:
+        rawTotal == null
+          ? (Number(item.unitPrice ?? item.unit_price ?? 0) || 0) * quantity
+          : (rawTotal as string | number),
+    };
+  });
 }
 
 type EmailBundle = {
@@ -358,10 +376,11 @@ async function rebuildBundleForLinks(
   const message = buildDeliveryEmail({
     storeName: catalog?.store_name ?? "Vitrine Criativa",
     customerName: String(row?.customer_name ?? "cliente"),
-    orderTotal: row?.total as string | number | null | undefined,
-    currency: row?.currency as string | null | undefined,
-    purchasedAt: row?.created_at as string | null | undefined,
-    items: links.map((link) => ({
+      orderTotal: row?.total as string | number | null | undefined,
+      currency: row?.currency as string | null | undefined,
+      purchasedAt: row?.created_at as string | null | undefined,
+      orderItems: orderConfirmationItems(row?.items),
+      items: links.map((link) => ({
       productName: link.productName,
       downloadUrl: buildDownloadUrl(functionBase, link.rawToken),
       instructions: link.instructions,
@@ -440,8 +459,6 @@ export async function deliverDigitalOrder(
       (item) => String(item?.product_id ?? "") === product.id && item?.product_type === "digital",
     );
   });
-  if (digitalProducts.length === 0) return { ...outcome, skipped: 1, reason: "no_digital_items" };
-
   const catalog = await getCatalog(String(record.catalog_id ?? ""));
   const cfg = config();
   if (!cfg) {
@@ -456,6 +473,41 @@ export async function deliverDigitalOrder(
   // Apenas a reserva inicial tem permissão para enviar: uma compra = um e-mail.
   if (!(await claimEmailSlot(orderId, ["pending"], 0))) {
     return { ...outcome, skipped: 1, reason: "confirmation_already_sent" };
+  }
+
+  if (digitalProducts.length === 0) {
+    const message = buildOrderConfirmationEmail({
+      storeName: catalog?.store_name ?? "Vitrine Criativa",
+      customerName: String(record.customer_name ?? "cliente"),
+      orderId,
+      items: orderConfirmationItems(items),
+      orderTotal: record.total as string | number | null | undefined,
+      currency: record.currency as string | null | undefined,
+      purchasedAt: record.created_at as string | null | undefined,
+      supportUrl: supportLink(catalog),
+    });
+    const sent = await sendViaBrevo({
+      apiKey: cfg.apiKey,
+      senderEmail: cfg.senderEmail,
+      senderName: cfg.senderName,
+      to: customerEmail,
+      subject: message.subject,
+      html: message.html,
+      text: message.text,
+    });
+    await finishEmail(orderId, sent, { ...message, links: [] });
+    if (sent.ok) {
+      outcome.delivered = 1;
+      if (sent.messageId) outcome.messageId = sent.messageId;
+      log("confirmação de compra física aceita pelo Brevo", { orderId });
+    } else {
+      outcome.failed++;
+      log("falha na confirmação de compra física", {
+        orderId,
+        erro: safeError(sent.error),
+      });
+    }
+    return outcome;
   }
 
   try {
@@ -558,6 +610,7 @@ export async function deliverDigitalOrder(
       orderTotal: record.total as string | number | null | undefined,
       currency: record.currency as string | null | undefined,
       purchasedAt: record.created_at as string | null | undefined,
+      orderItems: orderConfirmationItems(record.items),
       items: emailItems,
       supportUrl: supportLink(catalog),
     });

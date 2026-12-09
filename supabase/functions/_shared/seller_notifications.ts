@@ -35,6 +35,8 @@ type OrderRow = {
   id: string;
   catalog_id: string;
   customer_name: string | null;
+  customer_phone: string | null;
+  customer_email: string | null;
   total: number;
   currency: string | null;
   payment_method: string | null;
@@ -71,7 +73,7 @@ export async function notifySellerNewOrder(orderId: string): Promise<void> {
 
     const { data: order, error: orderError } = await db
       .from("orders")
-      .select("id,catalog_id,customer_name,total,currency,payment_method,created_at,items")
+      .select("id,catalog_id,customer_name,customer_phone,customer_email,total,currency,payment_method,created_at,items")
       .eq("id", orderId)
       .maybeSingle();
     if (orderError || !order) {
@@ -148,6 +150,8 @@ export async function notifySellerNewOrder(orderId: string): Promise<void> {
     const email = buildSellerOrderEmail({
       storeName,
       customerName: String(row.customer_name ?? "Cliente"),
+      customerEmail: row.customer_email,
+      customerPhone: row.customer_phone,
       orderId: row.id,
       total: Number(row.total) || 0,
       currency: String(row.currency ?? "BRL"),

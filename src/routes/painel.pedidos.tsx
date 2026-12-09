@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
+import { Loader2, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -9,6 +9,7 @@ import { useMyCatalog } from "@/hooks/useCatalog";
 import { useOrderNotifications } from "@/hooks/useOrderNotifications";
 import { useI18n, type MessageKey } from "@/i18n";
 import { formatMoney, resolveOrderCurrency, resolveStoreCurrency } from "@/lib/currency";
+import { whatsappLink } from "@/lib/whatsapp";
 import {
   listDigitalDeliveries,
   runDeliveryAction,
@@ -618,9 +619,30 @@ function OrderCard({
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="font-semibold text-foreground">{order.customer_name}</p>
-          {order.customer_phone && (
-            <p className="text-xs text-muted-foreground">{order.customer_phone}</p>
-          )}
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+            {order.customer_phone && (
+              <span className="inline-flex items-center gap-1.5">
+                {order.customer_phone}
+                <a
+                  href={whatsappLink(
+                    order.customer_phone,
+                    t("orders.contact.whatsappMessage", {
+                      name: order.customer_name,
+                      order: order.id.slice(0, 8).toUpperCase(),
+                    }),
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={t("orders.contact.whatsapp")}
+                  title={t("orders.contact.whatsapp")}
+                  className="inline-flex size-7 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 transition hover:bg-emerald-200"
+                >
+                  <MessageCircle className="size-4" />
+                </a>
+              </span>
+            )}
+            {order.customer_email && <span>{order.customer_email}</span>}
+          </div>
         </div>
         <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
           {order.is_test_order && (

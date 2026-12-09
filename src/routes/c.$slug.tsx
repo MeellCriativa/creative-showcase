@@ -2837,6 +2837,11 @@ function CartSheet({
       toast.error(t("catalog.errors.nameRequired"));
       return;
     }
+    const phoneDigits = customerPhone.replace(/\D/g, "");
+    if (phoneDigits.length < 10 || phoneDigits.length > 13) {
+      toast.error(t("catalog.errors.phoneRequired"));
+      return;
+    }
     if (
       (deliveryMethod === "melhor_envio" || deliveryMethod === "local_delivery") &&
       !address.number.trim()
@@ -2844,16 +2849,14 @@ function CartSheet({
       toast.error(t("catalog.errors.numberRequired"));
       return;
     }
-    if (hasDigital) {
-      const email = customerEmail.trim().toLowerCase();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-        toast.error(t("catalog.errors.emailRequired"));
-        return;
-      }
-      if (email !== confirmEmail.trim().toLowerCase()) {
-        toast.error(t("catalog.errors.emailMismatch"));
-        return;
-      }
+    const email = customerEmail.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      toast.error(t("catalog.errors.emailRequired"));
+      return;
+    }
+    if (email !== confirmEmail.trim().toLowerCase()) {
+      toast.error(t("catalog.errors.emailMismatch"));
+      return;
     }
     if (hasMelhorEnvio && deliveryMethod === "melhor_envio") {
       if (!isValidCep(cep)) {
@@ -3347,54 +3350,51 @@ function CartSheet({
               </div>
               <div>
                 <label className="mb-1 block text-sm font-semibold text-foreground">
-                  {t("catalog.cart.phoneLabel")}
+                  {t("catalog.cart.phoneLabel")} <span className="text-destructive">*</span>
                 </label>
                 <input
                   type="tel"
                   inputMode="numeric"
+                  required
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
                   placeholder={t("catalog.cart.phonePlaceholder")}
                   className="w-full rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground outline-none focus:border-[var(--shop-primary)]"
                 />
               </div>
-              {hasDigital && (
-                <>
-                  <div>
-                    <label className="mb-1 block text-sm font-semibold text-foreground">
-                      {t("catalog.cart.emailLabel")} <span className="text-destructive">*</span>
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      autoComplete="email"
-                      inputMode="email"
-                      value={customerEmail}
-                      onChange={(e) => setCustomerEmail(e.target.value)}
-                      placeholder={t("catalog.cart.emailPlaceholder")}
-                      className="w-full rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground outline-none focus:border-[var(--shop-primary)]"
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-sm font-semibold text-foreground">
-                      {t("catalog.cart.confirmEmailLabel")} <span className="text-destructive">*</span>
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      autoComplete="email"
-                      inputMode="email"
-                      value={confirmEmail}
-                      onChange={(e) => setConfirmEmail(e.target.value)}
-                      placeholder={t("catalog.cart.confirmEmailPlaceholder")}
-                      className="w-full rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground outline-none focus:border-[var(--shop-primary)]"
-                    />
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {t("catalog.cart.digitalEmailHint")}
-                    </p>
-                  </div>
-                </>
-              )}
+              <div>
+                <label className="mb-1 block text-sm font-semibold text-foreground">
+                  {t("catalog.cart.emailLabel")} <span className="text-destructive">*</span>
+                </label>
+                <input
+                  type="email"
+                  required
+                  autoComplete="email"
+                  inputMode="email"
+                  value={customerEmail}
+                  onChange={(e) => setCustomerEmail(e.target.value)}
+                  placeholder={t("catalog.cart.emailPlaceholder")}
+                  className="w-full rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground outline-none focus:border-[var(--shop-primary)]"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-semibold text-foreground">
+                  {t("catalog.cart.confirmEmailLabel")} <span className="text-destructive">*</span>
+                </label>
+                <input
+                  type="email"
+                  required
+                  autoComplete="email"
+                  inputMode="email"
+                  value={confirmEmail}
+                  onChange={(e) => setConfirmEmail(e.target.value)}
+                  placeholder={t("catalog.cart.confirmEmailPlaceholder")}
+                  className="w-full rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground outline-none focus:border-[var(--shop-primary)]"
+                />
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {hasDigital ? t("catalog.cart.digitalEmailHint") : t("catalog.cart.orderEmailHint")}
+                </p>
+              </div>
               <div>
                 <label className="mb-1 block text-sm font-semibold text-foreground">
                   {t("catalog.cart.noteLabel")}

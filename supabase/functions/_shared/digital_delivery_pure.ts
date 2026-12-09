@@ -228,6 +228,12 @@ export type DeliveryEmailItem = {
   price?: string | number | null;
 };
 
+export type OrderConfirmationItem = {
+  name: string;
+  quantity: number;
+  lineTotal?: string | number | null;
+};
+
 function formatDate(value: string | null | undefined): string | null {
   if (!value) return null;
   const date = new Date(value);
@@ -270,6 +276,7 @@ export function buildDeliveryEmail(input: {
   /** Valor do produto quando o e-mail é de um único item (assinatura legada). */
   price?: string | number | null;
   items?: DeliveryEmailItem[];
+  orderItems?: OrderConfirmationItem[];
   supportUrl?: string | null;
   orderTotal?: string | number | null;
   currency?: string | null;
@@ -331,7 +338,20 @@ export function buildDeliveryEmail(input: {
       : "",
     `<p style="margin:0;font-size:13px;line-height:1.6;color:#4b3f63"><strong>Loja:</strong> ${store}</p>`,
   ].filter(Boolean).join("");
-  const summary = `<div style="margin:0 0 22px;padding:14px 16px;border-radius:12px;background:#faf9fd;border:1px solid #eee9f5">${summaryRows}</div>`;
+  const orderItems = (input.orderItems ?? []).slice(0, 40);
+  const orderSummary = orderItems.length
+    ? `<p style="margin:12px 0 4px;font-size:13px;font-weight:bold">Resumo do pedido:</p>` +
+      orderItems
+        .map((item) => {
+          const price = formatMoney(item.lineTotal, input.currency);
+          return `<p style="margin:3px 0;font-size:13px;color:#4b3f63">${Math.max(
+            1,
+            Number(item.quantity) || 1,
+          )}x ${escapeHtml(item.name)}${price ? ` — ${escapeHtml(price)}` : ""}</p>`;
+        })
+        .join("")
+    : "";
+  const summary = `<div style="margin:0 0 22px;padding:14px 16px;border-radius:12px;background:#faf9fd;border:1px solid #eee9f5">${summaryRows}${orderSummary}</div>`;
 
   const html = `<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Compra confirmada</title></head>
@@ -369,6 +389,15 @@ export function buildDeliveryEmail(input: {
   ];
   if (purchasedAt) textLines.push(`Data da compra: ${purchasedAt}`);
   if (total) textLines.push(`Valor da compra: ${total}`);
+  if (orderItems.length) {
+    textLines.push("", "Resumo do pedido:");
+    for (const item of orderItems) {
+      const price = formatMoney(item.lineTotal, input.currency);
+      textLines.push(
+        `- ${Math.max(1, Number(item.quantity) || 1)}x ${item.name}${price ? ` — ${price}` : ""}`,
+      );
+    }
+  }
   textLines.push("");
   items.forEach((item, index) => {
     const expiry = formatDate(item.expiresAt);
@@ -388,4 +417,78 @@ export function buildDeliveryEmail(input: {
     : `Compra confirmada: ${items[0]?.productName || "produto digital"}`;
 
   return { subject, html, text };
+}
+
+/** Confirmação pós-pagamento para pedidos sem itens digitais. */
+export function buildOrderConfirmationEmail(input: {
+  storeName: string;
+  customerName: string;
+  orderId: string;
+  items: OrderConfirmationItem[];
+  orderTotal: string | number | null;
+  currency?: string | null;
+  purchasedAt?: string | null;
+  supportUrl?: string | null;
+}): { subject: string; html: string; text: string } {
+  const storeName = String(input.storeName || "Vitrine Criativa");
+  const customerName = String(input.customerName || "cliente");
+  const orderNumber = String(input.orderId || "").slice(0, 8).toUpperCase();
+  const total = formatMoney(input.orderTotal, input.currency) ?? "";
+  const purchasedAt = formatDate(input.purchasedAt);
+  const items = (input.items ?? []).slice(0, 40);
+  const itemRows = items
+    .map((item) => {
+      const price = formatMoney(item.lineTotal, input.currency);
+      return `<tr><td style="padding:8px 4px;border-bottom:1px solid #eee">${escapeHtml(
+        item.name,
+      )}</td><td style="padding:8px 4px;text-align:center;border-bottom:1px solid #eee">${
+        Math.max(1, Number(item.quantity) || 1)
+      }x</td>${
+        price
+          ? `<td style="padding:8px 4px;text-align:right;border-bottom:1px solid #eee">${escapeHtml(price)}</td>`
+          : ""
+      }</tr>`;
+    })
+    .join("");
+  const support = input.supportUrl
+    ? `<p>Precisa de ajuda? <a href="${escapeHtml(input.supportUrl)}">Fale com a loja</a>.</p>`
+    : `<p>Precisa de ajuda? Responda a este e-mail.</p>`;
+  const html =
+    `<div style="font-family:Arial,sans-serif;color:#2f2a3a;max-width:600px;margin:auto">` +
+    `<h1 style="color:#7c3aed">Compra confirmada!</h1>` +
+    `<p>Olá, <strong>${escapeHtml(customerName)}</strong>. Seu pagamento foi aprovado e a loja recebeu seu pedido.</p>` +
+    `<p><strong>Loja:</strong> ${escapeHtml(storeName)}<br>` +
+    `<strong>Pedido:</strong> #${escapeHtml(orderNumber)}` +
+    (purchasedAt ? `<br><strong>Data:</strong> ${escapeHtml(purchasedAt)}` : "") +
+    `</p>` +
+    (items.length
+      ? `<table style="width:100%;border-collapse:collapse"><thead><tr><th align="left">Produto</th><th>Qtd.</th>${
+          items.some((item) => item.lineTotal != null) ? `<th align="right">Valor</th>` : ""
+        }</tr></thead><tbody>${itemRows}</tbody></table>`
+      : "") +
+    (total ? `<p style="font-size:18px"><strong>Total pago: ${escapeHtml(total)}</strong></p>` : "") +
+    `<p>A loja entrará em contato caso precise combinar detalhes da entrega.</p>${support}` +
+    `<p style="font-size:11px;color:#888">Mensagem automática da Vitrine Criativa.</p></div>`;
+  const textItems = items.map((item) => {
+    const price = formatMoney(item.lineTotal, input.currency);
+    return `- ${item.name} | ${Math.max(1, Number(item.quantity) || 1)}x${
+      price ? ` | ${price}` : ""
+    }`;
+  });
+  const text = [
+    "Compra confirmada!",
+    "",
+    `Olá, ${customerName}. Seu pagamento foi aprovado e a loja recebeu seu pedido.`,
+    `Loja: ${storeName}`,
+    `Pedido: #${orderNumber}`,
+    ...(purchasedAt ? [`Data: ${purchasedAt}`] : []),
+    "",
+    "Itens:",
+    ...textItems,
+    ...(total ? ["", `Total pago: ${total}`] : []),
+    "",
+    "A loja entrará em contato caso precise combinar detalhes da entrega.",
+    ...(input.supportUrl ? [`Fale com a loja: ${input.supportUrl}`] : []),
+  ].join("\n");
+  return { subject: `Compra confirmada — Pedido #${orderNumber}`, html, text };
 }

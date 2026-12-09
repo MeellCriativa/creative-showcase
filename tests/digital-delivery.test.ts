@@ -13,6 +13,7 @@ import {
   PAID_PAYMENT_STATUSES,
   BLOCKED_PAYMENT_STATUSES,
   buildDeliveryEmail,
+  buildOrderConfirmationEmail,
   buildDownloadUrl,
   clampInteger,
   fileExtension,
@@ -81,6 +82,25 @@ test("e-mail do comprador é normalizado e validado", () => {
   assert.equal(isValidEmail("maria comespaco@example.com"), false);
 });
 
+test("pedido físico recebe e-mail de confirmação após aprovação, com resumo escapado", () => {
+  const email = buildOrderConfirmationEmail({
+    storeName: "Loja da Ana",
+    customerName: "Maria",
+    orderId: "12345678-1234-4234-8234-123456789012",
+    items: [{ name: "<Produto>", quantity: 2, lineTotal: 39.8 }],
+    orderTotal: 39.8,
+    currency: "BRL",
+    supportUrl: "https://vitrine.example/c/loja",
+  });
+  assert.match(email.subject, /12345678/);
+  assert.match(email.html, /Compra confirmada/);
+  assert.match(email.html, /&lt;Produto&gt;/);
+  assert.match(email.html, /2x/);
+  assert.match(email.html, /R\$\s?39,80/);
+  assert.match(email.text, /Seu pagamento foi aprovado/);
+  assert.match(email.text, /Fale com a loja/);
+});
+
 test("somente status pagos liberam entrega; reembolso/cancelamento bloqueiam", () => {
   assert.equal(isPaidPaymentStatus("approved"), true);
   assert.equal(isPaidPaymentStatus("captured"), true);
@@ -122,12 +142,15 @@ test("e-mail escapa conteúdo e não contém o token em texto claro", () => {
     productName: "Apostila \"X\"",
     downloadUrl: "https://example/functions/v1/digital-delivery?action=download&token=SEGREDO123",
     instructions: "Use <script>alert(1)</script>\nE salve.",
+    orderItems: [{ name: "Produto físico", quantity: 2, lineTotal: 30 }],
   });
   assert.match(message.subject, /Apostila/);
   assert.ok(!message.html.includes("<b>"));
   assert.ok(!message.html.includes("<script>"));
   assert.match(message.html, /&lt;script&gt;/);
   assert.match(message.html, /Loja &lt;b&gt;/);
+  assert.match(message.html, /Produto físico/);
+  assert.match(message.text, /Produto físico/);
   assert.ok(message.html.includes("SEGREDO123")); // o link é o propósito do e-mail
   assert.match(message.text, /Orientações: Use <script>/); // texto simples não é HTML
 });
@@ -209,20 +232,33 @@ test("Brevo é o único provedor de e-mail no fluxo digital (SIMULADO)", () => {
   assert.doesNotMatch(webhook, /falha do Resend/i);
 });
 
-test("checkout exige e-mail somente com produto digital e preserva fallback", () => {
+test("checkout exige e-mail e WhatsApp para todos os pedidos e preserva fallback", () => {
   const checkout = read("src/routes/c.$slug.tsx");
   assert.match(checkout, /hasDigital/);
   assert.match(checkout, /emailMismatch/);
+  assert.match(checkout, /phoneDigits\.length < 10/);
   assert.match(checkout, /customer_email: customerEmail\.trim\(\)\.toLowerCase\(\)/);
   assert.match(checkout, /product_id: i\.productId/);
   assert.match(checkout, /product_type: i\.product_type \?\? null/);
 
   const orders = read("supabase/functions/_shared/payments/orders.ts");
-  assert.match(orders, /isValidEmail\(customerEmail\)/);
+  assert.match(orders, /if \(!isValidEmail\(customerEmail\)\)/);
+  assert.match(orders, /customerPhoneDigits\.length < 10/);
   assert.match(orders, /item\.product_type === "digital"/);
 
   const payments = read("supabase/functions/payments/index.ts");
   assert.match(payments, /customerEmail: \(ctx\.body\.customer_email as string\)/);
+});
+
+test("pedido físico recebe confirmação pós-pagamento com a mesma idempotência", () => {
+  const delivery = read("supabase/functions/_shared/digital_delivery.ts");
+  const manualPix = read("supabase/functions/pix-manual/index.ts");
+  const webhook = read("supabase/functions/_shared/payments/webhooks.ts");
+  assert.match(delivery, /isPaidPaymentStatus\(effectiveStatus\)/);
+  assert.match(delivery, /digitalProducts\.length === 0[\s\S]*buildOrderConfirmationEmail/);
+  assert.match(delivery, /claimEmailSlot\(orderId, \["pending"\], 0\)/);
+  assert.match(manualPix, /deliverDigitalOrder\(orderId, \{ paymentStatus: "approved" \}\)/);
+  assert.match(webhook, /await deliverDigitalOrder\(input\.transaction\.order_id/);
 });
 
 test("painel expõe data de aprovação oficial, status e tentativas", () => {

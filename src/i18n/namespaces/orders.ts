@@ -5,6 +5,10 @@ export const orders = defineNamespace({
   ptBR: {
     title: "Pedidos",
     subtitle: "Acompanhe e gerencie os pedidos recebidos pelo seu catálogo.",
+    contact: {
+      whatsapp: "Chamar no WhatsApp",
+      whatsappMessage: "Olá, {{name}}! Estou falando sobre seu pedido #{{order}}.",
+    },
     stats: {
       today: "Hoje",
       pending: "Pendentes",
@@ -129,6 +133,10 @@ export const orders = defineNamespace({
   en: {
     title: "Orders",
     subtitle: "Track and manage the orders received through your catalog.",
+    contact: {
+      whatsapp: "Message on WhatsApp",
+      whatsappMessage: "Hi, {{name}}! I'm contacting you about order #{{order}}.",
+    },
     stats: {
       today: "Today",
       pending: "Pending",
@@ -253,6 +261,10 @@ export const orders = defineNamespace({
   es: {
     title: "Pedidos",
     subtitle: "Sigue y gestiona los pedidos recibidos en tu catálogo.",
+    contact: {
+      whatsapp: "Contactar por WhatsApp",
+      whatsappMessage: "Hola, {{name}}. Te contacto por tu pedido #{{order}}.",
+    },
     stats: {
       today: "Hoy",
       pending: "Pendientes",
