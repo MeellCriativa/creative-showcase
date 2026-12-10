@@ -95,6 +95,8 @@ export const orders = defineNamespace({
     },
     actions: {
       confirmOrder: "Confirmar pedido",
+      confirmOfflinePayment: "Confirmar pagamento recebido",
+      offlinePaymentConfirmed: "Pagamento confirmado e estoque atualizado.",
       discardOrder: "Descartar pedido",
       confirmDiscard:
         "Descartar este pedido? Ele ficará cancelado, mas não haverá cancelamento nem estorno automático de pagamentos externos.",
@@ -223,6 +225,8 @@ export const orders = defineNamespace({
     },
     actions: {
       confirmOrder: "Confirm order",
+      confirmOfflinePayment: "Confirm payment received",
+      offlinePaymentConfirmed: "Payment confirmed and inventory updated.",
       discardOrder: "Discard order",
       confirmDiscard:
         "Discard this order? It will be canceled, but external payments won't be canceled or refunded automatically.",
@@ -351,6 +355,8 @@ export const orders = defineNamespace({
     },
     actions: {
       confirmOrder: "Confirmar pedido",
+      confirmOfflinePayment: "Confirmar pago recibido",
+      offlinePaymentConfirmed: "Pago confirmado y stock actualizado.",
       discardOrder: "Descartar pedido",
       confirmDiscard:
         "¿Descartar este pedido? Quedará cancelado, pero no se cancelarán ni reembolsarán automáticamente los pagos externos.",

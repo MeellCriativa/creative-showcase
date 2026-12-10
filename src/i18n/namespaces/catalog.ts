@@ -44,6 +44,14 @@ export const catalog = defineNamespace({
       decrease: "Diminuir",
       increase: "Aumentar",
     },
+    inventory: {
+      inStock: "Em estoque",
+      readyForDelivery: "Pronta entrega",
+      lowStock: "Últimas unidades",
+      outOfStock: "Esgotado",
+      quantity: "{{count}} un.",
+      stockChanged: "A quantidade disponível mudou. Atualize o carrinho e tente novamente.",
+    },
     banner: {
       previous: "Banner anterior",
       next: "Próximo banner",
@@ -266,6 +274,14 @@ export const catalog = defineNamespace({
       decrease: "Decrease",
       increase: "Increase",
     },
+    inventory: {
+      inStock: "In stock",
+      readyForDelivery: "Ready for dispatch",
+      lowStock: "Only a few left",
+      outOfStock: "Out of stock",
+      quantity: "{{count}} left",
+      stockChanged: "The available quantity changed. Update your cart and try again.",
+    },
     banner: {
       previous: "Previous banner",
       next: "Next banner",
@@ -484,6 +500,14 @@ export const catalog = defineNamespace({
       priceOptionPrefix: "Precio: {{label}}",
       decrease: "Disminuir",
       increase: "Aumentar",
+    },
+    inventory: {
+      inStock: "En stock",
+      readyForDelivery: "Entrega inmediata",
+      lowStock: "Últimas unidades",
+      outOfStock: "Agotado",
+      quantity: "{{count}} uds.",
+      stockChanged: "La cantidad disponible cambió. Actualiza el carrito e inténtalo de nuevo.",
     },
     banner: {
       previous: "Banner anterior",

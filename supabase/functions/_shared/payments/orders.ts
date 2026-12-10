@@ -379,6 +379,23 @@ export async function createSecureOrder(input: SecureOrderInput): Promise<Secure
   }
 
   if (orderError || !order) {
+    const insertFailure = `${orderError?.message ?? ""} ${orderError?.details ?? ""}`;
+    if (insertFailure.includes("VC_STOCK_INSUFFICIENT")) {
+      return {
+        ok: false,
+        status: 409,
+        code: "stock_insufficient",
+        error: "A quantidade disponível mudou. Ajuste a quantidade no carrinho e tente novamente.",
+      };
+    }
+    if (insertFailure.includes("VC_PRODUCT_UNAVAILABLE")) {
+      return {
+        ok: false,
+        status: 409,
+        code: "product_unavailable",
+        error: "Um produto do pedido não está mais disponível.",
+      };
+    }
     console.error("[orders] insert", orderError?.message);
     return {
       ok: false,

@@ -414,6 +414,12 @@ export function refreshPayment(transactionId: string) {
   });
 }
 
+export function confirmOfflineOrderPayment(orderId: string) {
+  return call<{ order_id: string; payment_status: string }>("confirm_offline_payment", {
+    body: { order_id: orderId },
+  });
+}
+
 export const PROVIDER_LABELS: Record<PaymentProviderKey, string> = {
   paypal: "PayPal",
   mercadopago: "Mercado Pago",

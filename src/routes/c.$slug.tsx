@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import { supabase, getSupabaseError } from "@/integrations/supabase/client";
 import { CartIcon } from "@/components/CartIcons";
 import { CurrencyPicker } from "@/components/CurrencyPicker";
+import { InventoryStatusBadge } from "@/components/InventoryStatusBadge";
 import { PublicLegalFooter } from "@/components/PublicLegalFooter";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -78,6 +79,7 @@ import {
   resolveAffiliateAttribution,
 } from "@/lib/affiliateAttribution";
 import { notifySellerAboutOrder } from "@/lib/sellerNotifications";
+import type { PublicProductInventory } from "@/lib/inventory";
 import { SITE_OG_IMAGE, SITE_OG_IMAGE_ALT, SITE_URL } from "@/lib/site";
 import { getShippingAvailability, quoteShipping } from "@/lib/shipping";
 import {
@@ -110,6 +112,10 @@ function isAffiliateAttributionColumnMissing(error: unknown): boolean {
     (value?.code === "42703" || value?.code === "PGRST204") &&
     /affiliate_(ref|click_id)/i.test(message)
   );
+}
+
+function canPurchaseProduct(product: Product): boolean {
+  return product.available && (product.inventory?.can_purchase ?? true);
 }
 
 export const Route = createFileRoute("/c/$slug")({
@@ -586,20 +592,38 @@ function PublicCatalog() {
           .order("position")
           .order("created_at");
       };
-      const [{ data: categories }, { data: products }, { data: banners }] = await Promise.all([
+      const [
+        { data: categories },
+        { data: products },
+        { data: banners },
+        inventoryResult,
+      ] = await Promise.all([
         supabase.from("categories").select("*").eq("catalog_id", catalogId).order("position"),
         fetchProducts(),
         supabase.from("banners").select("*").eq("catalog_id", catalogId).order("position"),
+        supabase.rpc("get_public_product_inventory", { p_catalog_id: catalogId }),
       ]);
+      if (inventoryResult.error) {
+        console.warn("[catalog] estoque público indisponível:", inventoryResult.error.message);
+      }
+      const inventoryByProduct = new Map(
+        ((inventoryResult.data ?? []) as PublicProductInventory[]).map((row) => [
+          row.product_id,
+          row,
+        ]),
+      );
       return {
         catalog: catalog as unknown as Catalog,
         categories: (categories ?? []) as Category[],
-        products: (products ?? []) as unknown as Product[],
+        products: ((products ?? []) as unknown as Product[]).map((product) => ({
+          ...product,
+          inventory: inventoryByProduct.get(product.id) ?? null,
+        })),
         banners: (banners ?? []) as Banner[],
       };
     },
     retry: 1,
-    staleTime: 30_000,
+    staleTime: 15_000,
   });
 
   const catalog = data?.catalog;
@@ -1077,7 +1101,7 @@ function PublicCatalog() {
       };
 
       /** Gravação direta (comportamento anterior à etapa 2). */
-      const insertOrderDirectly = async (): Promise<boolean> => {
+      const insertOrderDirectly = async (): Promise<"registered" | "stock_blocked" | "failed"> => {
         const directOrder: Record<string, unknown> = {
           catalog_id: catalog.id,
           customer_name: customerName.trim(),
@@ -1136,13 +1160,17 @@ function PublicCatalog() {
           );
         }
         if (error) {
+          if (String(error.message ?? "").includes("VC_STOCK_INSUFFICIENT")) {
+            toast.error(t("catalog.inventory.stockChanged"));
+            return "stock_blocked";
+          }
           console.error("[checkout] gravação direta do pedido falhou:", error);
-          return false;
+          return "failed";
         }
         // Não há SELECT público em orders: a função localiza o pedido recém-criado
         // pelo catálogo + nome do cliente e dispara o aviso ao vendedor.
         void notifySellerAboutOrder({ catalogId: catalog.id, customerName: customerName.trim() });
-        return true;
+        return "registered";
       };
 
       // ── Pix manual: pedido + dados de pagamento sem provedor automático ───
@@ -1225,7 +1253,7 @@ function PublicCatalog() {
             return false;
           }
           const registered = await insertOrderDirectly();
-          if (registered) {
+          if (registered === "registered") {
             const localTotal = fromMinorUnits(
               toMinorUnits(total, currency) + toMinorUnits(localShippingCost, currency),
               currency,
@@ -1235,6 +1263,7 @@ function PublicCatalog() {
             setCartOpen(false);
             return true;
           }
+          if (registered === "stock_blocked") return false;
         }
 
         /**
@@ -1636,6 +1665,11 @@ function PublicCatalog() {
               </div>
               <div className="p-2">
                 <p className="line-clamp-2 text-xs font-semibold text-foreground">{product.name}</p>
+                {product.inventory && (
+                  <div className="mt-1">
+                    <InventoryStatusBadge inventory={product.inventory} compact />
+                  </div>
+                )}
                 <p className="mt-0.5 text-xs">
                   {product.price_options && product.price_options.length > 0 ? (
                     <span
@@ -1668,12 +1702,14 @@ function PublicCatalog() {
             </button>
             <div className="px-2 pb-2">
               <button
-                disabled={!product.available}
+                disabled={!canPurchaseProduct(product)}
                 onClick={() => setSelected(product)}
                 className="btn-shimmer btn-elevated w-full rounded-lg py-1.5 text-xs font-semibold text-white disabled:opacity-50 transition-transform hover:scale-[1.02]"
                 style={{ background: loadedCatalog.primary_color ?? "#8b5cf6" }}
               >
-                {product.available ? t("catalog.product.add") : t("catalog.product.soldOut")}
+                {canPurchaseProduct(product)
+                  ? t("catalog.product.add")
+                  : t("catalog.product.soldOut")}
               </button>
             </div>
           </article>
@@ -2223,6 +2259,11 @@ function ProductSheet({
 
         <div className="flex-1 overflow-y-auto px-5 py-5">
           <h2 className="text-xl font-bold text-foreground">{product.name}</h2>
+          {product.inventory && (
+            <div className="mt-2">
+              <InventoryStatusBadge inventory={product.inventory} />
+            </div>
+          )}
           <p className="mt-1 text-lg font-bold" style={{ color: primary }}>
             {money(price)}
             {!activePriceOption && product.sale_price != null && product.sale_price > 0 && (
@@ -2374,7 +2415,7 @@ function ProductSheet({
         <div className="border-t border-border p-5">
           <button
             onClick={handleAdd}
-            disabled={!product.available}
+            disabled={!canPurchaseProduct(product)}
             className={`btn-shimmer btn-elevated w-full font-semibold disabled:opacity-50 transition-transform hover:scale-[1.02] ${
               product.checkout_enabled && checkoutConfig.buttonStyle === "outline"
                 ? "border bg-transparent rounded-2xl py-4"
@@ -2404,7 +2445,7 @@ function ProductSheet({
               borderColor: product.checkout_enabled ? checkoutConfig.buttonColor : undefined,
             }}
           >
-            {!product.available
+            {!canPurchaseProduct(product)
               ? t("catalog.product.soldOutTitle")
               : product.checkout_enabled && checkoutConfig.buttonText
                 ? `${checkoutConfig.buttonText} · ${money(price * quantity)}`

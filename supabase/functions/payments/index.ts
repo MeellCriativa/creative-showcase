@@ -72,6 +72,7 @@ import {
 } from "../_shared/payments/currencies.ts";
 import { createSecureOrder } from "../_shared/payments/orders.ts";
 import { applyOfficialSnapshot } from "../_shared/payments/webhooks.ts";
+import { deliverDigitalOrder } from "../_shared/digital_delivery.ts";
 import { clientFingerprint, enforceRateLimit } from "../_shared/payments/ratelimit.ts";
 import {
   blocksNewCharge,
@@ -92,6 +93,8 @@ import {
   type RefundFlowDeps,
   type RefundRecord,
 } from "../_shared/payments/refund-flow.ts";
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 import { resolveStoreCurrency, toMinorUnits } from "../../../src/lib/currency.ts";
 import type {
   PaymentProvider,
@@ -275,6 +278,8 @@ async function handleOwner(action: string, ctx: OwnerCtx): Promise<Response> {
       return refundAction(ctx);
     case "refresh_payment":
       return refreshPaymentAction(ctx);
+    case "confirm_offline_payment":
+      return confirmOfflinePaymentAction(ctx);
     default:
       return jsonRes({ success: false, error: "Ação desconhecida." }, 400);
   }
@@ -377,7 +382,7 @@ async function createPaymentAction(ctx: PublicCtx): Promise<Response> {
   const admin = adminClient();
   const { data: orderData } = await admin
     .from("orders")
-    .select("id, catalog_id, total, subtotal, shipping_cost, currency, payment_status, payment_provider, items, customer_name")
+    .select("id, catalog_id, total, subtotal, shipping_cost, currency, payment_status, payment_provider, payment_method, status, items, customer_name")
     .eq("id", orderId)
     .maybeSingle();
   if (!orderData) throw new HttpError(404, "Pedido não encontrado.");
@@ -391,6 +396,8 @@ async function createPaymentAction(ctx: PublicCtx): Promise<Response> {
     currency: string | null;
     payment_status: string;
     payment_provider: string | null;
+    payment_method: string | null;
+    status: string;
     items: Array<{ name: string; quantity: number; unitPrice: number }>;
     customer_name: string;
   };
@@ -403,6 +410,9 @@ async function createPaymentAction(ctx: PublicCtx): Promise<Response> {
       409,
       "Este pedido já possui pagamento aprovado ou reembolsado e não pode ser cobrado novamente.",
     );
+  }
+  if (order.status === "cancelado") {
+    throw new HttpError(409, "Este pedido foi cancelado e não pode ser cobrado.");
   }
 
   const catalog = await getCatalog(order.catalog_id);
@@ -515,8 +525,26 @@ async function createPaymentAction(ctx: PublicCtx): Promise<Response> {
     : [{
         name: `Pedido ${order.id.slice(0, 8)}`,
         quantity: 1,
-        unitPrice: Math.max(0, orderTotal - shippingAmount),
-      }];
+      unitPrice: Math.max(0, orderTotal - shippingAmount),
+    }];
+
+  // Marca o início de uma possível cobrança ANTES de chamar o provedor. Assim,
+  // o cancelamento concorrente não libera a reserva de estoque enquanto a
+  // requisição externa ainda pode resultar em pagamento aprovado.
+  const { data: paymentClaim, error: paymentClaimError } = await admin
+    .from("orders")
+    .update({ payment_provider: provider })
+    .eq("id", order.id)
+    .eq("payment_status", "pending")
+    .neq("status", "cancelado")
+    .select("id")
+    .maybeSingle();
+  if (paymentClaimError) {
+    throw new HttpError(503, "Não foi possível reservar o pedido para pagamento.");
+  }
+  if (!paymentClaim) {
+    throw new HttpError(409, "O pedido foi cancelado ou atualizado. Recarregue e tente novamente.");
+  }
 
   const result = await providerImpl.createPayment(loaded.credentials, {
     catalogId: catalog.id,
@@ -684,6 +712,52 @@ async function paymentStatusAction(ctx: PublicCtx): Promise<Response> {
       status,
     ),
     failed: ["failed", "cancelled"].includes(status),
+  });
+}
+
+async function confirmOfflinePaymentAction(ctx: OwnerCtx): Promise<Response> {
+  const orderId = String(ctx.body.order_id ?? "").trim();
+  if (!UUID_RE.test(orderId)) throw new HttpError(400, "Pedido inválido.");
+  const admin = adminClient();
+  const { data: order } = await admin
+    .from("orders")
+    .select("id,catalog_id,status,payment_status,payment_provider,payment_method")
+    .eq("id", orderId)
+    .maybeSingle();
+  if (!order || !(await getOwnedCatalog(ctx.userId, String(order.catalog_id)))) {
+    throw new HttpError(404, "Pedido não encontrado.");
+  }
+  if (order.status === "cancelado") {
+    throw new HttpError(409, "Um pedido cancelado não pode ser confirmado como pago.");
+  }
+  if (
+    order.payment_status !== "pending" ||
+    order.payment_provider ||
+    order.payment_method === "pix_manual"
+  ) {
+    throw new HttpError(409, "Este pedido não está aguardando confirmação manual de pagamento.");
+  }
+
+  const { data: confirmed, error } = await admin.rpc("confirm_offline_order_payment", {
+    p_order_id: orderId,
+    p_actor: ctx.userId,
+  });
+  if (error || !confirmed) {
+    console.error("[payments] offline payment confirmation failed", error?.message ?? orderId);
+    throw new HttpError(409, "O pagamento não pôde ser confirmado. Atualize o pedido e tente novamente.");
+  }
+  try {
+    await deliverDigitalOrder(orderId, { paymentStatus: "approved" });
+  } catch (deliveryError) {
+    console.error("[payments] buyer confirmation email failed", {
+      orderId,
+      error: deliveryError instanceof Error ? deliveryError.message : "error",
+    });
+  }
+  return jsonRes({
+    success: true,
+    order_id: orderId,
+    payment_status: "approved",
   });
 }
 

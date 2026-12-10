@@ -16,6 +16,7 @@ import {
   MessageCircle,
   Package,
   Palette,
+  PackageCheck,
   QrCode,
   Save,
   Share2,
@@ -583,6 +584,12 @@ function PainelHome() {
           icon={Package}
           title={t("panel.nav.createProduct")}
           text={t("panel.dashboard.productsText")}
+        />
+        <ShortcutLink
+          to="/painel/estoque"
+          icon={PackageCheck}
+          title={t("panel.nav.inventory")}
+          text={t("panel.dashboard.inventoryText")}
         />
         <ShortcutLink
           to="/painel/pedidos"

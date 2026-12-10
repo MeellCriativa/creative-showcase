@@ -22,6 +22,7 @@ import { Route as PainelCategoriasRouteImport } from './routes/painel.categorias
 import { Route as PainelConversorRouteImport } from './routes/painel.conversor'
 import { Route as PainelEnvioRouteImport } from './routes/painel.envio'
 import { Route as PainelEstatisticasRouteImport } from './routes/painel.estatisticas'
+import { Route as PainelEstoqueRouteImport } from './routes/painel.estoque'
 import { Route as PainelPagamentosRouteImport } from './routes/painel.pagamentos'
 import { Route as PainelPedidosRouteImport } from './routes/painel.pedidos'
 import { Route as PainelPersonalizarRouteImport } from './routes/painel.personalizar'
@@ -96,6 +97,11 @@ const PainelEstatisticasRoute = PainelEstatisticasRouteImport.update({
   path: '/estatisticas',
   getParentRoute: () => PainelRoute,
 } as any)
+const PainelEstoqueRoute = PainelEstoqueRouteImport.update({
+  id: '/estoque',
+  path: '/estoque',
+  getParentRoute: () => PainelRoute,
+} as any)
 const PainelPagamentosRoute = PainelPagamentosRouteImport.update({
   id: '/pagamentos',
   path: '/pagamentos',
@@ -150,6 +156,7 @@ export interface FileRoutesByFullPath {
   '/painel/conversor': typeof PainelConversorRoute
   '/painel/envio': typeof PainelEnvioRoute
   '/painel/estatisticas': typeof PainelEstatisticasRoute
+  '/painel/estoque': typeof PainelEstoqueRoute
   '/painel/pagamentos': typeof PainelPagamentosRoute
   '/painel/pedidos': typeof PainelPedidosRoute
   '/painel/personalizar': typeof PainelPersonalizarRoute
@@ -172,6 +179,7 @@ export interface FileRoutesByTo {
   '/painel/conversor': typeof PainelConversorRoute
   '/painel/envio': typeof PainelEnvioRoute
   '/painel/estatisticas': typeof PainelEstatisticasRoute
+  '/painel/estoque': typeof PainelEstoqueRoute
   '/painel/pagamentos': typeof PainelPagamentosRoute
   '/painel/pedidos': typeof PainelPedidosRoute
   '/painel/personalizar': typeof PainelPersonalizarRoute
@@ -196,6 +204,7 @@ export interface FileRoutesById {
   '/painel/conversor': typeof PainelConversorRoute
   '/painel/envio': typeof PainelEnvioRoute
   '/painel/estatisticas': typeof PainelEstatisticasRoute
+  '/painel/estoque': typeof PainelEstoqueRoute
   '/painel/pagamentos': typeof PainelPagamentosRoute
   '/painel/pedidos': typeof PainelPedidosRoute
   '/painel/personalizar': typeof PainelPersonalizarRoute
@@ -221,6 +230,7 @@ export interface FileRouteTypes {
     | '/painel/conversor'
     | '/painel/envio'
     | '/painel/estatisticas'
+    | '/painel/estoque'
     | '/painel/pagamentos'
     | '/painel/pedidos'
     | '/painel/personalizar'
@@ -243,6 +253,7 @@ export interface FileRouteTypes {
     | '/painel/conversor'
     | '/painel/envio'
     | '/painel/estatisticas'
+    | '/painel/estoque'
     | '/painel/pagamentos'
     | '/painel/pedidos'
     | '/painel/personalizar'
@@ -266,6 +277,7 @@ export interface FileRouteTypes {
     | '/painel/conversor'
     | '/painel/envio'
     | '/painel/estatisticas'
+    | '/painel/estoque'
     | '/painel/pagamentos'
     | '/painel/pedidos'
     | '/painel/personalizar'
@@ -382,6 +394,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PainelEstatisticasRouteImport
       parentRoute: typeof PainelRoute
     }
+    '/painel/estoque': {
+      id: '/painel/estoque'
+      path: '/estoque'
+      fullPath: '/painel/estoque'
+      preLoaderRoute: typeof PainelEstoqueRouteImport
+      parentRoute: typeof PainelRoute
+    }
     '/painel/pagamentos': {
       id: '/painel/pagamentos'
       path: '/pagamentos'
@@ -446,6 +465,7 @@ interface PainelRouteChildren {
   PainelConversorRoute: typeof PainelConversorRoute
   PainelEnvioRoute: typeof PainelEnvioRoute
   PainelEstatisticasRoute: typeof PainelEstatisticasRoute
+  PainelEstoqueRoute: typeof PainelEstoqueRoute
   PainelPagamentosRoute: typeof PainelPagamentosRoute
   PainelPedidosRoute: typeof PainelPedidosRoute
   PainelPersonalizarRoute: typeof PainelPersonalizarRoute
@@ -461,6 +481,7 @@ const PainelRouteChildren: PainelRouteChildren = {
   PainelConversorRoute: PainelConversorRoute,
   PainelEnvioRoute: PainelEnvioRoute,
   PainelEstatisticasRoute: PainelEstatisticasRoute,
+  PainelEstoqueRoute: PainelEstoqueRoute,
   PainelPagamentosRoute: PainelPagamentosRoute,
   PainelPedidosRoute: PainelPedidosRoute,
   PainelPersonalizarRoute: PainelPersonalizarRoute,

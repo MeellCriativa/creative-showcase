@@ -1544,6 +1544,138 @@ export type Database = {
           },
         ]
       }
+      product_inventory: {
+        Row: {
+          allow_oversell: boolean
+          catalog_id: string
+          created_at: string
+          manage_stock: boolean
+          minimum_quantity: number
+          product_id: string
+          quantity_on_hand: number
+          ready_for_delivery: boolean
+          show_quantity: boolean
+          updated_at: string
+        }
+        Insert: {
+          allow_oversell?: boolean
+          catalog_id: string
+          created_at?: string
+          manage_stock?: boolean
+          minimum_quantity?: number
+          product_id: string
+          quantity_on_hand?: number
+          ready_for_delivery?: boolean
+          show_quantity?: boolean
+          updated_at?: string
+        }
+        Update: {
+          allow_oversell?: boolean
+          catalog_id?: string
+          created_at?: string
+          manage_stock?: boolean
+          minimum_quantity?: number
+          product_id?: string
+          quantity_on_hand?: number
+          ready_for_delivery?: boolean
+          show_quantity?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      order_stock_reservations: {
+        Row: {
+          backordered_quantity: number
+          catalog_id: string
+          created_at: string
+          id: number
+          order_id: string
+          product_id: string | null
+          product_name: string
+          requested_quantity: number
+          reserved_quantity: number
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          backordered_quantity?: number
+          catalog_id: string
+          created_at?: string
+          id?: number
+          order_id: string
+          product_id?: string | null
+          product_name: string
+          requested_quantity: number
+          reserved_quantity?: number
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          backordered_quantity?: number
+          catalog_id?: string
+          created_at?: string
+          id?: number
+          order_id?: string
+          product_id?: string | null
+          product_name?: string
+          requested_quantity?: number
+          reserved_quantity?: number
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      product_stock_movements: {
+        Row: {
+          catalog_id: string
+          created_at: string
+          created_by: string | null
+          delta: number
+          id: number
+          movement_type: string
+          note: string | null
+          operation_key: string
+          order_id: string | null
+          product_id: string | null
+          product_name: string
+          quantity: number
+          quantity_after: number
+          quantity_before: number
+        }
+        Insert: {
+          catalog_id: string
+          created_at?: string
+          created_by?: string | null
+          delta: number
+          id?: number
+          movement_type: string
+          note?: string | null
+          operation_key: string
+          order_id?: string | null
+          product_id?: string | null
+          product_name: string
+          quantity: number
+          quantity_after: number
+          quantity_before: number
+        }
+        Update: {
+          catalog_id?: string
+          created_at?: string
+          created_by?: string | null
+          delta?: number
+          id?: number
+          movement_type?: string
+          note?: string | null
+          operation_key?: string
+          order_id?: string | null
+          product_id?: string | null
+          product_name?: string
+          quantity?: number
+          quantity_after?: number
+          quantity_before?: number
+        }
+        Relationships: []
+      }
       products: {
         Row: {
           additional_info: string | null
@@ -1945,6 +2077,10 @@ export type Database = {
         Args: { p_actor?: string; p_order_id: string }
         Returns: boolean
       }
+      confirm_offline_order_payment: {
+        Args: { p_actor: string; p_order_id: string }
+        Returns: boolean
+      }
       finish_digital_order_email: {
         Args: {
           p_bundle_cipher?: string
@@ -1954,6 +2090,39 @@ export type Database = {
           p_order_id: string
         }
         Returns: undefined
+      }
+      get_public_product_inventory: {
+        Args: { p_catalog_id: string }
+        Returns: {
+          can_purchase: boolean
+          displayed_quantity: number | null
+          product_id: string
+          ready_for_delivery: boolean
+          status: string
+        }[]
+      }
+      save_product_inventory_settings: {
+        Args: {
+          p_allow_oversell: boolean
+          p_enabled: boolean
+          p_minimum_quantity: number
+          p_operation_id: string
+          p_product_id: string
+          p_quantity_on_hand: number
+          p_ready_for_delivery: boolean
+          p_show_quantity: boolean
+        }
+        Returns: undefined
+      }
+      adjust_product_inventory: {
+        Args: {
+          p_note: string | null
+          p_operation: string
+          p_operation_id: string
+          p_product_id: string
+          p_quantity: number
+        }
+        Returns: number
       }
     }
     Enums: {

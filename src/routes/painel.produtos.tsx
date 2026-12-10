@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowDown,
   ArrowUp,
@@ -9,6 +9,7 @@ import {
   Link2,
   Loader2,
   Palette,
+  PackageCheck,
   Pencil,
   Plus,
   Trash2,
@@ -34,6 +35,10 @@ import { normalizeDecimalInput, parseDecimalInput } from "@/lib/decimalInput";
 import { isValidExternalUrl } from "@/lib/checkoutConfig";
 import { IMAGE_WIDTHS, imageFallback, optimizedImageUrl } from "@/lib/imageUrls";
 import { buildProductCheckoutUrl } from "@/lib/productLinks";
+import {
+  saveProductInventorySettings,
+  type ProductInventory,
+} from "@/lib/inventory";
 import {
   formatFileSize,
   removeDigitalFile,
@@ -75,6 +80,12 @@ type Draft = {
   length_cm: string;
   width_cm: string;
   height_cm: string;
+  manage_stock: boolean;
+  quantity_on_hand: string;
+  minimum_quantity: string;
+  show_quantity: boolean;
+  ready_for_delivery: boolean;
+  allow_oversell: boolean;
 };
 
 const emptyDraft: Draft = {
@@ -105,6 +116,12 @@ const emptyDraft: Draft = {
   length_cm: "",
   width_cm: "",
   height_cm: "",
+  manage_stock: false,
+  quantity_on_hand: "0",
+  minimum_quantity: "0",
+  show_quantity: false,
+  ready_for_delivery: false,
+  allow_oversell: false,
 };
 
 function ProdutosPage() {
@@ -114,6 +131,19 @@ function ProdutosPage() {
   const { data: catalog } = useMyCatalog(user?.id);
   const { data: products, isLoading } = useProducts(catalog?.id);
   const { data: categories } = useCategories(catalog?.id);
+  const { data: inventoryRows } = useQuery<ProductInventory[]>({
+    queryKey: ["product-inventory", catalog?.id],
+    enabled: !!catalog?.id,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("product_inventory")
+        .select("*")
+        .eq("catalog_id", catalog!.id)
+        .order("updated_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as ProductInventory[];
+    },
+  });
   const { data: metaConn } = useMetaConnection(catalog?.id);
   const { data: metaMappings } = useMetaMappings(catalog?.id);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -122,17 +152,23 @@ function ProdutosPage() {
   const currency = resolveStoreCurrency(catalog?.currency);
   const money = (value: number) => formatMoney(value, currency);
 
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ["products", catalog?.id] });
+  const refresh = () => {
+    void queryClient.invalidateQueries({ queryKey: ["products", catalog?.id] });
+    void queryClient.invalidateQueries({ queryKey: ["product-inventory", catalog?.id] });
+  };
 
   const metaConnected =
     metaConn?.sync_status === "connected" || metaConn?.sync_status === "syncing";
   const mappingsByProduct = new Map((metaMappings ?? []).map((m) => [m.product_id, m.sync_state]));
+  const inventoryByProduct = new Map((inventoryRows ?? []).map((row) => [row.product_id, row]));
 
   if (!catalog || !user) return <EmptyCatalog />;
 
   async function remove(id: string) {
     const { error } = await supabase.from("products").delete().eq("id", id);
-    if (error) toast.error(t("products.errors.deleteFailed"));
+    if (error && String(error.message).includes("VC_STOCK_HAS_ACTIVE_RESERVATIONS")) {
+      toast.error(t("products.inventory.deleteHasReservations"));
+    } else if (error) toast.error(t("products.errors.deleteFailed"));
     else void refresh();
   }
 
@@ -178,6 +214,12 @@ function ProdutosPage() {
       length_cm: product.length_cm != null ? String(product.length_cm) : "",
       width_cm: product.width_cm != null ? String(product.width_cm) : "",
       height_cm: product.height_cm != null ? String(product.height_cm) : "",
+      manage_stock: inventoryByProduct.get(product.id)?.manage_stock ?? false,
+      quantity_on_hand: String(inventoryByProduct.get(product.id)?.quantity_on_hand ?? 0),
+      minimum_quantity: String(inventoryByProduct.get(product.id)?.minimum_quantity ?? 0),
+      show_quantity: inventoryByProduct.get(product.id)?.show_quantity ?? false,
+      ready_for_delivery: inventoryByProduct.get(product.id)?.ready_for_delivery ?? false,
+      allow_oversell: inventoryByProduct.get(product.id)?.allow_oversell ?? false,
     });
   }
 
@@ -190,12 +232,22 @@ function ProdutosPage() {
             {tp("products.count", products?.length ?? 0)}
           </p>
         </div>
-        <button
-          onClick={() => setDraft({ ...emptyDraft })}
-          className="flex shrink-0 items-center gap-1.5 rounded-2xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground"
-        >
-          <Plus className="size-4" /> {t("panel.nav.createProduct")}
-        </button>
+        <div className="flex shrink-0 gap-2">
+          <Link
+            to="/painel/estoque"
+            className="grid size-11 place-items-center rounded-2xl border border-border text-primary"
+            aria-label={t("panel.nav.inventory")}
+            title={t("panel.nav.inventory")}
+          >
+            <PackageCheck className="size-5" />
+          </Link>
+          <button
+            onClick={() => setDraft({ ...emptyDraft })}
+            className="flex items-center gap-1.5 rounded-2xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground"
+          >
+            <Plus className="size-4" /> {t("panel.nav.createProduct")}
+          </button>
+        </div>
       </header>
 
       <div className="mt-6 space-y-3">
@@ -336,6 +388,7 @@ function ProdutosPage() {
           catalogSlug={catalog.slug}
           currency={currency}
           categories={categories ?? []}
+          inventoryConfigured={!!draft.id && inventoryByProduct.has(draft.id)}
           nextPosition={products?.length ?? 0}
           onSaved={() => {
             setDraft(null);
@@ -394,6 +447,7 @@ function ProductEditor({
   currency,
   categories,
   nextPosition,
+  inventoryConfigured,
   onSaved,
 }: {
   draft: Draft;
@@ -404,6 +458,7 @@ function ProductEditor({
   currency: string;
   categories: { id: string; name: string }[];
   nextPosition: number;
+  inventoryConfigured: boolean;
   onSaved: () => void;
 }) {
   const [saving, setSaving] = useState(false);
@@ -555,16 +610,52 @@ function ProductEditor({
       width_cm: isPhysical && draft.width_cm ? Number(draft.width_cm.replace(",", ".")) : null,
       height_cm: isPhysical && draft.height_cm ? Number(draft.height_cm.replace(",", ".")) : null,
     };
-      const { error } = draft.id
+      const savedProduct = draft.id
         ? await supabase
             .from("products")
             .update(payload as any)
             .eq("id", draft.id)
-        : await supabase.from("products").insert({ ...payload, position: nextPosition } as any);
+            .select("id")
+            .single()
+        : await supabase
+            .from("products")
+            .insert({ ...payload, position: nextPosition } as any)
+            .select("id")
+            .single();
+      const { data: saved, error } = savedProduct;
       if (error) {
         console.error("[produtos] falha ao salvar:", error);
         toast.error(t("products.errors.saveFailed"));
         return;
+      }
+      const productId = String(saved?.id ?? draft.id ?? "");
+      if (productId && (draft.manage_stock || inventoryConfigured)) {
+        const quantity = Number(draft.quantity_on_hand);
+        const minimum = Number(draft.minimum_quantity);
+        if (
+          !Number.isInteger(quantity) ||
+          quantity < 0 ||
+          !Number.isInteger(minimum) ||
+          minimum < 0
+        ) {
+          toast.error(t("products.inventory.invalidQuantity"));
+          return;
+        }
+        const inventoryResult = await saveProductInventorySettings({
+          productId,
+          enabled: draft.manage_stock,
+          quantityOnHand: quantity,
+          minimumQuantity: minimum,
+          showQuantity: draft.show_quantity,
+          readyForDelivery: draft.ready_for_delivery,
+          allowOversell: draft.allow_oversell,
+          operationId: crypto.randomUUID(),
+        });
+        if (inventoryResult.error) {
+          console.error("[produtos] falha ao salvar estoque:", inventoryResult.error);
+          toast.error(`${t("products.inventory.saveFailed")} ${inventoryResult.error}`);
+          return;
+        }
       }
       toast.success(t("products.saved"));
       onSaved();
@@ -604,6 +695,7 @@ function ProductEditor({
                 value={draft.images}
                 onChange={(v) => set("images", v)}
                 max={30}
+                purpose="product"
                 label={t("products.editor.photo")}
               />
             </div>
@@ -848,6 +940,71 @@ function ProductEditor({
                 {t("products.editor.digital")}
               </button>
             </div>
+          </div>
+
+          <div className="space-y-3 rounded-2xl border border-border p-4">
+            <div>
+              <p className="text-sm font-semibold text-foreground">
+                {t("products.inventory.title")}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {t("products.inventory.optionalHint")}
+              </p>
+            </div>
+            <Toggle
+              label={t("products.inventory.manageStock")}
+              checked={draft.manage_stock}
+              onChange={(v) => set("manage_stock", v)}
+            />
+            {draft.manage_stock && (
+              <>
+                <div className="grid grid-cols-2 gap-3">
+                  <label className="block">
+                    <span className="mb-1 block text-xs font-semibold text-foreground">
+                      {t("products.inventory.quantity")}
+                    </span>
+                    <input
+                      type="number"
+                      min={0}
+                      step={1}
+                      inputMode="numeric"
+                      value={draft.quantity_on_hand}
+                      onChange={(e) => set("quantity_on_hand", e.target.value)}
+                      className="input-base"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="mb-1 block text-xs font-semibold text-foreground">
+                      {t("products.inventory.minimum")}
+                    </span>
+                    <input
+                      type="number"
+                      min={0}
+                      step={1}
+                      inputMode="numeric"
+                      value={draft.minimum_quantity}
+                      onChange={(e) => set("minimum_quantity", e.target.value)}
+                      className="input-base"
+                    />
+                  </label>
+                </div>
+                <Toggle
+                  label={t("products.inventory.showQuantity")}
+                  checked={draft.show_quantity}
+                  onChange={(v) => set("show_quantity", v)}
+                />
+                <Toggle
+                  label={t("products.inventory.readyForDelivery")}
+                  checked={draft.ready_for_delivery}
+                  onChange={(v) => set("ready_for_delivery", v)}
+                />
+                <Toggle
+                  label={t("products.inventory.allowOversell")}
+                  checked={draft.allow_oversell}
+                  onChange={(v) => set("allow_oversell", v)}
+                />
+              </>
+            )}
           </div>
 
           {draft.product_type === "digital" && (

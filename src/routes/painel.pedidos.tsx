@@ -18,6 +18,7 @@ import {
 import type { DigitalDelivery } from "@/lib/catalog";
 import { meApi } from "@/lib/shipping";
 import { confirmPixPayment, discardOrderRequest } from "@/lib/pixManual";
+import { confirmOfflineOrderPayment } from "@/lib/payments";
 import { OrderPushOptIn } from "@/components/OrderPushOptIn";
 import { getAffiliateOrderIdentities, type AffiliateOrderIdentity } from "@/lib/affiliateOrders";
 import { EmptyCatalog } from "./painel.categorias";
@@ -371,7 +372,9 @@ function OrderCard({
   const formattedTime = formatDateTime(dt, { hour: "2-digit", minute: "2-digit" });
   const [meBusy, setMeBusy] = useState<string | null>(null);
   const [deliveryBusy, setDeliveryBusy] = useState<string | null>(null);
-  const [orderActionBusy, setOrderActionBusy] = useState<"confirm" | "discard" | null>(null);
+  const [orderActionBusy, setOrderActionBusy] = useState<
+    "confirm" | "discard" | "payment" | null
+  >(null);
   const [testBusy, setTestBusy] = useState(false);
   const cardQueryClient = useQueryClient();
 
@@ -459,6 +462,11 @@ function OrderCard({
     order.payment_method === "pix_manual" &&
     order.payment_status === "pending" &&
     order.status !== "cancelado";
+  const pendingOfflinePayment =
+    order.payment_status === "pending" &&
+    !order.payment_provider &&
+    order.payment_method !== "pix_manual" &&
+    order.status !== "cancelado";
   const showDecisionActions = order.status === "novo" || pendingManualPix;
   const pixStatusClass =
     order.payment_status === "approved"
@@ -495,6 +503,27 @@ function OrderCard({
     setOrderActionBusy("discard");
     try {
       await onDiscardOrder(order.id);
+    } catch {
+      toast.error(t("orders.updateError"));
+    } finally {
+      setOrderActionBusy(null);
+    }
+  }
+
+  async function confirmOfflinePayment() {
+    if (orderActionBusy) return;
+    setOrderActionBusy("payment");
+    try {
+      const result = await confirmOfflineOrderPayment(order.id);
+      if (!result.success) {
+        toast.error(String(result.error ?? t("orders.updateError")));
+        return;
+      }
+      toast.success(t("orders.actions.offlinePaymentConfirmed"));
+      await Promise.all([
+        cardQueryClient.invalidateQueries({ queryKey: ["orders", order.catalog_id] }),
+        cardQueryClient.invalidateQueries({ queryKey: ["digital-deliveries", order.catalog_id] }),
+      ]);
     } catch {
       toast.error(t("orders.updateError"));
     } finally {
@@ -970,6 +999,18 @@ function OrderCard({
           </select>
         </div>
       ) : null}
+
+      {pendingOfflinePayment && (
+        <button
+          type="button"
+          disabled={orderActionBusy !== null}
+          onClick={() => void confirmOfflinePayment()}
+          className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2.5 text-sm font-semibold text-emerald-800 disabled:opacity-50"
+        >
+          {orderActionBusy === "payment" && <Loader2 className="size-4 animate-spin" />}
+          {t("orders.actions.confirmOfflinePayment")}
+        </button>
+      )}
 
       <div className="mt-2 flex flex-wrap gap-2">
         <button
