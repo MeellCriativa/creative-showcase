@@ -1848,7 +1848,7 @@ function PublicCatalog() {
           )}
           target="_blank"
           rel="noopener noreferrer"
-          className="whatsapp-float fixed bottom-6 right-6 z-40 grid size-14 place-items-center rounded-full text-white shadow-lg transition-transform hover:scale-110 active:scale-95"
+          className="whatsapp-float fixed right-4 top-16 z-40 grid size-14 place-items-center rounded-full text-white shadow-lg transition-transform hover:scale-110 active:scale-95"
           style={{ background: whatsappColor }}
           aria-label={t("catalog.whatsapp.contactStore")}
         >
@@ -3881,7 +3881,7 @@ function WelcomePage({
           )}
           target="_blank"
           rel="noopener noreferrer"
-          className="whatsapp-float fixed bottom-6 right-6 z-40 grid size-14 place-items-center rounded-full text-white shadow-lg transition-transform hover:scale-110 active:scale-95"
+          className="whatsapp-float fixed right-4 top-16 z-40 grid size-14 place-items-center rounded-full text-white shadow-lg transition-transform hover:scale-110 active:scale-95"
           style={{ background: whatsappColor }}
           aria-label={t("catalog.whatsapp.contactStore")}
         >
