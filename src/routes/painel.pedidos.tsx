@@ -189,6 +189,19 @@ function PedidosPage() {
   }
   const revenueEntries = [...revenueByCurrency.entries()].sort((a, b) => b[1] - a[1]);
 
+  /** Vendas de hoje por moeda, com a mesma regra do faturamento total. */
+  const todayRevenueByCurrency = new Map<string, number>();
+  for (const order of orders ?? []) {
+    if (!isToday(order.created_at) || order.status === "cancelado") continue;
+    const code = resolveOrderCurrency(order.currency);
+    todayRevenueByCurrency.set(code, (todayRevenueByCurrency.get(code) ?? 0) + (order.total ?? 0));
+  }
+  const todaySales =
+    [...todayRevenueByCurrency.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .map(([code, value]) => formatMoney(value, code))
+      .join(" · ") || formatMoney(0, storeCurrency);
+
   async function updateStatus(orderId: string, status: string): Promise<boolean> {
     const { error } = await supabase.from("orders").update({ status }).eq("id", orderId);
     if (error) {
@@ -264,7 +277,7 @@ function PedidosPage() {
       )}
 
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatCard label={t("orders.stats.today")} value={String(todayCount)} />
+        <StatCard label={t("orders.stats.today")} value={String(todayCount)} caption={todaySales} />
         <StatCard label={t("orders.stats.pending")} value={String(pendingCount)} />
         <StatCard label={t("orders.stats.finished")} value={String(finishedCount)} />
         {revenueEntries.length === 0 ? (
@@ -336,11 +349,12 @@ function PedidosPage() {
   );
 }
 
-function StatCard({ label, value }: { label: string; value: string }) {
+function StatCard({ label, value, caption }: { label: string; value: string; caption?: string }) {
   return (
     <div className="rounded-2xl border border-border bg-card p-4">
       <p className="text-xs text-muted-foreground">{label}</p>
       <p className="mt-1 text-xl font-bold text-foreground">{value}</p>
+      {caption && <p className="mt-0.5 truncate text-xs font-medium text-muted-foreground">{caption}</p>}
     </div>
   );
 }
