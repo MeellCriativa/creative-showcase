@@ -151,6 +151,8 @@ export type Database = {
           user_id: string
           whatsapp: string | null
           whatsapp_button_color: string | null
+          whatsapp_button_position_x: number | null
+          whatsapp_button_position_y: number | null
           whatsapp_welcome_message: string | null
         }
         Insert: {
@@ -198,6 +200,8 @@ export type Database = {
           user_id: string
           whatsapp?: string | null
           whatsapp_button_color?: string | null
+          whatsapp_button_position_x?: number | null
+          whatsapp_button_position_y?: number | null
           whatsapp_welcome_message?: string | null
         }
         Update: {
@@ -245,6 +249,8 @@ export type Database = {
           user_id?: string
           whatsapp?: string | null
           whatsapp_button_color?: string | null
+          whatsapp_button_position_x?: number | null
+          whatsapp_button_position_y?: number | null
           whatsapp_welcome_message?: string | null
         }
         Relationships: []
@@ -1968,6 +1974,8 @@ export type Database = {
           user_id: string | null
           whatsapp: string | null
           whatsapp_button_color: string | null
+          whatsapp_button_position_x: number | null
+          whatsapp_button_position_y: number | null
         }
         Insert: {
           accent_color?: string | null
@@ -2002,6 +2010,8 @@ export type Database = {
           user_id?: string | null
           whatsapp?: string | null
           whatsapp_button_color?: string | null
+          whatsapp_button_position_x?: number | null
+          whatsapp_button_position_y?: number | null
         }
         Update: {
           accent_color?: string | null
@@ -2036,6 +2046,8 @@ export type Database = {
           user_id?: string | null
           whatsapp?: string | null
           whatsapp_button_color?: string | null
+          whatsapp_button_position_x?: number | null
+          whatsapp_button_position_y?: number | null
         }
         Relationships: []
       }

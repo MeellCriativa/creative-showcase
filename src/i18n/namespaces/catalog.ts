@@ -209,6 +209,9 @@ export const catalog = defineNamespace({
     whatsapp: {
       helloStore: "Olá! Vim pelo catálogo {{store}}",
       contactStore: "Falar no WhatsApp",
+      dragToPlace: "Arraste para posicionar o botão nesta vitrine",
+      positionSaved: "Posição do WhatsApp salva nesta vitrine.",
+      positionSaveError: "Não foi possível salvar a posição do WhatsApp.",
       customerLabel: "Cliente",
       phoneLabel: "Tel",
       noteLabel: "Obs",
@@ -436,6 +439,9 @@ export const catalog = defineNamespace({
     whatsapp: {
       helloStore: "Hi! I came from the {{store}} catalog",
       contactStore: "Chat on WhatsApp",
+      dragToPlace: "Drag to position the button on this storefront",
+      positionSaved: "WhatsApp button position saved for this storefront.",
+      positionSaveError: "Could not save the WhatsApp button position.",
       customerLabel: "Customer",
       phoneLabel: "Phone",
       noteLabel: "Note",
@@ -666,6 +672,9 @@ export const catalog = defineNamespace({
     whatsapp: {
       helloStore: "¡Hola! Vengo del catálogo {{store}}",
       contactStore: "Hablar por WhatsApp",
+      dragToPlace: "Arrastra para colocar el botón en esta tienda",
+      positionSaved: "Posición del botón de WhatsApp guardada en esta tienda.",
+      positionSaveError: "No se pudo guardar la posición del botón de WhatsApp.",
       customerLabel: "Cliente",
       phoneLabel: "Tel",
       noteLabel: "Obs",
