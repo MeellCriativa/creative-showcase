@@ -48,12 +48,27 @@ test("migration publica apenas as duas coordenadas visuais na view", () => {
   assert.match(sql, /grant select on public\.catalogs_public to anon, authenticated/i);
 });
 
-test("somente o dono arrasta e salva a posição vinculada à própria vitrine", () => {
+test("somente o dono (ou o link do painel) arrasta e salva a posição da própria vitrine", () => {
   const component = read("src/components/DraggableWhatsappButton.tsx");
-  assert.match(component, /if \(!isOwner \|\| event\.button !== 0\) return/);
+  assert.match(component, /const editable = isOwner \|\| forceEditable/);
+  assert.match(component, /if \(!editable \|\| event\.button !== 0\) return/);
   assert.match(component, /\.update\(\{[\s\S]*whatsapp_button_position_x:[\s\S]*whatsapp_button_position_y:/);
   assert.match(component, /\.eq\("id", catalogId\)/);
   assert.match(component, /touch-none cursor-grab/);
+});
+
+test("link não dispara arraste nativo no desktop", () => {
+  const component = read("src/components/DraggableWhatsappButton.tsx");
+  assert.match(component, /draggable=\{false\}/);
+  assert.match(component, /onDragStart=\{\(event\) => event\.preventDefault\(\)\}/);
+});
+
+test("painel abre a vitrine com edição de posição habilitada", () => {
+  const panel = read("src/routes/painel.index.tsx");
+  const route = read("src/routes/c.$slug.tsx");
+  assert.match(panel, /\/c\/\$\{catalog\.slug\}\?wa_edit=1/);
+  assert.match(route, /new URLSearchParams\(window\.location\.search\)\.get\("wa_edit"\) === "1"/);
+  assert.equal((route.match(/forceEditable=\{waEditMode\}/g) ?? []).length, 2);
 });
 
 test("botão aparece nas duas telas públicas e persiste posição por catálogo", () => {

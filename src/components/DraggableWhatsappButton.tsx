@@ -14,6 +14,8 @@ import {
 type DraggableWhatsappButtonProps = {
   catalogId: string;
   isOwner: boolean;
+  /** modo aberto pelo painel: libera o arraste mesmo se a sessão não for reconhecida */
+  forceEditable?: boolean;
   phone: string;
   storeName: string;
   color: string;
@@ -39,6 +41,7 @@ function validSavedPosition(x: number | null, y: number | null): NormalizedButto
 export function DraggableWhatsappButton({
   catalogId,
   isOwner,
+  forceEditable = false,
   phone,
   storeName,
   color,
@@ -46,6 +49,7 @@ export function DraggableWhatsappButton({
   positionY,
 }: DraggableWhatsappButtonProps) {
   const { t } = useI18n();
+  const editable = isOwner || forceEditable;
   const anchorRef = useRef<HTMLAnchorElement>(null);
   const dragRef = useRef<DragState | null>(null);
   const savedPositionRef = useRef(validSavedPosition(positionX, positionY));
@@ -84,7 +88,7 @@ export function DraggableWhatsappButton({
   };
 
   function onPointerDown(event: PointerEvent<HTMLAnchorElement>) {
-    if (!isOwner || event.button !== 0) return;
+    if (!editable || event.button !== 0) return;
     const rect = event.currentTarget.getBoundingClientRect();
     dragRef.current = {
       pointerId: event.pointerId,
@@ -99,7 +103,7 @@ export function DraggableWhatsappButton({
 
   function onPointerMove(event: PointerEvent<HTMLAnchorElement>) {
     const drag = dragRef.current;
-    if (!isOwner || !drag || drag.pointerId !== event.pointerId) return;
+    if (!editable || !drag || drag.pointerId !== event.pointerId) return;
 
     const deltaX = event.clientX - drag.startX;
     const deltaY = event.clientY - drag.startY;
@@ -169,14 +173,16 @@ export function DraggableWhatsappButton({
       href={whatsappLink(phone, t("catalog.whatsapp.helloStore", { store: storeName }))}
       target="_blank"
       rel="noopener noreferrer"
+      draggable={false}
+      onDragStart={(event) => event.preventDefault()}
       className={`whatsapp-float fixed z-50 grid size-14 place-items-center rounded-full text-white shadow-lg transition-transform hover:scale-110 active:scale-95 ${
         pixelPosition ? "" : "right-4 top-16"
-      } ${isOwner ? "touch-none cursor-grab active:cursor-grabbing" : ""} ${
+      } ${editable ? "touch-none cursor-grab active:cursor-grabbing" : ""} ${
         isDragging ? "scale-110" : ""
       }`}
       style={buttonStyle}
       aria-label={t("catalog.whatsapp.contactStore")}
-      title={isOwner ? t("catalog.whatsapp.dragToPlace") : t("catalog.whatsapp.contactStore")}
+      title={editable ? t("catalog.whatsapp.dragToPlace") : t("catalog.whatsapp.contactStore")}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={(event) => void finishDrag(event)}

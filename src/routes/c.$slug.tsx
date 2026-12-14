@@ -1400,6 +1400,10 @@ function PublicCatalog() {
   const bgColor = loadedCatalog.background_color ?? "#FFFFFF";
   const whatsappColor = loadedCatalog.whatsapp_button_color ?? "#8b5cf6";
   const isOwner = user && user.id === loadedCatalog.user_id;
+  /** Link aberto pelo painel ("Editar posição do WhatsApp"). */
+  const waEditMode =
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("wa_edit") === "1";
   const catalogHasPhysical = (data?.products ?? []).some((p) => p.product_type !== "digital");
   const configuredDeliveryMethods: string[] = Array.isArray(loadedCatalog.delivery_methods)
     ? loadedCatalog.delivery_methods
@@ -1438,6 +1442,7 @@ function PublicCatalog() {
         <WelcomePage
           catalog={loadedCatalog}
           isOwner={!!isOwner}
+          forceEditable={waEditMode}
           theme={theme}
           logoSizeClass={logoSizeClass}
           logoJustify={logoJustify}
@@ -1846,6 +1851,7 @@ function PublicCatalog() {
         <DraggableWhatsappButton
           catalogId={loadedCatalog.id}
           isOwner={!!isOwner}
+          forceEditable={waEditMode}
           phone={loadedCatalog.whatsapp}
           storeName={loadedCatalog.store_name}
           color={whatsappColor}
@@ -3575,6 +3581,7 @@ function CartSheet({
 function WelcomePage({
   catalog,
   isOwner,
+  forceEditable = false,
   theme,
   logoSizeClass,
   logoJustify,
@@ -3582,6 +3589,7 @@ function WelcomePage({
 }: {
   catalog: Catalog;
   isOwner: boolean;
+  forceEditable?: boolean;
   theme: React.CSSProperties;
   logoSizeClass: string;
   logoJustify: string;
@@ -3875,6 +3883,7 @@ function WelcomePage({
         <DraggableWhatsappButton
           catalogId={catalog.id}
           isOwner={isOwner}
+          forceEditable={forceEditable}
           phone={catalog.whatsapp}
           storeName={catalog.store_name}
           color={whatsappColor}

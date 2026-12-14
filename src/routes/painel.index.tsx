@@ -14,6 +14,7 @@ import {
   Loader2,
   LogOut,
   MessageCircle,
+  Move,
   Package,
   Palette,
   PackageCheck,
@@ -560,6 +561,15 @@ function PainelHome() {
             {t("common.save")}
           </button>
         </div>
+        <a
+          href={`/c/${catalog.slug}?wa_edit=1`}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 py-3 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+        >
+          <Move className="size-4 shrink-0" />
+          {t("panel.dashboard.editWhatsappPosition")}
+        </a>
       </section>
 
       <div className="mt-4 grid grid-cols-2 gap-3">
