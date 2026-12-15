@@ -1,5 +1,7 @@
 /** Códigos curtos das lojas (/s/CODIGO). */
 
+import { SITE_URL } from "./site.ts";
+
 export const SHORT_CODE_MIN = 3;
 export const SHORT_CODE_MAX = 24;
 
@@ -40,9 +42,6 @@ export function isValidShortCode(code: string): boolean {
 }
 
 export function shortLinkUrl(code: string, origin?: string): string {
-  const base = (origin ?? (typeof window !== "undefined" ? window.location.origin : "")).replace(
-    /\/+$/,
-    "",
-  );
+  const base = (origin ?? SITE_URL).replace(/\/+$/, "");
   return `${base}/s/${code}`;
 }

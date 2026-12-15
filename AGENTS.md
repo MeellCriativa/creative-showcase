@@ -13,7 +13,7 @@
 
 ## Objective
 - Mobile-first catalog platform: sellers create catalogs, buyers order via WhatsApp
-- Deployed on Cloudflare Workers at `https://vitrine.meellcriativa.workers.dev` (worker `vitrine`, account `meellcriativa`)
+- Canonical production URL: `https://vitrinecriativa.link`; legacy `https://vitrine.meellcriativa.workers.dev` remains active and redirects public catalog URLs. Both serve Worker `vitrine` from separate accounts; see `docs/custom-domain-deployment.md`.
 
 ## Important Details
 - Repo owner: MeellCriativa; pushes via `agendacreator-pro` collaborator
@@ -22,7 +22,7 @@
 - Tech stack: TanStack Start (React 19 + Vite), TypeScript, Tailwind 4, shadcn/ui, Supabase, Nitro with cloudflare-module preset
 - Supabase project `wdcufpvlbisnqtvmbyso` â€” URL `https://wdcufpvlbisnqtvmbyso.supabase.co`; anon + service-role keys in `.env`
 - Build: `npm run build` (Vite reads `VITE_SUPABASE_URL`/`VITE_SUPABASE_PUBLISHABLE_KEY` from `.env` automatically). **NEVER set these env vars manually on the command line** â€” a transposed-character typo in the anon key (`xr`â†’`rx`, pos 191-192) baked into the deployed bundle caused 401 "Invalid API key" on ALL browser data fetches â†’ public vitrine didn't load (stuck spinner; fixed by rebuilding from `.env`, commit `04acaeaf` worker). If you must override, read from `.env`: `$env:VITE_SUPABASE_PUBLISHABLE_KEY=([regex]::Match((Get-Content .env -Raw),'VITE_SUPABASE_PUBLISHABLE_KEY\s*=\s*"([^"]+)"','Singleline').Groups[1].Value -replace '\s','')`
-- Deploy frontend: `cd .output && npx wrangler deploy --name vitrine`
+- Deploy frontend to both production Workers: `powershell -ExecutionPolicy Bypass -File scripts/deploy-production-workers.ps1`
 - Supabase CLI logged in (verified `supabase projects list`); Edge Functions deployed
 - User runs SQL manually in Supabase SQL Editor (small blocks; Node.removeChild browser bug)
 - PowerShell: cannot use `&&`; use `; if ($?)`; no `head` â€” use `Select-Object -First N`

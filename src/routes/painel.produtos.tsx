@@ -35,6 +35,7 @@ import { normalizeDecimalInput, parseDecimalInput } from "@/lib/decimalInput";
 import { isValidExternalUrl } from "@/lib/checkoutConfig";
 import { IMAGE_WIDTHS, imageFallback, optimizedImageUrl } from "@/lib/imageUrls";
 import { buildProductCheckoutUrl } from "@/lib/productLinks";
+import { SITE_URL } from "@/lib/site";
 import {
   saveProductInventorySettings,
   type ProductInventory,
@@ -475,7 +476,7 @@ function ProductEditor({
   const checkoutLink = (priceOptionId?: string) =>
     draft.id
       ? buildProductCheckoutUrl(
-          typeof window === "undefined" ? "" : window.location.origin,
+          SITE_URL,
           catalogSlug,
           draft.id,
           priceOptionId,

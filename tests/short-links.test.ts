@@ -22,6 +22,7 @@ test("código curto é normalizado e editável pelo lojista", () => {
 test("link curto usa o prefixo /s/", () => {
   assert.equal(shortLinkUrl("ana", "https://vitrine.test"), "https://vitrine.test/s/ana");
   assert.equal(shortLinkUrl("ana", "https://vitrine.test/"), "https://vitrine.test/s/ana");
+  assert.equal(shortLinkUrl("ana"), "https://vitrinecriativa.link/s/ana");
 });
 
 test("WhatsApp usa o número da loja com DDD e a mensagem opcional", () => {

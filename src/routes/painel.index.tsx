@@ -37,6 +37,7 @@ import {
 } from "@/lib/catalog";
 import { resolveStoreCurrency } from "@/lib/currency";
 import { IMAGE_WIDTHS, imageFallback, optimizedImageUrl } from "@/lib/imageUrls";
+import { SITE_URL } from "@/lib/site";
 import { useI18n } from "@/i18n";
 
 export const Route = createFileRoute("/painel/")({
@@ -202,14 +203,10 @@ function PainelHome() {
   }
 
   const currentSlug = slugify(slug) || catalog.slug;
-  const link =
-    typeof window !== "undefined" ? `${window.location.origin}/c/${currentSlug}` : `/c/${currentSlug}`;
+  const link = `${SITE_URL}/c/${currentSlug}`;
   // O botão "Abrir link" deve abrir sempre o endereço já salvo, não o rascunho
   // que ainda não foi gravado no campo "Editar link da loja".
-  const savedLink =
-    typeof window !== "undefined"
-      ? `${window.location.origin}/c/${catalog.slug}`
-      : `/c/${catalog.slug}`;
+  const savedLink = `${SITE_URL}/c/${catalog.slug}`;
   const message = t("panel.dashboard.shareMessage", { link });
 
   const plan = catalog.plan ?? "free";

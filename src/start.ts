@@ -2,6 +2,13 @@ import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/r
 
 import { renderErrorPage } from "./lib/error-page";
 import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
+import { canonicalPublicRedirect } from "@/lib/canonical-domain";
+
+const canonicalDomainMiddleware = createMiddleware().server(async ({ next, request }) => {
+  const destination = canonicalPublicRedirect(request.url, request.method);
+  if (destination) return Response.redirect(destination, 301);
+  return next();
+});
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
   try {
@@ -27,5 +34,5 @@ const csrfMiddleware = createCsrfMiddleware({
 
 export const startInstance = createStart(() => ({
   functionMiddleware: [attachSupabaseAuth],
-  requestMiddleware: [errorMiddleware, csrfMiddleware],
+  requestMiddleware: [canonicalDomainMiddleware, errorMiddleware, csrfMiddleware],
 }));
