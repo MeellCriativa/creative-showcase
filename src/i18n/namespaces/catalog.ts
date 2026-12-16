@@ -130,6 +130,11 @@ export const catalog = defineNamespace({
       payWithStore: "Combinar com a loja",
       payWithStoreHint: "Pedido enviado pelo WhatsApp",
       payOnlineIn: "Pagamento online em {{currency}}",
+      mercadoPagoPixOrCard: "Mercado Pago — Pix ou cartão de crédito",
+      whatsappPaymentHelp: "Tirar dúvidas pelo WhatsApp",
+      whatsappPaymentHelpHint:
+        "Enviaremos o resumo do carrinho; este botão não registra nem cobra o pedido.",
+      whatsappShippingPending: "Frete ainda não calculado; o total pode mudar.",
       paymentNotice:
         "O pagamento é confirmado automaticamente pelo provedor. Você será levado para a página segura do provedor para concluir.",
       openingPayment: "Abrindo pagamento...",
@@ -215,6 +220,10 @@ export const catalog = defineNamespace({
       customerLabel: "Cliente",
       phoneLabel: "Tel",
       noteLabel: "Obs",
+      paymentHelpIntro:
+        "Olá! Estou no checkout de {{store}} e gostaria de tirar uma dúvida sobre este carrinho antes de pagar:",
+      paymentHelpClosing:
+        "Ainda não finalizei o pagamento. Pode me ajudar, por favor? 💜",
       localDeliveryEta: "Combino a data com você",
       message: {
         intro: "Olá! Gostaria de fazer este pedido pelo seu catálogo:",
@@ -363,6 +372,11 @@ export const catalog = defineNamespace({
       payWithStore: "Arrange with the store",
       payWithStoreHint: "Order sent on WhatsApp",
       payOnlineIn: "Online payment in {{currency}}",
+      mercadoPagoPixOrCard: "Mercado Pago — Pix or credit card",
+      whatsappPaymentHelp: "Ask a question on WhatsApp",
+      whatsappPaymentHelpHint:
+        "We'll send the cart summary; this won't place or charge the order.",
+      whatsappShippingPending: "Shipping hasn't been calculated yet; the total may change.",
       paymentNotice:
         "The payment is confirmed automatically by the provider. You'll be taken to the provider's secure page to finish.",
       openingPayment: "Opening payment...",
@@ -445,6 +459,9 @@ export const catalog = defineNamespace({
       customerLabel: "Customer",
       phoneLabel: "Phone",
       noteLabel: "Note",
+      paymentHelpIntro:
+        "Hi! I'm checking out from {{store}} and have a question about this cart before paying:",
+      paymentHelpClosing: "I haven't completed payment yet. Could you help me, please? 💜",
       localDeliveryEta: "We'll arrange the date with you",
       message: {
         intro: "Hello! I'd like to place this order from your catalog:",
@@ -593,6 +610,11 @@ export const catalog = defineNamespace({
       payWithStore: "Coordinar con la tienda",
       payWithStoreHint: "Pedido enviado por WhatsApp",
       payOnlineIn: "Pago en línea en {{currency}}",
+      mercadoPagoPixOrCard: "Mercado Pago — Pix o tarjeta de crédito",
+      whatsappPaymentHelp: "Consultar por WhatsApp",
+      whatsappPaymentHelpHint:
+        "Enviaremos el resumen del carrito; este botón no registra ni cobra el pedido.",
+      whatsappShippingPending: "El envío aún no se calculó; el total puede cambiar.",
       paymentNotice:
         "El pago se confirma automáticamente por el proveedor. Te llevaremos a la página segura del proveedor para finalizar.",
       openingPayment: "Abriendo el pago...",
@@ -678,6 +700,9 @@ export const catalog = defineNamespace({
       customerLabel: "Cliente",
       phoneLabel: "Tel",
       noteLabel: "Obs",
+      paymentHelpIntro:
+        "¡Hola! Estoy en el pago de {{store}} y quisiera consultar algo sobre este carrito antes de pagar:",
+      paymentHelpClosing: "Todavía no finalicé el pago. ¿Puedes ayudarme, por favor? 💜",
       localDeliveryEta: "Acordamos la fecha contigo",
       message: {
         intro: "¡Hola! Quiero hacer este pedido desde tu catálogo:",

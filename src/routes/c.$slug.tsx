@@ -7,6 +7,7 @@ import {
   Copy,
   LayoutGrid,
   Loader2,
+  MessageCircle,
   Minus,
   Plus,
   Trash2,
@@ -1817,6 +1818,8 @@ function PublicCatalog() {
       {cartOpen && (
         <CartSheet
           catalogId={loadedCatalog.id}
+          storeName={loadedCatalog.store_name}
+          whatsappPhone={loadedCatalog.whatsapp ?? null}
           items={cart}
           total={total}
           primary={loadedCatalog.primary_color ?? "#8b5cf6"}
@@ -2484,6 +2487,8 @@ function ProductSheet({
 
 function CartSheet({
   catalogId,
+  storeName,
+  whatsappPhone,
   items,
   total,
   primary,
@@ -2506,6 +2511,8 @@ function CartSheet({
   onPixReminder,
 }: {
   catalogId: string;
+  storeName: string;
+  whatsappPhone: string | null;
   items: CartItem[];
   total: number;
   primary: string;
@@ -2592,6 +2599,99 @@ function CartSheet({
     toMinorUnits(subtotal, currency) + toMinorUnits(shippingCost, currency),
     currency,
   );
+  const whatsappPaymentHelpUrl = useMemo(() => {
+    if (!whatsappPhone || items.length === 0) return null;
+
+    const buyerDetails = [
+      customerName.trim()
+        ? `${t("catalog.whatsapp.customerLabel")}: ${customerName.trim()}`
+        : "",
+      customerPhone.trim()
+        ? `${t("catalog.whatsapp.phoneLabel")}: ${customerPhone.trim()}`
+        : "",
+      observation.trim()
+        ? `${t("catalog.whatsapp.noteLabel")}: ${observation.trim()}`
+        : "",
+      deliveryMethod === "melhor_envio" && !selected
+        ? t("catalog.cart.whatsappShippingPending")
+        : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    const message = buildWhatsappMessage(
+      {
+        storeName,
+        currency,
+        items: items.map((item) => ({
+          name: item.name,
+          quantity: item.quantity,
+          unitPrice: item.unitPrice,
+          variation: item.variation,
+        })),
+        subtotal,
+        total: grandTotal,
+        shipping: {
+          ...(deliveryMethod ? { deliveryMethod } : {}),
+          ...(selected?.name ? { serviceName: selected.name } : {}),
+          ...(deliveryMethod === "melhor_envio" && selected ? { cost: shippingCost } : {}),
+          ...(selected?.delivery_text ? { etaText: selected.delivery_text } : {}),
+          ...(address.street || address.city
+            ? {
+                address: {
+                  street: address.street,
+                  number: address.number,
+                  complement: address.complement,
+                  district: address.district,
+                  city: address.city,
+                  state: address.state,
+                  ...(cep ? { zip: cep.replace(/\D/g, "") } : {}),
+                  ...(customerName.trim() ? { recipient: customerName.trim() } : {}),
+                },
+              }
+            : {}),
+        },
+        ...(buyerDetails ? { note: buyerDetails } : {}),
+      },
+      {
+        intro: t("catalog.whatsapp.paymentHelpIntro", { store: storeName }),
+        product: t("catalog.whatsapp.message.product"),
+        variation: t("catalog.whatsapp.message.variation"),
+        quantity: t("catalog.whatsapp.message.quantity"),
+        unitPrice: t("catalog.whatsapp.message.unitPrice"),
+        subtotal: t("catalog.whatsapp.message.subtotal"),
+        shippingDelivery: t("catalog.whatsapp.message.shippingDelivery"),
+        service: t("catalog.whatsapp.message.service"),
+        shippingCost: t("catalog.whatsapp.message.shippingCost"),
+        estimatedDelivery: t("catalog.whatsapp.message.estimatedDelivery"),
+        address: t("catalog.whatsapp.message.address"),
+        zip: t("catalog.whatsapp.message.zip"),
+        pickup: t("catalog.whatsapp.message.pickup"),
+        localDeliveryEta: t("catalog.whatsapp.message.localDeliveryEta"),
+        localDelivery: t("catalog.whatsapp.message.localDelivery"),
+        orderTotal: t("catalog.whatsapp.message.orderTotal"),
+        shippingIncluded: t("catalog.whatsapp.message.shippingIncluded"),
+        closing: t("catalog.whatsapp.paymentHelpClosing"),
+      },
+    );
+    return whatsappLink(whatsappPhone, message);
+  }, [
+    address,
+    cep,
+    currency,
+    customerName,
+    customerPhone,
+    deliveryMethod,
+    grandTotal,
+    items,
+    observation,
+    selected,
+    shippingCost,
+    storeName,
+    subtotal,
+    t,
+    whatsappPhone,
+  ]);
 
   const hasMelhorEnvio = deliveryMethods.includes("melhor_envio");
   const hasDigital = items.some((i) => i.product_type === "digital");
@@ -3489,7 +3589,9 @@ function CartSheet({
                       >
                         <span className="text-lg">💳</span>
                         <span>
-                          {method.label}
+                          {method.provider === "mercadopago"
+                            ? t("catalog.cart.mercadoPagoPixOrCard")
+                            : method.label}
                           <span className="block text-xs font-normal text-muted-foreground">
                             {t("catalog.cart.payOnlineIn", { currency: method.currency })}
                           </span>
@@ -3497,6 +3599,22 @@ function CartSheet({
                       </button>
                     ))}
                   </div>
+                  {whatsappPaymentHelpUrl && (
+                    <div className="mt-3">
+                      <a
+                        href={whatsappPaymentHelpUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-50 px-3 py-2.5 text-center text-sm font-semibold text-emerald-800 transition-colors hover:bg-emerald-100 dark:bg-emerald-950/30 dark:text-emerald-300 dark:hover:bg-emerald-950/50"
+                      >
+                        <MessageCircle className="size-4 shrink-0" />
+                        {t("catalog.cart.whatsappPaymentHelp")}
+                      </a>
+                      <p className="mt-1 text-center text-xs text-muted-foreground">
+                        {t("catalog.cart.whatsappPaymentHelpHint")}
+                      </p>
+                    </div>
+                  )}
                   <p className="mt-2 text-xs text-muted-foreground">
                     {t("catalog.cart.paymentNotice")}
                   </p>

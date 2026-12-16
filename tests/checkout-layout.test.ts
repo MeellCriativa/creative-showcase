@@ -69,7 +69,10 @@ test("checkout pede WhatsApp e e-mail confirmado para todo tipo de produto", () 
   const checkout = read("src/routes/c.$slug.tsx");
   const orders = read("supabase/functions/_shared/payments/orders.ts");
   const sheet = checkout.slice(checkout.indexOf("function CartSheet("));
-  const contactFields = sheet.slice(sheet.indexOf("value={customerName}"), sheet.indexOf("noteLabel"));
+  const contactFields = sheet.slice(
+    sheet.indexOf("value={customerName}"),
+    sheet.indexOf("value={observation}"),
+  );
 
   assert.match(contactFields, /required[\s\S]{0,180}value=\{customerPhone\}/);
   assert.match(contactFields, /required[\s\S]{0,180}value=\{customerEmail\}/);

@@ -289,6 +289,8 @@ export function buildPreferenceBody(
     },
     auto_return: "approved",
     statement_descriptor: statementDescriptor(input.statementDescriptor),
+    // Omit `payment_methods` so Checkout Pro offers every method available to
+    // the seller's Mercado Pago account, including Pix and credit cards.
     metadata: {
       order_id: input.orderId,
       catalog_id: input.catalogId,
