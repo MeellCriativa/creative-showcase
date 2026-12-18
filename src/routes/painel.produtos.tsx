@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -472,8 +472,13 @@ function ProductEditor({
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) =>
     setDraft({ ...draft, [key]: value });
   const [copiedLink, setCopiedLink] = useState<string | null>(null);
+  const [editedCheckoutLinks, setEditedCheckoutLinks] = useState<Record<string, string>>({});
   /** Texto bruto dos valores das opções: preserva a vírgula enquanto o usuário digita. */
   const [priceOptionInputs, setPriceOptionInputs] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    setEditedCheckoutLinks({});
+  }, [draft.id, catalogSlug]);
 
   /** Link direto do produto (ou de uma opção de valor), já salvo no catálogo. */
   const checkoutLink = (priceOptionId?: string) =>
@@ -488,6 +493,9 @@ function ProductEditor({
             !!priceOptionId,
         )
       : "";
+
+  const editableCheckoutLink = (key: string, priceOptionId?: string) =>
+    editedCheckoutLinks[key] ?? checkoutLink(priceOptionId);
 
   async function copyCheckoutLink(url: string, key: string) {
     if (!url) return;
@@ -855,9 +863,14 @@ function ProductEditor({
                     {t("products.editor.productLinkLabel")}
                   </span>
                   <input
-                    readOnly
                     aria-label={t("products.editor.copyProductLink")}
-                    value={checkoutLink()}
+                    value={editableCheckoutLink("product")}
+                    onChange={(e) =>
+                      setEditedCheckoutLinks((current) => ({
+                        ...current,
+                        product: e.target.value,
+                      }))
+                    }
                     onFocus={(e) => e.currentTarget.select()}
                     className="input-base min-w-0 flex-1 py-2 text-xs"
                   />
@@ -865,7 +878,9 @@ function ProductEditor({
                     type="button"
                     aria-label={t("products.editor.copyProductLink")}
                     title={t("products.editor.copyProductLink")}
-                    onClick={() => void copyCheckoutLink(checkoutLink(), "product")}
+                    onClick={() =>
+                      void copyCheckoutLink(editableCheckoutLink("product"), "product")
+                    }
                     className="grid size-9 shrink-0 place-items-center rounded-xl border border-border text-muted-foreground"
                   >
                     {copiedLink === "product" ? (
@@ -881,9 +896,14 @@ function ProductEditor({
                       {opt.label.trim() || "—"}
                     </span>
                     <input
-                      readOnly
                       aria-label={t("products.editor.copyValueLink")}
-                      value={checkoutLink(opt.id)}
+                      value={editableCheckoutLink(`value:${opt.id}`, opt.id)}
+                      onChange={(e) =>
+                        setEditedCheckoutLinks((current) => ({
+                          ...current,
+                          [`value:${opt.id}`]: e.target.value,
+                        }))
+                      }
                       onFocus={(e) => e.currentTarget.select()}
                       className="input-base min-w-0 flex-1 py-2 text-xs"
                     />
@@ -891,7 +911,12 @@ function ProductEditor({
                       type="button"
                       aria-label={t("products.editor.copyValueLink")}
                       title={t("products.editor.copyValueLink")}
-                      onClick={() => void copyCheckoutLink(checkoutLink(opt.id), opt.id)}
+                      onClick={() =>
+                        void copyCheckoutLink(
+                          editableCheckoutLink(`value:${opt.id}`, opt.id),
+                          opt.id,
+                        )
+                      }
                       className="grid size-9 shrink-0 place-items-center rounded-xl border border-border text-muted-foreground"
                     >
                       {copiedLink === opt.id ? (

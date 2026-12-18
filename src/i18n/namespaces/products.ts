@@ -138,7 +138,8 @@ export const products = defineNamespace({
       removeOption: "Remover valor",
       addOption: "+ Adicionar valor",
       checkoutLinksTitle: "Links de checkout",
-      checkoutLinksHint: "Cada link abre a loja com este produto (ou este valor) já selecionado.",
+      checkoutLinksHint:
+        "Edite o endereço antes de copiar. Cada link abre a loja com este produto (ou valor) selecionado.",
       saveToGenerateLink: "Salve o produto para gerar os links.",
       productLinkLabel: "Produto inteiro",
       copyProductLink: "Copiar link do produto",
@@ -302,7 +303,8 @@ export const products = defineNamespace({
       removeOption: "Remove price",
       addOption: "+ Add price",
       checkoutLinksTitle: "Checkout links",
-      checkoutLinksHint: "Each link opens the store with this product (or this price) already selected.",
+      checkoutLinksHint:
+        "Edit the address before copying. Each link opens the store with this product (or price) selected.",
       saveToGenerateLink: "Save the product to generate the links.",
       productLinkLabel: "Whole product",
       copyProductLink: "Copy product link",
@@ -465,7 +467,8 @@ export const products = defineNamespace({
       removeOption: "Quitar precio",
       addOption: "+ Agregar precio",
       checkoutLinksTitle: "Enlaces de checkout",
-      checkoutLinksHint: "Cada enlace abre la tienda con este producto (o este precio) ya seleccionado.",
+      checkoutLinksHint:
+        "Edita la dirección antes de copiar. Cada enlace abre la tienda con este producto (o precio) seleccionado.",
       saveToGenerateLink: "Guarda el producto para generar los enlaces.",
       productLinkLabel: "Producto completo",
       copyProductLink: "Copiar enlace del producto",

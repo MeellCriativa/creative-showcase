@@ -166,4 +166,11 @@ test("checkout abre produto/valor, preserva carrinho e evita pedido até o cliqu
   assert.match(panel, /products\.editor\.checkoutLinksTitle/);
   assert.match(panel, /products\.editor\.copyValueLink/);
   assert.match(panel, /catalogSlug === "meell-criativa"[\s\S]*AGENDA_CREATOR_PRODUCT_ID[\s\S]*!!priceOptionId/);
+  assert.match(panel, /editedCheckoutLinks/);
+  assert.match(panel, /editableCheckoutLink\("product"\)/);
+  assert.match(panel, /editableCheckoutLink\(`value:\$\{opt\.id\}`, opt\.id\)/);
+  assert.match(panel, /onChange=\{\(e\) =>\s*setEditedCheckoutLinks/);
+  assert.doesNotMatch(panel, /readOnly[\s\S]{0,100}products\.editor\.copyProductLink/);
+  assert.match(panel, /copyCheckoutLink\(editableCheckoutLink\("product"\), "product"\)/);
+  assert.match(panel, /copyCheckoutLink\(\s*editableCheckoutLink\(`value:\$\{opt\.id\}`, opt\.id\)/);
 });
