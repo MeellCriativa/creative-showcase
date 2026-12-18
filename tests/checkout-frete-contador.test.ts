@@ -35,8 +35,16 @@ test("checkout oferece CEP e frete automaticamente com produto físico e Melhor 
   assert.match(checkout, /<span className="font-bold">\{money\(cartGrandTotal\)\}<\/span>/);
 });
 
-test("loja com Melhor Envio pode calcular frete e somar ao total mesmo em carrinho digital", () => {
+test("carrinho digital começa por e-mail, mas pode escolher frete físico explicitamente", () => {
   const sheet = checkout.slice(checkout.indexOf("function CartSheet("));
+  const defaultDelivery = sheet.slice(
+    sheet.indexOf("if (deliveryMethod) return;"),
+    sheet.indexOf("// Carrinho deixou de ser só digital"),
+  );
+  assert.ok(
+    defaultDelivery.indexOf("if (allDigital)") < defaultDelivery.indexOf("if (hasMelhorEnvio)"),
+  );
+  assert.match(sheet, /deliveryMethod === "melhor_envio" && \(\s*<div className="space-y-2">/);
   assert.match(shippingClient, /include_digital: true/);
   assert.match(
     melhorEnvioFunction,

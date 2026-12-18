@@ -115,6 +115,15 @@ export const catalog = defineNamespace({
       nameLabel: "Seu nome",
       namePlaceholder: "Ex: Maria",
       phoneLabel: "Seu WhatsApp para contato",
+      directCheckoutPhoneLabel: "Telefone para atualizações do pedido",
+      directCheckoutPhoneHint:
+        "Usamos o número para identificar o pedido e enviar possíveis atualizações. Não é necessário entrar em contato nem enviar mensagem pelo WhatsApp.",
+      directCheckoutOnlineHint:
+        "Escolha uma forma de pagamento online disponível. Após a confirmação, enviaremos o acesso por e-mail — não precisa chamar a loja no WhatsApp.",
+      directCheckoutWhatsappOptional: "Dúvidas? Falar com a loja no WhatsApp (opcional)",
+      directCheckoutWhatsappHint:
+        "A mensagem é opcional. Você pode pagar online e receber o acesso por e-mail sem chamar a loja.",
+      directCheckoutBackToSales: "Voltar à página de vendas do Agenda Creator Pro",
       phonePlaceholder: "DDD + número",
       emailLabel: "E-mail para confirmação da compra",
       emailPlaceholder: "Ex: maria@email.com",
@@ -131,9 +140,9 @@ export const catalog = defineNamespace({
       payWithStoreHint: "Pedido enviado pelo WhatsApp",
       payOnlineIn: "Pagamento online em {{currency}}",
       mercadoPagoPixOrCard: "Mercado Pago — Pix ou cartão de crédito",
-      whatsappPaymentHelp: "Tirar dúvidas pelo WhatsApp",
+      whatsappPaymentHelp: "Tirar dúvidas pelo WhatsApp (opcional)",
       whatsappPaymentHelpHint:
-        "Enviaremos o resumo do carrinho; este botão não registra nem cobra o pedido.",
+        "Opcional: você pode concluir a compra sem enviar mensagem pelo WhatsApp.",
       whatsappShippingPending: "Frete ainda não calculado; o total pode mudar.",
       paymentNotice:
         "O pagamento é confirmado automaticamente pelo provedor. Você será levado para a página segura do provedor para concluir.",
@@ -187,12 +196,20 @@ export const catalog = defineNamespace({
       paymentUnavailable: "O pagamento online está indisponível no momento. Tente novamente em instantes.",
       nameRequired: "Informe seu nome para continuar.",
       phoneRequired: "Informe um WhatsApp válido com DDD para a loja falar com você.",
+      directCheckoutPhoneRequired:
+        "Informe um telefone válido com DDD para identificar o pedido e possíveis atualizações. Não é necessário chamar a loja.",
+      directCheckoutInvalid:
+        "Não foi possível abrir esse checkout: o produto ou plano não existe mais ou o link está incompleto. Nenhum item foi alterado; você pode continuar navegando pela vitrine.",
       numberRequired: "Informe o número do endereço para continuar.",
       emailRequired: "Informe um e-mail válido para receber a confirmação da compra.",
       emailMismatch: "Os e-mails informados não são iguais.",
     },
     toast: {
       addedToCart: "Adicionado ao carrinho",
+      directCheckoutAddedWithExisting:
+        "Plano adicionado ao carrinho. Os outros itens foram mantidos; confira o conteúdo antes de pagar.",
+      directCheckoutAlreadyInCart:
+        "Esse plano já estava no carrinho; não adicionamos uma cópia.",
       paymentConfirmed: "Pagamento confirmado! A loja já foi avisada.",
       paymentFailed: "O pagamento não foi concluído. Você pode refazer o pedido.",
     },
@@ -357,6 +374,15 @@ export const catalog = defineNamespace({
       nameLabel: "Your name",
       namePlaceholder: "e.g. Maria",
       phoneLabel: "Your WhatsApp number",
+      directCheckoutPhoneLabel: "Phone number for order updates",
+      directCheckoutPhoneHint:
+        "We use this number to identify your order and send possible updates. You don't need to contact the store or send a WhatsApp message.",
+      directCheckoutOnlineHint:
+        "Choose an available online payment method. After payment is confirmed, we'll email your access — no need to contact the store on WhatsApp.",
+      directCheckoutWhatsappOptional: "Questions? Contact the store on WhatsApp (optional)",
+      directCheckoutWhatsappHint:
+        "Messaging is optional. You can pay online and receive access by email without contacting the store.",
+      directCheckoutBackToSales: "Back to the Agenda Creator Pro sales page",
       phonePlaceholder: "Area code + number",
       emailLabel: "Email for purchase confirmation",
       emailPlaceholder: "e.g. maria@email.com",
@@ -373,9 +399,9 @@ export const catalog = defineNamespace({
       payWithStoreHint: "Order sent on WhatsApp",
       payOnlineIn: "Online payment in {{currency}}",
       mercadoPagoPixOrCard: "Mercado Pago — Pix or credit card",
-      whatsappPaymentHelp: "Ask a question on WhatsApp",
+      whatsappPaymentHelp: "Ask a question on WhatsApp (optional)",
       whatsappPaymentHelpHint:
-        "We'll send the cart summary; this won't place or charge the order.",
+        "Optional: you can complete your purchase without sending a WhatsApp message.",
       whatsappShippingPending: "Shipping hasn't been calculated yet; the total may change.",
       paymentNotice:
         "The payment is confirmed automatically by the provider. You'll be taken to the provider's secure page to finish.",
@@ -427,12 +453,20 @@ export const catalog = defineNamespace({
       paymentUnavailable: "Online payment is currently unavailable. Please try again shortly.",
       nameRequired: "Enter your name to continue.",
       phoneRequired: "Enter a valid WhatsApp number, including area code, so the store can contact you.",
+      directCheckoutPhoneRequired:
+        "Enter a valid phone number with area code for order identification and possible updates. You don't need to contact the store.",
+      directCheckoutInvalid:
+        "We couldn't open this checkout: the product or plan is no longer available, or the link is incomplete. No cart items were changed; you can continue browsing the store.",
       numberRequired: "Enter the address number to continue.",
       emailRequired: "Enter a valid email to receive your purchase confirmation.",
       emailMismatch: "The e-mail addresses don't match.",
     },
     toast: {
       addedToCart: "Added to cart",
+      directCheckoutAddedWithExisting:
+        "Plan added to cart. Existing items were kept; review the cart before paying.",
+      directCheckoutAlreadyInCart:
+        "This plan was already in your cart; we didn't add a duplicate.",
       paymentConfirmed: "Payment confirmed! The store has been notified.",
       paymentFailed: "The payment wasn't completed. You can place the order again.",
     },
@@ -595,6 +629,15 @@ export const catalog = defineNamespace({
       nameLabel: "Tu nombre",
       namePlaceholder: "Ej.: María",
       phoneLabel: "Tu WhatsApp de contacto",
+      directCheckoutPhoneLabel: "Teléfono para actualizaciones del pedido",
+      directCheckoutPhoneHint:
+        "Usamos el número para identificar tu pedido y enviar posibles actualizaciones. No hace falta contactar a la tienda ni enviar un mensaje por WhatsApp.",
+      directCheckoutOnlineHint:
+        "Elige un método de pago en línea disponible. Cuando se confirme el pago, enviaremos el acceso por correo; no hace falta contactar a la tienda por WhatsApp.",
+      directCheckoutWhatsappOptional: "¿Dudas? Contactar a la tienda por WhatsApp (opcional)",
+      directCheckoutWhatsappHint:
+        "El mensaje es opcional. Puedes pagar en línea y recibir el acceso por correo sin contactar a la tienda.",
+      directCheckoutBackToSales: "Volver a la página de ventas de Agenda Creator Pro",
       phonePlaceholder: "Código de área + número",
       emailLabel: "Correo para confirmar la compra",
       emailPlaceholder: "Ej.: maria@email.com",
@@ -611,9 +654,9 @@ export const catalog = defineNamespace({
       payWithStoreHint: "Pedido enviado por WhatsApp",
       payOnlineIn: "Pago en línea en {{currency}}",
       mercadoPagoPixOrCard: "Mercado Pago — Pix o tarjeta de crédito",
-      whatsappPaymentHelp: "Consultar por WhatsApp",
+      whatsappPaymentHelp: "Consultar por WhatsApp (opcional)",
       whatsappPaymentHelpHint:
-        "Enviaremos el resumen del carrito; este botón no registra ni cobra el pedido.",
+        "Opcional: puedes completar la compra sin enviar un mensaje por WhatsApp.",
       whatsappShippingPending: "El envío aún no se calculó; el total puede cambiar.",
       paymentNotice:
         "El pago se confirma automáticamente por el proveedor. Te llevaremos a la página segura del proveedor para finalizar.",
@@ -667,12 +710,20 @@ export const catalog = defineNamespace({
       paymentUnavailable: "El pago en línea no está disponible ahora. Inténtalo de nuevo en un momento.",
       nameRequired: "Ingresa tu nombre para continuar.",
       phoneRequired: "Ingresa un WhatsApp válido con código de área para que la tienda pueda contactarte.",
+      directCheckoutPhoneRequired:
+        "Ingresa un teléfono válido con código de área para identificar el pedido y recibir posibles actualizaciones. No hace falta contactar a la tienda.",
+      directCheckoutInvalid:
+        "No pudimos abrir este checkout: el producto o plan ya no está disponible o el enlace está incompleto. No se modificó ningún artículo; puedes seguir navegando por la tienda.",
       numberRequired: "Ingresa el número de la dirección para continuar.",
       emailRequired: "Ingresa un correo válido para recibir la confirmación de compra.",
       emailMismatch: "Los correos informados no coinciden.",
     },
     toast: {
       addedToCart: "Agregado al carrito",
+      directCheckoutAddedWithExisting:
+        "Plan agregado al carrito. Conservamos los demás artículos; revisa el carrito antes de pagar.",
+      directCheckoutAlreadyInCart:
+        "Ese plan ya estaba en el carrito; no agregamos una copia.",
       paymentConfirmed: "¡Pago confirmado! Ya avisamos a la tienda.",
       paymentFailed: "El pago no se completó. Puedes hacer el pedido de nuevo.",
     },

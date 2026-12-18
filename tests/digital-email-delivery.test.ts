@@ -29,6 +29,34 @@ test("carrinho só com produtos digitais oferece receber o produto por e-mail", 
   assert.match(sheet, /\{availableDeliveryMethods\.map\(\(m\) => \{/);
   assert.match(sheet, /deliveryMethod === DIGITAL_DELIVERY_METHOD\.key && hasDigital/);
   assert.match(sheet, /catalog\.cart\.digitalDeliveryHint/);
+  assert.match(sheet, /function selectDeliveryMethod\(method: string\)/);
+  assert.match(sheet, /if \(method !== DIGITAL_DELIVERY_METHOD\.key\) return/);
+  assert.match(sheet, /setCep\(""\)/);
+  assert.match(sheet, /setAddress\(\{\s*street: "",\s*number: ""/);
+  assert.match(sheet, /deliveryMethod === "melhor_envio" && cep \? \{ shippingZip: cep \} : \{\}/);
+  assert.match(
+    sheet,
+    /const needsAddress =\s*deliveryMethod === "melhor_envio" \|\| deliveryMethod === "local_delivery"/,
+  );
+  assert.match(sheet, /\.\.\.\(needsAddress \? \{ address \} : \{\}\)/);
+  assert.match(sheet, /quote: deliveryMethod === "melhor_envio" \? selected : null/);
+  assert.match(
+    sheet,
+    /\(deliveryMethod === "melhor_envio" \|\| deliveryMethod === "local_delivery"\) &&\s*!address\.number\.trim\(\)/,
+  );
+  assert.match(
+    catalogTranslations,
+    /directCheckoutPhoneLabel: "Telefone para atualizações do pedido"/,
+  );
+  assert.match(catalogTranslations, /directCheckoutPhoneHint:[\s\S]*possíveis atualizações/);
+  const defaultDelivery = sheet.slice(
+    sheet.indexOf("if (deliveryMethod) return;"),
+    sheet.indexOf("// Carrinho deixou de ser só digital"),
+  );
+  assert.ok(
+    defaultDelivery.indexOf("if (allDigital)") < defaultDelivery.indexOf("if (hasMelhorEnvio)"),
+    "o e-mail deve ser padrão antes de considerar frete físico para um carrinho digital",
+  );
 
   // Um carrinho misto (físico + digital) não pode oferecer só o e-mail.
   assert.match(sheet, /availableDeliveryMethods\.length === 1/);

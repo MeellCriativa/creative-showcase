@@ -155,6 +155,8 @@ export type CreateOrderItem = {
   product_id: string;
   quantity: number;
   variation?: string | null;
+  /** Opção de preço validada contra o catálogo oficial pelo servidor. */
+  price_option_id?: string | null;
 };
 
 export type CreateOrderResult = {

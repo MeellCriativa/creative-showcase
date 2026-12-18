@@ -8,6 +8,7 @@
 
 export const PRODUCT_QUERY_PARAM = "produto";
 export const PRICE_OPTION_QUERY_PARAM = "valor";
+export const DIRECT_CHECKOUT_QUERY_PARAM = "checkout";
 
 /** Monta o link público canônico de um produto ou de uma opção de valor. */
 export function buildProductCheckoutUrl(
@@ -34,10 +35,31 @@ export function buildProductCheckoutUrl(
 export function parseProductCheckoutParams(search: string): {
   productId: string | null;
   priceOptionId: string | null;
+  directCheckout: boolean;
 } {
   const params = new URLSearchParams(String(search ?? "").replace(/^\?/, ""));
   return {
     productId: params.get(PRODUCT_QUERY_PARAM) || null,
     priceOptionId: params.get(PRICE_OPTION_QUERY_PARAM) || null,
+    directCheckout: params.get(DIRECT_CHECKOUT_QUERY_PARAM) === "1",
   };
+}
+
+/** Confirma que o produto e a opção do link ainda existem no catálogo carregado. */
+export function isValidDirectCheckoutTarget(
+  product: {
+    available?: boolean | null;
+    price_options?: Array<{ id: string }> | null;
+    variations?: Array<{ name: string; options: string[] }> | null;
+  } | null,
+  priceOptionId: string | null,
+): boolean {
+  if (!product || product.available === false) return false;
+  const priceOptions = product.price_options ?? [];
+  if (priceOptions.length > 0) {
+    if (!priceOptionId || !priceOptions.some((option) => option.id === priceOptionId)) return false;
+  } else if (priceOptionId) {
+    return false;
+  }
+  return !(product.variations ?? []).some((group) => group.name.trim() && group.options.length > 0);
 }

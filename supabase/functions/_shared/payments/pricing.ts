@@ -46,6 +46,7 @@ export type CartItemInput = {
   productId?: string;
   quantity?: number | string;
   variation?: string | null;
+  price_option_id?: string | null;
 };
 
 export type PricedItem = {
@@ -159,6 +160,7 @@ export type ResolvedUnitPrice =
 export function resolveUnitPrice(
   product: OfficialProduct,
   variation: string | null | undefined,
+  priceOptionId?: string | null,
 ): ResolvedUnitPrice {
   const options = Array.isArray(product.price_options) ? product.price_options : [];
   const parsed = parseVariationSelection(variation);
@@ -174,16 +176,37 @@ export function resolveUnitPrice(
   let unitPrice: number;
 
   if (options.length > 0) {
-    if (!parsed.priceLabel) {
+    const optionById = priceOptionId
+      ? options.find((option) => String(option.id) === priceOptionId)
+      : null;
+    if (priceOptionId && !optionById) {
+      return {
+        ok: false,
+        code: "invalid_variation",
+        error: "A opção de valor escolhida não existe mais. Atualize o carrinho.",
+      };
+    }
+    if (
+      optionById &&
+      parsed.priceLabel &&
+      String(optionById.label).trim() !== parsed.priceLabel.trim()
+    ) {
+      return {
+        ok: false,
+        code: "invalid_variation",
+        error: "A opção de valor não corresponde ao item escolhido.",
+      };
+    }
+    if (!optionById && !parsed.priceLabel) {
       return {
         ok: false,
         code: "invalid_variation",
         error: "Escolha uma opção de valor para este produto.",
       };
     }
-    const chosen = options.find(
-      (o) => String(o.label).trim() === String(parsed.priceLabel).trim(),
-    );
+    const chosen =
+      optionById ??
+      options.find((o) => String(o.label).trim() === String(parsed.priceLabel).trim());
     if (!chosen) {
       return {
         ok: false,
@@ -191,9 +214,12 @@ export function resolveUnitPrice(
         error: "A opção de valor escolhida não existe mais. Atualize o carrinho.",
       };
     }
+    // Mantém a representação canônica do pedido mesmo quando a opção chegou
+    // identificada pelo ID validado no servidor.
+    parsed.priceLabel = String(chosen.label).trim();
     unitPrice = toNumber(chosen.price);
   } else {
-    if (parsed.priceLabel) {
+    if (priceOptionId || parsed.priceLabel) {
       return {
         ok: false,
         code: "invalid_variation",
@@ -340,7 +366,11 @@ export function priceCart(
       };
     }
 
-    const resolved = resolveUnitPrice(product, item.variation ?? null);
+    const resolved = resolveUnitPrice(
+      product,
+      item.variation ?? null,
+      item.price_option_id ?? null,
+    );
     if (!resolved.ok) {
       return { ok: false, code: resolved.code, error: resolved.error };
     }

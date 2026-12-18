@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { DEFAULT_CURRENCY, formatMoney, resolveStoreCurrency } from "@/lib/currency";
 import { onlyDigits } from "./whatsapp";
+import type { PublicProductInventory } from "./inventory";
 
 export { onlyDigits, normalizeWhatsappNumber, whatsappLink } from "./whatsapp";
 
@@ -179,6 +180,7 @@ export type Product = {
   checkout_enabled?: boolean | null;
   checkout_desktop_config?: Record<string, unknown> | null;
   checkout_mobile_config?: Record<string, unknown> | null;
+  inventory?: PublicProductInventory | null;
 };
 
 export type ProductType = "fisico" | "digital";
