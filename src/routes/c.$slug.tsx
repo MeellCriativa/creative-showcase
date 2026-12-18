@@ -2684,7 +2684,7 @@ function CartSheet({
     null,
   );
   const defaultOnlineProvider: PaymentProviderKey | "pix_manual" =
-    paymentMethods[0]?.provider ?? "pix_manual";
+    pixConfig?.available ? "pix_manual" : (paymentMethods[0]?.provider ?? "pix_manual");
   /** Com pagamento online habilitado, o WhatsApp deixa de ser oferecido. */
   const effectiveProvider: PaymentProviderKey | "pix_manual" | null = onlinePaymentAvailable
     ? (paymentProvider ?? defaultOnlineProvider)
