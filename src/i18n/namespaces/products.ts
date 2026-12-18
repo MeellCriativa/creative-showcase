@@ -114,6 +114,9 @@ export const products = defineNamespace({
     errors: {
       deleteFailed: "Erro ao excluir produto.",
       saveFailed: "Não foi possível salvar o produto.",
+      checkoutLinkInvalid: "Informe links de checkout válidos começando com https://.",
+      checkoutLinkMigrationRequired:
+        "Para salvar links editados, aplique a atualização de banco de dados dos links de checkout.",
       physicalMissingField:
         "Produto físico precisa do campo: {{field}}. Preencha para calcular o frete.",
     },
@@ -139,7 +142,7 @@ export const products = defineNamespace({
       addOption: "+ Adicionar valor",
       checkoutLinksTitle: "Links de checkout",
       checkoutLinksHint:
-        "Edite o endereço antes de copiar. Cada link abre a loja com este produto (ou valor) selecionado.",
+        "Edite o endereço e clique em Salvar para gravar no produto. O botão copiar usa o link editado.",
       saveToGenerateLink: "Salve o produto para gerar os links.",
       productLinkLabel: "Produto inteiro",
       editCheckoutLink: "Editar link",
@@ -280,6 +283,9 @@ export const products = defineNamespace({
     errors: {
       deleteFailed: "Could not delete the product.",
       saveFailed: "Could not save the product.",
+      checkoutLinkInvalid: "Enter valid checkout links starting with https://.",
+      checkoutLinkMigrationRequired:
+        "Apply the checkout-link database update before saving edited links.",
       physicalMissingField:
         "Physical products need the field: {{field}}. Fill it in to calculate shipping.",
     },
@@ -305,7 +311,7 @@ export const products = defineNamespace({
       addOption: "+ Add price",
       checkoutLinksTitle: "Checkout links",
       checkoutLinksHint:
-        "Edit the address before copying. Each link opens the store with this product (or price) selected.",
+        "Edit the address and click Save to store it on the product. Copy uses the edited link.",
       saveToGenerateLink: "Save the product to generate the links.",
       productLinkLabel: "Whole product",
       editCheckoutLink: "Edit link",
@@ -445,6 +451,9 @@ export const products = defineNamespace({
     errors: {
       deleteFailed: "No se pudo eliminar el producto.",
       saveFailed: "No se pudo guardar el producto.",
+      checkoutLinkInvalid: "Ingresa enlaces de checkout válidos que comiencen con https://.",
+      checkoutLinkMigrationRequired:
+        "Aplica la actualización de base de datos de los enlaces antes de guardarlos.",
       physicalMissingField:
         "Un producto físico necesita el campo: {{field}}. Complétalo para calcular el envío.",
     },
@@ -470,7 +479,7 @@ export const products = defineNamespace({
       addOption: "+ Agregar precio",
       checkoutLinksTitle: "Enlaces de checkout",
       checkoutLinksHint:
-        "Edita la dirección antes de copiar. Cada enlace abre la tienda con este producto (o precio) seleccionado.",
+        "Edita la dirección y pulsa Guardar para conservarla en el producto. Copiar usa el enlace editado.",
       saveToGenerateLink: "Guarda el producto para generar los enlaces.",
       productLinkLabel: "Producto completo",
       editCheckoutLink: "Editar enlace",

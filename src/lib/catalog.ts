@@ -153,6 +153,7 @@ export type Product = {
   price: number;
   sale_price: number | null;
   price_options: PriceOption[];
+  checkout_link_overrides?: Record<string, string> | null;
   images: string[];
   variations: VariationGroup[];
   available: boolean;

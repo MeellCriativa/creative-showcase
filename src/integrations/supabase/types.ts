@@ -1690,6 +1690,7 @@ export type Database = {
           category_id: string | null
           checkout_desktop_config: Json
           checkout_enabled: boolean
+          checkout_link_overrides: Json
           checkout_mobile_config: Json
           created_at: string
           description: string | null
@@ -1727,6 +1728,7 @@ export type Database = {
           category_id?: string | null
           checkout_desktop_config?: Json
           checkout_enabled?: boolean
+          checkout_link_overrides?: Json
           checkout_mobile_config?: Json
           created_at?: string
           description?: string | null
@@ -1764,6 +1766,7 @@ export type Database = {
           category_id?: string | null
           checkout_desktop_config?: Json
           checkout_enabled?: boolean
+          checkout_link_overrides?: Json
           checkout_mobile_config?: Json
           created_at?: string
           description?: string | null

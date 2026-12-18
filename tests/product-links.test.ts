@@ -166,10 +166,13 @@ test("checkout abre produto/valor, preserva carrinho e evita pedido até o cliqu
   assert.match(panel, /products\.editor\.checkoutLinksTitle/);
   assert.match(panel, /products\.editor\.copyValueLink/);
   assert.match(panel, /catalogSlug === "meell-criativa"[\s\S]*AGENDA_CREATOR_PRODUCT_ID[\s\S]*!!priceOptionId/);
-  assert.match(panel, /editedCheckoutLinks/);
+  assert.match(panel, /checkout_link_overrides: product\.checkout_link_overrides \?\? \{\}/);
+  assert.match(panel, /checkout_link_overrides: checkoutLinkOverrides/);
+  assert.match(panel, /checkoutLinksDirty/);
   assert.match(panel, /editableCheckoutLink\("product"\)/);
   assert.match(panel, /editableCheckoutLink\(`value:\$\{opt\.id\}`, opt\.id\)/);
-  assert.match(panel, /onChange=\{\(e\) =>\s*setEditedCheckoutLinks/);
+  assert.match(panel, /updateCheckoutLink\("product", e\.target\.value\)/);
+  assert.match(panel, /updateCheckoutLink\(`value:\$\{opt\.id\}`, e\.target\.value\)/);
   assert.doesNotMatch(panel, /readOnly[\s\S]{0,100}products\.editor\.copyProductLink/);
   assert.match(panel, /copyCheckoutLink\(editableCheckoutLink\("product"\), "product"\)/);
   assert.match(panel, /copyCheckoutLink\(\s*editableCheckoutLink\(`value:\$\{opt\.id\}`, opt\.id\)/);
@@ -177,4 +180,11 @@ test("checkout abre produto/valor, preserva carrinho e evita pedido até o cliqu
   assert.match(panel, /focusCheckoutLink\("product"\)/);
   assert.match(panel, /focusCheckoutLink\(`value:\$\{opt\.id\}`\)/);
   assert.match(panel, /products\.editor\.editCheckoutLink/);
+
+  const migration = read("supabase/migrations/20261218100000_product_checkout_link_overrides.sql");
+  assert.match(
+    migration,
+    /add column if not exists checkout_link_overrides jsonb not null default '\{\}'::jsonb/i,
+  );
+  assert.match(migration, /begin;[\s\S]*commit;/i);
 });
