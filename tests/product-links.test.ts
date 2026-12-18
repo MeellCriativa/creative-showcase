@@ -26,6 +26,19 @@ test("link de valor acrescenta o id da opção escolhida", () => {
   );
 });
 
+test("link direto inclui checkout=1 sem alterar links normais", () => {
+  assert.equal(
+    buildProductCheckoutUrl(
+      "https://vitrinecriativa.link",
+      "meell-criativa",
+      "687ad9e5-6fca-431d-ba4d-aa3bfac6771b",
+      "f94b97d9-6c9c-43ef-8cb3-469f1ab69b67",
+      true,
+    ),
+    "https://vitrinecriativa.link/c/meell-criativa?produto=687ad9e5-6fca-431d-ba4d-aa3bfac6771b&valor=f94b97d9-6c9c-43ef-8cb3-469f1ab69b67&checkout=1",
+  );
+});
+
 test("parâmetros são lidos de volta, inclusive com outros parâmetros na URL", () => {
   assert.deepEqual(
     parseProductCheckoutParams("?payment=return&produto=prod-123&valor=op-1&checkout=1"),
@@ -106,6 +119,10 @@ test("checkout abre produto/valor, preserva carrinho e evita pedido até o cliqu
   assert.match(checkout, /setSelected\(product\)/);
   assert.match(checkout, /initialPriceOptionId/);
   assert.match(checkout, /setCartOpen\(true\)/);
+  assert.match(checkout, /directCheckoutOnPurchase=\{loadedCatalog\.slug === "meell-criativa"\}/);
+  assert.match(checkout, /onBuyNow=\{buyNow\}/);
+  assert.match(checkout, /onBuyNow\(item\)/);
+  assert.match(checkout, /catalog\.product\.buyNowWithPrice/);
   assert.match(checkout, /isValidDirectCheckoutTarget\(product/);
   assert.match(checkout, /price_option_id: i\.priceOptionId \?\? null/);
   assert.match(checkout, /directCheckoutOnlineHint/);
@@ -148,4 +165,5 @@ test("checkout abre produto/valor, preserva carrinho e evita pedido até o cliqu
   assert.match(panel, /catalogSlug/);
   assert.match(panel, /products\.editor\.checkoutLinksTitle/);
   assert.match(panel, /products\.editor\.copyValueLink/);
+  assert.match(panel, /catalogSlug === "meell-criativa"[\s\S]*AGENDA_CREATOR_PRODUCT_ID[\s\S]*!!priceOptionId/);
 });

@@ -34,7 +34,10 @@ import { formatMoney, getCurrencySymbol, resolveStoreCurrency } from "@/lib/curr
 import { normalizeDecimalInput, parseDecimalInput } from "@/lib/decimalInput";
 import { isValidExternalUrl } from "@/lib/checkoutConfig";
 import { IMAGE_WIDTHS, imageFallback, optimizedImageUrl } from "@/lib/imageUrls";
-import { buildProductCheckoutUrl } from "@/lib/productLinks";
+import {
+  AGENDA_CREATOR_PRODUCT_ID,
+  buildProductCheckoutUrl,
+} from "@/lib/productLinks";
 import { SITE_URL } from "@/lib/site";
 import {
   saveProductInventorySettings,
@@ -480,6 +483,9 @@ function ProductEditor({
           catalogSlug,
           draft.id,
           priceOptionId,
+          catalogSlug === "meell-criativa" &&
+            draft.id === AGENDA_CREATOR_PRODUCT_ID &&
+            !!priceOptionId,
         )
       : "";
 

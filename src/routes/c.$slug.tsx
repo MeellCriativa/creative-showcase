@@ -74,7 +74,11 @@ import {
   optimizedImageUrl,
   publicImageUrl,
 } from "@/lib/imageUrls";
-import { isValidDirectCheckoutTarget, parseProductCheckoutParams } from "@/lib/productLinks";
+import {
+  AGENDA_CREATOR_PRODUCT_ID,
+  isValidDirectCheckoutTarget,
+  parseProductCheckoutParams,
+} from "@/lib/productLinks";
 import {
   parseAffiliateAttribution,
   readStoredAffiliateAttribution,
@@ -217,7 +221,6 @@ const FILTERS: { id: string; key: MessageKey }[] = [
   { id: "sales", key: "catalog.filters.sales" },
 ];
 
-const AGENDA_CREATOR_PRODUCT_ID = "687ad9e5-6fca-431d-ba4d-aa3bfac6771b";
 const AGENDA_CREATOR_SALES_URL = "https://agendacreator.lovable.app/agenda-creator-pro";
 
 /** Rótulos do sistema das formas de entrega (o valor gravado no banco não muda). */
@@ -1020,6 +1023,27 @@ function PublicCatalog() {
     },
     [t],
   );
+
+  const buyNow = useCallback((item: CartItem) => {
+    setCart((prev) => {
+      const existing = prev.find((current) => current.key === item.key);
+      if (existing) {
+        return prev.map((current) =>
+          current.key === item.key
+            ? { ...current, quantity: Math.max(current.quantity, item.quantity) }
+            : current,
+        );
+      }
+      return [...prev, item];
+    });
+    setCartBump((b) => b + 1);
+    setCartShippingCost(0);
+    setDirectCheckoutActive(true);
+    setDirectCheckoutError(false);
+    setSelected(null);
+    setEntered(true);
+    setCartOpen(true);
+  }, []);
 
   const changeQty = useCallback((key: string, delta: number) => {
     setCart((prev) =>
@@ -1912,8 +1936,10 @@ function PublicCatalog() {
           initialPriceOptionId={
             deepLink?.productId === selected.id ? deepLink.priceOptionId : null
           }
+          directCheckoutOnPurchase={loadedCatalog.slug === "meell-criativa"}
           onClose={() => setSelected(null)}
           onAdd={addToCart}
+          onBuyNow={buyNow}
         />
       )}
 
@@ -2159,15 +2185,19 @@ function ProductSheet({
   primary,
   money,
   initialPriceOptionId,
+  directCheckoutOnPurchase,
   onClose,
   onAdd,
+  onBuyNow,
 }: {
   product: Product;
   primary: string;
   money: (value: number) => string;
   initialPriceOptionId?: string | null;
+  directCheckoutOnPurchase: boolean;
   onClose: () => void;
   onAdd: (item: CartItem) => void;
+  onBuyNow: (item: CartItem) => void;
 }) {
   const { t } = useI18n();
   const isMobile = useIsMobile();
@@ -2275,7 +2305,7 @@ function ProductSheet({
     ]
       .filter(Boolean)
       .join(" | ");
-    onAdd({
+    const item: CartItem = {
       key: `${product.id}-${activePriceOption?.id ?? ""}-${Object.entries(choices)
         .map(([key, value]) => `${key}:${value}`)
         .join("|")}`,
@@ -2291,7 +2321,12 @@ function ProductSheet({
       length_cm: product.length_cm,
       width_cm: product.width_cm,
       height_cm: product.height_cm,
-    });
+    };
+    if (directCheckoutOnPurchase) {
+      onBuyNow(item);
+      return;
+    }
+    onAdd(item);
   }
 
   return (
@@ -2566,6 +2601,8 @@ function ProductSheet({
           >
             {!canPurchaseProduct(product)
               ? t("catalog.product.soldOutTitle")
+              : directCheckoutOnPurchase
+                ? t("catalog.product.buyNowWithPrice", { price: money(price * quantity) })
               : product.checkout_enabled && checkoutConfig.buttonText
                 ? `${checkoutConfig.buttonText} · ${money(price * quantity)}`
                 : t("catalog.product.addWithPrice", { price: money(price * quantity) })}
