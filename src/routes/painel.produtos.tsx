@@ -473,6 +473,7 @@ function ProductEditor({
     setDraft({ ...draft, [key]: value });
   const [copiedLink, setCopiedLink] = useState<string | null>(null);
   const [editedCheckoutLinks, setEditedCheckoutLinks] = useState<Record<string, string>>({});
+  const checkoutLinkInputs = useRef<Record<string, HTMLInputElement | null>>({});
   /** Texto bruto dos valores das opções: preserva a vírgula enquanto o usuário digita. */
   const [priceOptionInputs, setPriceOptionInputs] = useState<Record<string, string>>({});
 
@@ -496,6 +497,12 @@ function ProductEditor({
 
   const editableCheckoutLink = (key: string, priceOptionId?: string) =>
     editedCheckoutLinks[key] ?? checkoutLink(priceOptionId);
+
+  const focusCheckoutLink = (key: string) => {
+    const input = checkoutLinkInputs.current[key];
+    input?.focus();
+    input?.select();
+  };
 
   async function copyCheckoutLink(url: string, key: string) {
     if (!url) return;
@@ -857,74 +864,112 @@ function ProductEditor({
                 {t("products.editor.saveToGenerateLink")}
               </p>
             ) : (
-              <div className="mt-3 space-y-2">
-                <div className="flex items-center gap-2">
-                  <span className="w-24 shrink-0 truncate text-xs font-medium text-foreground">
+              <div className="mt-3 space-y-3">
+                <div className="space-y-1.5">
+                  <span className="block truncate text-xs font-medium text-foreground">
                     {t("products.editor.productLinkLabel")}
                   </span>
-                  <input
-                    aria-label={t("products.editor.copyProductLink")}
-                    value={editableCheckoutLink("product")}
-                    onChange={(e) =>
-                      setEditedCheckoutLinks((current) => ({
-                        ...current,
-                        product: e.target.value,
-                      }))
-                    }
-                    onFocus={(e) => e.currentTarget.select()}
-                    className="input-base min-w-0 flex-1 py-2 text-xs"
-                  />
-                  <button
-                    type="button"
-                    aria-label={t("products.editor.copyProductLink")}
-                    title={t("products.editor.copyProductLink")}
-                    onClick={() =>
-                      void copyCheckoutLink(editableCheckoutLink("product"), "product")
-                    }
-                    className="grid size-9 shrink-0 place-items-center rounded-xl border border-border text-muted-foreground"
-                  >
-                    {copiedLink === "product" ? (
-                      <Check className="size-4 text-green-600" />
-                    ) : (
-                      <Copy className="size-4" />
-                    )}
-                  </button>
-                </div>
-                {draft.price_options.map((opt) => (
-                  <div key={opt.id} className="flex items-center gap-2">
-                    <span className="w-24 shrink-0 truncate text-xs font-medium text-foreground">
-                      {opt.label.trim() || "—"}
-                    </span>
+                  <div className="flex items-center gap-2">
                     <input
-                      aria-label={t("products.editor.copyValueLink")}
-                      value={editableCheckoutLink(`value:${opt.id}`, opt.id)}
+                      ref={(input) => {
+                        checkoutLinkInputs.current.product = input;
+                      }}
+                      type="text"
+                      inputMode="url"
+                      autoComplete="off"
+                      autoCapitalize="off"
+                      spellCheck={false}
+                      aria-label={t("products.editor.copyProductLink")}
+                      value={editableCheckoutLink("product")}
                       onChange={(e) =>
                         setEditedCheckoutLinks((current) => ({
                           ...current,
-                          [`value:${opt.id}`]: e.target.value,
+                          product: e.target.value,
                         }))
                       }
                       onFocus={(e) => e.currentTarget.select()}
-                      className="input-base min-w-0 flex-1 py-2 text-xs"
+                      className="input-base min-w-0 flex-1 cursor-text py-2 text-xs"
                     />
                     <button
                       type="button"
-                      aria-label={t("products.editor.copyValueLink")}
-                      title={t("products.editor.copyValueLink")}
+                      aria-label={t("products.editor.editCheckoutLink")}
+                      title={t("products.editor.editCheckoutLink")}
+                      onClick={() => focusCheckoutLink("product")}
+                      className="grid size-9 shrink-0 place-items-center rounded-xl border border-border text-muted-foreground"
+                    >
+                      <Pencil className="size-4" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={t("products.editor.copyProductLink")}
+                      title={t("products.editor.copyProductLink")}
                       onClick={() =>
-                        void copyCheckoutLink(
-                          editableCheckoutLink(`value:${opt.id}`, opt.id),
-                          opt.id,
-                        )
+                        void copyCheckoutLink(editableCheckoutLink("product"), "product")
                       }
                       className="grid size-9 shrink-0 place-items-center rounded-xl border border-border text-muted-foreground"
                     >
-                      {copiedLink === opt.id ? (
+                      {copiedLink === "product" ? (
                         <Check className="size-4 text-green-600" />
                       ) : (
                         <Copy className="size-4" />
                       )}
                     </button>
+                  </div>
+                </div>
+                {draft.price_options.map((opt) => (
+                  <div key={opt.id} className="space-y-1.5">
+                    <span className="block truncate text-xs font-medium text-foreground">
+                      {opt.label.trim() || "—"}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <input
+                        ref={(input) => {
+                          checkoutLinkInputs.current[`value:${opt.id}`] = input;
+                        }}
+                        type="text"
+                        inputMode="url"
+                        autoComplete="off"
+                        autoCapitalize="off"
+                        spellCheck={false}
+                        aria-label={t("products.editor.copyValueLink")}
+                        value={editableCheckoutLink(`value:${opt.id}`, opt.id)}
+                        onChange={(e) =>
+                          setEditedCheckoutLinks((current) => ({
+                            ...current,
+                            [`value:${opt.id}`]: e.target.value,
+                          }))
+                        }
+                        onFocus={(e) => e.currentTarget.select()}
+                        className="input-base min-w-0 flex-1 cursor-text py-2 text-xs"
+                      />
+                      <button
+                        type="button"
+                        aria-label={t("products.editor.editCheckoutLink")}
+                        title={t("products.editor.editCheckoutLink")}
+                        onClick={() => focusCheckoutLink(`value:${opt.id}`)}
+                        className="grid size-9 shrink-0 place-items-center rounded-xl border border-border text-muted-foreground"
+                      >
+                        <Pencil className="size-4" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={t("products.editor.copyValueLink")}
+                        title={t("products.editor.copyValueLink")}
+                        onClick={() =>
+                          void copyCheckoutLink(
+                            editableCheckoutLink(`value:${opt.id}`, opt.id),
+                            opt.id,
+                          )
+                        }
+                        className="grid size-9 shrink-0 place-items-center rounded-xl border border-border text-muted-foreground"
+                      >
+                        {copiedLink === opt.id ? (
+                          <Check className="size-4 text-green-600" />
+                        ) : (
+                          <Copy className="size-4" />
+                        )}
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>

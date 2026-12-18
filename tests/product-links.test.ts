@@ -173,4 +173,8 @@ test("checkout abre produto/valor, preserva carrinho e evita pedido até o cliqu
   assert.doesNotMatch(panel, /readOnly[\s\S]{0,100}products\.editor\.copyProductLink/);
   assert.match(panel, /copyCheckoutLink\(editableCheckoutLink\("product"\), "product"\)/);
   assert.match(panel, /copyCheckoutLink\(\s*editableCheckoutLink\(`value:\$\{opt\.id\}`, opt\.id\)/);
+  assert.match(panel, /inputMode="url"/);
+  assert.match(panel, /focusCheckoutLink\("product"\)/);
+  assert.match(panel, /focusCheckoutLink\(`value:\$\{opt\.id\}`\)/);
+  assert.match(panel, /products\.editor\.editCheckoutLink/);
 });
