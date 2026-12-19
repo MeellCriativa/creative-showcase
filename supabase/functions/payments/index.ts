@@ -73,6 +73,7 @@ import {
 import { createSecureOrder } from "../_shared/payments/orders.ts";
 import { applyOfficialSnapshot } from "../_shared/payments/webhooks.ts";
 import { deliverDigitalOrder } from "../_shared/digital_delivery.ts";
+import { notifySellerNewOrder } from "../_shared/seller_notifications.ts";
 import { clientFingerprint, enforceRateLimit } from "../_shared/payments/ratelimit.ts";
 import {
   blocksNewCharge,
@@ -746,6 +747,7 @@ async function confirmOfflinePaymentAction(ctx: OwnerCtx): Promise<Response> {
     console.error("[payments] offline payment confirmation failed", error?.message ?? orderId);
     throw new HttpError(409, "O pagamento não pôde ser confirmado. Atualize o pedido e tente novamente.");
   }
+  await notifySellerNewOrder(orderId);
   try {
     await deliverDigitalOrder(orderId, { paymentStatus: "approved" });
   } catch (deliveryError) {

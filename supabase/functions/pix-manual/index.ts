@@ -16,6 +16,7 @@ import {
 } from "../_shared/payments/db.ts";
 import { createSecureOrder } from "../_shared/payments/orders.ts";
 import { deliverDigitalOrder } from "../_shared/digital_delivery.ts";
+import { notifySellerNewOrder } from "../_shared/seller_notifications.ts";
 
 function json(body: Record<string, unknown>, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -323,6 +324,8 @@ serve(async (req) => {
           500,
         );
       }
+
+      await notifySellerNewOrder(orderId);
 
       // Entrega digital: somente após a confirmação oficial acima.
       try {
