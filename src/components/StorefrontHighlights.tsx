@@ -1,5 +1,15 @@
 import { useEffect, useRef, useState } from "react";
-import { Camera, ImagePlus, Loader2, Plus, Sparkles, Trash2, X } from "lucide-react";
+import {
+  Camera,
+  ChevronLeft,
+  ChevronRight,
+  ImagePlus,
+  Loader2,
+  Plus,
+  Sparkles,
+  Trash2,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -9,6 +19,11 @@ import { uploadImage, type CatalogHighlight, type Product } from "@/lib/catalog"
 import { IMAGE_WIDTHS, imageFallback, optimizedImageUrl } from "@/lib/imageUrls";
 
 type ProductOption = Pick<Product, "id" | "name">;
+
+function getHighlightImageUrls(highlight: CatalogHighlight): string[] {
+  const urls = highlight.image_urls?.filter((url) => typeof url === "string" && url.length > 0);
+  return urls?.length ? urls : [highlight.image_url];
+}
 
 export function StorefrontHighlightsManager({
   catalogId,
@@ -24,7 +39,7 @@ export function StorefrontHighlightsManager({
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const [title, setTitle] = useState("");
-  const [imageUrl, setImageUrl] = useState("");
+  const [imageUrls, setImageUrls] = useState<string[]>([]);
   const [productId, setProductId] = useState("");
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -77,22 +92,39 @@ export function StorefrontHighlightsManager({
     [],
   );
 
-  async function uploadPhoto(file: File | undefined) {
-    if (!file) return;
-    if (!file.type.startsWith("image/")) {
+  async function uploadPhotos(files: FileList | File[] | undefined) {
+    if (!files?.length) return;
+    const selectedFiles = Array.from(files);
+    const imageFiles = selectedFiles.filter((file) => file.type.startsWith("image/"));
+    const validFiles = imageFiles.filter((file) => file.size <= 20 * 1024 * 1024);
+    if (imageFiles.length !== selectedFiles.length) {
       toast.error(t("customize.highlights.invalidImage"));
-      return;
     }
-    if (file.size > 20 * 1024 * 1024) {
+    if (validFiles.length !== imageFiles.length) {
       toast.error(t("customize.highlights.imageTooLarge"));
+    }
+    if (validFiles.length === 0) {
+      if (galleryInput.current) galleryInput.current.value = "";
+      if (cameraFallbackInput.current) cameraFallbackInput.current.value = "";
       return;
     }
+
     setBusy(true);
     try {
-      setImageUrl(await uploadImage(file, userId));
-    } catch (error) {
-      console.error("[storefront-highlights] image upload failed:", error);
-      toast.error(t("customize.highlights.uploadFailed"));
+      const results = await Promise.allSettled(validFiles.map((file) => uploadImage(file, userId)));
+      const uploadedUrls = results.flatMap((result) =>
+        result.status === "fulfilled" ? [result.value] : [],
+      );
+      if (uploadedUrls.length > 0) {
+        setImageUrls((current) => [...current, ...uploadedUrls]);
+      }
+      if (uploadedUrls.length !== validFiles.length) {
+        const error = results.find((result) => result.status === "rejected");
+        if (error?.status === "rejected") {
+          console.error("[storefront-highlights] image upload failed:", error.reason);
+        }
+        toast.error(t("customize.highlights.uploadFailed"));
+      }
     } finally {
       setBusy(false);
       if (galleryInput.current) galleryInput.current.value = "";
@@ -133,25 +165,27 @@ export function StorefrontHighlightsManager({
       return;
     }
     stopCamera();
-    await uploadPhoto(new File([blob], `destaque-${Date.now()}.jpg`, { type: "image/jpeg" }));
+    await uploadPhotos([new File([blob], `destaque-${Date.now()}.jpg`, { type: "image/jpeg" })]);
   }
 
   async function saveHighlight() {
     const cleanTitle = title.trim();
-    if (!cleanTitle || !imageUrl || saving) return;
+    const firstImageUrl = imageUrls[0];
+    if (!cleanTitle || !firstImageUrl || saving) return;
     setSaving(true);
     try {
       const { error } = await supabase.from("catalog_highlights").insert({
         catalog_id: catalogId,
         title: cleanTitle,
-        image_url: imageUrl,
+        image_url: firstImageUrl,
+        image_urls: imageUrls,
         product_id: productId || null,
         position: highlights.length,
       });
       if (error) throw error;
       await queryClient.invalidateQueries({ queryKey: ["catalog-highlights", catalogId] });
       setTitle("");
-      setImageUrl("");
+      setImageUrls([]);
       setProductId("");
       toast.success(t("customize.highlights.saved"));
     } catch (error) {
@@ -242,7 +276,8 @@ export function StorefrontHighlightsManager({
             type="file"
             accept="image/*"
             className="hidden"
-            onChange={(event) => void uploadPhoto(event.target.files?.[0])}
+            multiple
+            onChange={(event) => void uploadPhotos(event.target.files ?? undefined)}
           />
           <input
             ref={cameraFallbackInput}
@@ -250,33 +285,50 @@ export function StorefrontHighlightsManager({
             accept="image/*"
             capture="environment"
             className="hidden"
-            onChange={(event) => void uploadPhoto(event.target.files?.[0])}
+            onChange={(event) => void uploadPhotos(event.target.files ?? undefined)}
           />
         </div>
 
-        {imageUrl && (
-          <div className="relative h-36 w-full overflow-hidden rounded-xl border border-pink-100 dark:border-pink-900/60">
-            <img
-              src={optimizedImageUrl(imageUrl, IMAGE_WIDTHS.card) ?? imageUrl}
-              alt={title || t("customize.highlights.photoPreview")}
-              onError={imageFallback(imageUrl)}
-              className="h-full w-full object-cover"
-            />
-            <button
-              type="button"
-              onClick={() => setImageUrl("")}
-              aria-label={t("customize.highlights.removePhoto")}
-              className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-black/60 text-white"
-            >
-              <X className="size-4" />
-            </button>
+        {imageUrls.length > 0 && (
+          <p className="text-xs text-muted-foreground">
+            {t("customize.highlights.photosSelected", { count: imageUrls.length })}
+          </p>
+        )}
+
+        {imageUrls.length > 0 && (
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+            {imageUrls.map((url, index) => (
+              <div
+                key={`${url}-${index}`}
+                className="relative aspect-square overflow-hidden rounded-xl border border-pink-100 dark:border-pink-900/60"
+              >
+                <img
+                  src={optimizedImageUrl(url, IMAGE_WIDTHS.thumb) ?? url}
+                  alt={`${title || t("customize.highlights.photoPreview")} ${index + 1}`}
+                  onError={imageFallback(url)}
+                  className="size-full object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    setImageUrls((current) =>
+                      current.filter((_, photoIndex) => photoIndex !== index),
+                    )
+                  }
+                  aria-label={t("customize.highlights.removePhoto", { index: index + 1 })}
+                  className="absolute right-1 top-1 grid size-7 place-items-center rounded-full bg-black/60 text-white"
+                >
+                  <X className="size-4" />
+                </button>
+              </div>
+            ))}
           </div>
         )}
 
         <button
           type="button"
           onClick={() => void saveHighlight()}
-          disabled={saving || busy || !title.trim() || !imageUrl}
+          disabled={saving || busy || !title.trim() || imageUrls.length === 0}
           className="flex w-full items-center justify-center gap-2 rounded-xl bg-pink-500 px-4 py-3 text-sm font-semibold text-white transition hover:bg-pink-600 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {saving ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}
@@ -296,32 +348,32 @@ export function StorefrontHighlightsManager({
           </p>
         ) : (
           <div className="flex flex-wrap gap-3">
-            {highlights.map((highlight) => (
-              <div key={highlight.id} className="w-[76px] text-center">
-                <div className="relative mx-auto size-16 rounded-full bg-gradient-to-br from-pink-400 via-rose-400 to-purple-400 p-[2px]">
-                  <img
-                    src={
-                      optimizedImageUrl(highlight.image_url, IMAGE_WIDTHS.thumb) ??
-                      highlight.image_url
-                    }
-                    alt={highlight.title}
-                    onError={imageFallback(highlight.image_url)}
-                    className="size-full rounded-full border-2 border-background object-cover"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => void removeHighlight(highlight)}
-                    aria-label={t("customize.highlights.remove", { title: highlight.title })}
-                    className="absolute -right-1 -top-1 grid size-6 place-items-center rounded-full border border-background bg-foreground text-background"
-                  >
-                    <Trash2 className="size-3" />
-                  </button>
+            {highlights.map((highlight) => {
+              const coverImage = getHighlightImageUrls(highlight)[0];
+              return (
+                <div key={highlight.id} className="w-[76px] text-center">
+                  <div className="relative mx-auto size-16 rounded-full bg-gradient-to-br from-pink-400 via-rose-400 to-purple-400 p-[2px]">
+                    <img
+                      src={optimizedImageUrl(coverImage, IMAGE_WIDTHS.thumb) ?? coverImage}
+                      alt={highlight.title}
+                      onError={imageFallback(coverImage)}
+                      className="size-full rounded-full border-2 border-background object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => void removeHighlight(highlight)}
+                      aria-label={t("customize.highlights.remove", { title: highlight.title })}
+                      className="absolute -right-1 -top-1 grid size-6 place-items-center rounded-full border border-background bg-foreground text-background"
+                    >
+                      <Trash2 className="size-3" />
+                    </button>
+                  </div>
+                  <p className="mt-1 truncate text-[10px] font-medium text-foreground">
+                    {highlight.title}
+                  </p>
                 </div>
-                <p className="mt-1 truncate text-[10px] font-medium text-foreground">
-                  {highlight.title}
-                </p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
@@ -383,34 +435,35 @@ export function StorefrontHighlightsStrip({
         {t("catalog.highlights.title")}
       </h2>
       <div className="no-scrollbar flex gap-4 overflow-x-auto pb-1">
-        {highlights.map((highlight, index) => (
-          <button
-            type="button"
-            key={highlight.id}
-            onClick={() => onOpen(index)}
-            className="flex w-[68px] shrink-0 flex-col items-center gap-1 text-center"
-          >
-            <span
-              className="grid size-[66px] place-items-center rounded-full p-[2px]"
-              style={{
-                background: `linear-gradient(135deg, ${primary}, #f472b6, #fb7185)`,
-              }}
+        {highlights.map((highlight, index) => {
+          const coverImage = getHighlightImageUrls(highlight)[0];
+          return (
+            <button
+              type="button"
+              key={highlight.id}
+              onClick={() => onOpen(index)}
+              className="flex w-[68px] shrink-0 flex-col items-center gap-1 text-center"
             >
-              <img
-                src={
-                  optimizedImageUrl(highlight.image_url, IMAGE_WIDTHS.thumb) ?? highlight.image_url
-                }
-                alt=""
-                aria-hidden="true"
-                onError={imageFallback(highlight.image_url)}
-                className="size-full rounded-full border-2 border-background object-cover"
-              />
-            </span>
-            <span className="w-full truncate text-[10px] font-medium text-foreground">
-              {highlight.title}
-            </span>
-          </button>
-        ))}
+              <span
+                className="grid size-[66px] place-items-center rounded-full p-[2px]"
+                style={{
+                  background: `linear-gradient(135deg, ${primary}, #f472b6, #fb7185)`,
+                }}
+              >
+                <img
+                  src={optimizedImageUrl(coverImage, IMAGE_WIDTHS.thumb) ?? coverImage}
+                  alt=""
+                  aria-hidden="true"
+                  onError={imageFallback(coverImage)}
+                  className="size-full rounded-full border-2 border-background object-cover"
+                />
+              </span>
+              <span className="w-full truncate text-[10px] font-medium text-foreground">
+                {highlight.title}
+              </span>
+            </button>
+          );
+        })}
       </div>
     </section>
   );
@@ -428,14 +481,26 @@ export function StorefrontHighlightViewer({
   onOpenProduct: () => void;
 }) {
   const { t } = useI18n();
+  const imageUrls = getHighlightImageUrls(highlight);
+  const [photoIndex, setPhotoIndex] = useState(0);
+
+  useEffect(() => {
+    setPhotoIndex(0);
+  }, [highlight.id]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
+      if (event.key === "ArrowLeft") setPhotoIndex((index) => Math.max(0, index - 1));
+      if (event.key === "ArrowRight") {
+        setPhotoIndex((index) => Math.min(imageUrls.length - 1, index + 1));
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose]);
+  }, [imageUrls.length, onClose]);
+
+  const imageUrl = imageUrls[photoIndex] ?? highlight.image_url;
 
   return (
     <div
@@ -450,14 +515,33 @@ export function StorefrontHighlightViewer({
         onClick={(event) => event.stopPropagation()}
       >
         <img
-          src={optimizedImageUrl(highlight.image_url, IMAGE_WIDTHS.card) ?? highlight.image_url}
-          alt={highlight.title}
-          onError={imageFallback(highlight.image_url)}
+          src={optimizedImageUrl(imageUrl, IMAGE_WIDTHS.card) ?? imageUrl}
+          alt={`${highlight.title} ${photoIndex + 1}`}
+          onError={imageFallback(imageUrl)}
           className="absolute inset-0 size-full object-contain"
         />
         <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/60 to-transparent" />
-        <div className="relative z-10 flex items-center justify-between gap-3 p-4 text-white">
+        {imageUrls.length > 1 && (
+          <div className="absolute inset-x-3 top-3 z-20 flex gap-1" aria-hidden="true">
+            {imageUrls.map((url, index) => (
+              <span
+                key={`${url}-${index}`}
+                className="h-1 flex-1 rounded-full"
+                style={{ background: index <= photoIndex ? "white" : "rgb(255 255 255 / 45%)" }}
+              />
+            ))}
+          </div>
+        )}
+        <div className="relative z-10 flex items-center justify-between gap-3 px-4 pb-4 pt-7 text-white">
           <p className="truncate text-sm font-semibold drop-shadow">{highlight.title}</p>
+          {imageUrls.length > 1 && (
+            <span className="shrink-0 text-xs text-white/80">
+              {t("catalog.highlights.photoCounter", {
+                current: photoIndex + 1,
+                total: imageUrls.length,
+              })}
+            </span>
+          )}
           <button
             type="button"
             onClick={onClose}
@@ -467,6 +551,28 @@ export function StorefrontHighlightViewer({
             <X className="size-5" />
           </button>
         </div>
+        {imageUrls.length > 1 && (
+          <>
+            <button
+              type="button"
+              disabled={photoIndex === 0}
+              onClick={() => setPhotoIndex((index) => Math.max(0, index - 1))}
+              aria-label={t("catalog.highlights.previousPhoto")}
+              className="absolute left-2 top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-black/45 text-white disabled:opacity-30"
+            >
+              <ChevronLeft className="size-6" />
+            </button>
+            <button
+              type="button"
+              disabled={photoIndex === imageUrls.length - 1}
+              onClick={() => setPhotoIndex((index) => Math.min(imageUrls.length - 1, index + 1))}
+              aria-label={t("catalog.highlights.nextPhoto")}
+              className="absolute right-2 top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-black/45 text-white disabled:opacity-30"
+            >
+              <ChevronRight className="size-6" />
+            </button>
+          </>
+        )}
         {product && (
           <div className="relative z-10 mt-auto bg-gradient-to-t from-black/70 to-transparent p-4 pt-14">
             <button

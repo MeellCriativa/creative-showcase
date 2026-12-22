@@ -78,6 +78,9 @@ export const catalog = defineNamespace({
     highlights: {
       title: "Destaques",
       viewProduct: "Ver produto: {{product}}",
+      previousPhoto: "Foto anterior",
+      nextPhoto: "Próxima foto",
+      photoCounter: "{{current}} de {{total}}",
     },
     paymentMethods: {
       title: "Formas de pagamento",
@@ -366,6 +369,9 @@ export const catalog = defineNamespace({
     highlights: {
       title: "Highlights",
       viewProduct: "View product: {{product}}",
+      previousPhoto: "Previous photo",
+      nextPhoto: "Next photo",
+      photoCounter: "{{current}} of {{total}}",
     },
     paymentMethods: {
       title: "Payment methods",
@@ -650,6 +656,9 @@ export const catalog = defineNamespace({
     highlights: {
       title: "Destacados",
       viewProduct: "Ver producto: {{product}}",
+      previousPhoto: "Foto anterior",
+      nextPhoto: "Foto siguiente",
+      photoCounter: "{{current}} de {{total}}",
     },
     paymentMethods: {
       title: "Formas de pago",

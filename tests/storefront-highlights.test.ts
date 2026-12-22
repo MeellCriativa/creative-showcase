@@ -9,6 +9,13 @@ const migration = readFileSync(
   ),
   "utf8",
 );
+const multiplePhotosMigration = readFileSync(
+  new URL(
+    "../supabase/migrations/20261223100000_multiple_photos_per_highlight.sql",
+    import.meta.url,
+  ),
+  "utf8",
+);
 const customizePage = readFileSync(
   new URL("../src/routes/painel.personalizar.tsx", import.meta.url),
   "utf8",
@@ -37,6 +44,13 @@ test("highlights table enforces ownership and same-store product links", () => {
   assert.match(migration, /CREATE POLICY catalog_highlights_public_read/);
 });
 
+test("multiple-photo migration preserves existing highlight photos and stores photo arrays", () => {
+  assert.match(multiplePhotosMigration, /ADD COLUMN IF NOT EXISTS image_urls jsonb/);
+  assert.match(multiplePhotosMigration, /jsonb_build_array\(image_url\)/);
+  assert.match(multiplePhotosMigration, /catalog_highlights_image_urls_array_check/);
+  assert.match(multiplePhotosMigration, /CHECK \(jsonb_typeof\(image_urls\) = 'array'\)/);
+});
+
 test("Personalizar persists the start page and offers highlights management", () => {
   assert.match(customizePage, /storefront_start_page:\s*storefrontStartPage/);
   assert.match(customizePage, /customize\.fields\.storefrontStartPage/);
@@ -50,6 +64,11 @@ test("public catalog opens at the configured page and renders tappable photo hig
   assert.match(highlightsComponent, /getUserMedia/);
   assert.match(highlightsComponent, /capture="environment"/);
   assert.match(highlightsComponent, /customize\.highlights\.choosePhoto/);
+  assert.match(highlightsComponent, /multiple/);
+  assert.match(highlightsComponent, /image_urls:\s*imageUrls/);
+  assert.match(highlightsComponent, /catalog\.highlights\.photoCounter/);
+  assert.match(highlightsComponent, /catalog\.highlights\.nextPhoto/);
+  assert.match(highlightsComponent, /catalog\.highlights\.previousPhoto/);
 });
 
 test("direct-to-products storefront shows its social links immediately below the banner", () => {

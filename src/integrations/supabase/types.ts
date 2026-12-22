@@ -154,6 +154,7 @@ export type Database = {
           created_at: string
           id: string
           image_url: string
+          image_urls: Json
           is_active: boolean
           position: number
           product_id: string | null
@@ -164,6 +165,7 @@ export type Database = {
           created_at?: string
           id?: string
           image_url: string
+          image_urls?: Json
           is_active?: boolean
           position?: number
           product_id?: string | null
@@ -174,6 +176,7 @@ export type Database = {
           created_at?: string
           id?: string
           image_url?: string
+          image_urls?: Json
           is_active?: boolean
           position?: number
           product_id?: string | null
