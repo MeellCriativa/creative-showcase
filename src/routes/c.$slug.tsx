@@ -1676,8 +1676,11 @@ function PublicCatalog() {
       {activeHighlight && (
         <StorefrontHighlightViewer
           highlight={activeHighlight}
+          highlights={highlights}
+          highlightIndex={activeHighlightIndex ?? 0}
           product={activeHighlightProduct}
           onClose={() => setActiveHighlightIndex(null)}
+          onChangeHighlight={setActiveHighlightIndex}
           onOpenProduct={() => {
             setActiveHighlightIndex(null);
             if (activeHighlightProduct) setSelected(activeHighlightProduct);
@@ -2142,6 +2145,17 @@ function PublicCatalog() {
         })}
       </section>
 
+      {loadedCatalog.storefront_start_page === "products" &&
+        !directCheckoutActive &&
+        !directCheckoutError && (
+          <WelcomeHowItWorks
+            catalog={loadedCatalog}
+            primary={primary}
+            accent={accent}
+            bgColor={bgColor}
+          />
+        )}
+
       {/* ── Formas de pagamento (catalog view) ── */}
       {!directCheckoutActive &&
         !directCheckoutError &&
@@ -2202,6 +2216,17 @@ function PublicCatalog() {
           </div>
         </section>
       )}
+
+      {loadedCatalog.storefront_start_page === "products" &&
+        !directCheckoutActive &&
+        !directCheckoutError && (
+          <WelcomeOwnerInfo
+            catalog={loadedCatalog}
+            primary={primary}
+            accent={accent}
+            bgColor={bgColor}
+          />
+        )}
 
       {count > 0 && !directCheckoutActive && (
         <button
@@ -4280,6 +4305,130 @@ function CartSheet({
 
 /* ─── Welcome Page ──────────────────────────────────────────────── */
 
+function WelcomeHowItWorks({
+  catalog,
+  primary,
+  accent,
+  bgColor,
+}: {
+  catalog: Catalog;
+  primary: string;
+  accent: string;
+  bgColor: string;
+}) {
+  const { t } = useI18n();
+  const cardBackground = bgColor === "#FFFFFF" || !bgColor ? `${primary}06` : accent;
+
+  return (
+    <section className="mt-8 px-5">
+      <h2
+        className="text-lg font-bold text-center"
+        style={{ fontFamily: getFontFamily(catalog.store_font ?? "moderna"), color: primary }}
+      >
+        {t("catalog.welcome.howItWorks")}
+      </h2>
+      <div className="mt-4 space-y-3">
+        {[1, 2].map((step) => (
+          <div
+            key={step}
+            className="flex items-start gap-4 rounded-2xl border p-4"
+            style={{ borderColor: `${primary}20`, backgroundColor: cardBackground }}
+          >
+            <div
+              className="flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white"
+              style={{ background: primary }}
+            >
+              {step}
+            </div>
+            <div>
+              <p className="font-semibold text-foreground">
+                {t(step === 1 ? "catalog.welcome.step1Title" : "catalog.welcome.step2Title")}
+              </p>
+              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                {t(step === 1 ? "catalog.welcome.step1Text" : "catalog.welcome.step2Text")}
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function WelcomeOwnerInfo({
+  catalog,
+  primary,
+  accent,
+  bgColor,
+}: {
+  catalog: Catalog;
+  primary: string;
+  accent: string;
+  bgColor: string;
+}) {
+  const { t } = useI18n();
+  const hasOwnerInfo =
+    catalog.owner_photo_url || catalog.owner_name || catalog.owner_bio || catalog.owner_hours;
+  if (!hasOwnerInfo) return null;
+  const cardBackground = bgColor === "#FFFFFF" || !bgColor ? `${primary}06` : accent;
+
+  return (
+    <section className="mt-8 px-5">
+      <h2
+        className="text-lg font-bold text-center"
+        style={{ fontFamily: getFontFamily(catalog.store_font ?? "moderna"), color: primary }}
+      >
+        {t("catalog.welcome.about")}
+      </h2>
+      <div
+        className="mt-4 flex flex-col items-center gap-4 rounded-2xl border p-5 text-center"
+        style={{ borderColor: `${primary}20`, backgroundColor: cardBackground }}
+      >
+        {catalog.owner_photo_url && (
+          <img
+            src={
+              optimizedImageUrl(catalog.owner_photo_url, IMAGE_WIDTHS.thumb) ??
+              catalog.owner_photo_url
+            }
+            alt={catalog.owner_name ?? t("catalog.welcome.ownerPhotoAlt")}
+            loading="lazy"
+            decoding="async"
+            onError={imageFallback(catalog.owner_photo_url)}
+            className="size-20 rounded-full border-3 object-cover"
+            style={{ borderColor: primary }}
+          />
+        )}
+        {catalog.owner_name && (
+          <p className="text-base font-bold" style={{ color: primary }}>
+            {catalog.owner_name}
+          </p>
+        )}
+        {catalog.owner_bio && (
+          <p className="text-sm leading-relaxed text-muted-foreground">{catalog.owner_bio}</p>
+        )}
+        {catalog.owner_hours && (
+          <div
+            className="mt-1 flex items-center gap-2 rounded-xl px-4 py-2 text-sm text-muted-foreground"
+            style={{ background: `${primary}0A` }}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              className="size-4 shrink-0"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+            {catalog.owner_hours}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function WelcomePage({
   catalog,
   isOwner,
@@ -4305,9 +4454,6 @@ function WelcomePage({
   const activePayments = Array.isArray(catalog.payment_methods)
     ? PAYMENT_METHODS.filter((m) => (catalog.payment_methods as string[]).includes(m.key))
     : [];
-  const hasOwnerInfo =
-    catalog.owner_photo_url || catalog.owner_name || catalog.owner_bio || catalog.owner_hours;
-
   return (
     <div className="app-shell pb-20" style={{ ...theme, backgroundColor: bgColor }}>
       {/* Seletor de idioma: disponível já na capa, antes de entrar no catálogo. */}
@@ -4430,57 +4576,7 @@ function WelcomePage({
         </div>
       )}
 
-      {/* ── Como Funciona ── */}
-      <section className="mt-8 px-5">
-        <h2
-          className="text-lg font-bold text-center"
-          style={{ fontFamily: getFontFamily(catalog.store_font ?? "moderna"), color: primary }}
-        >
-          {t("catalog.welcome.howItWorks")}
-        </h2>
-        <div className="mt-4 space-y-3">
-          <div
-            className="flex items-start gap-4 rounded-2xl border p-4"
-            style={{
-              borderColor: `${primary}20`,
-              backgroundColor: bgColor === "#FFFFFF" || !bgColor ? `${primary}06` : accent,
-            }}
-          >
-            <div
-              className="flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white"
-              style={{ background: primary }}
-            >
-              1
-            </div>
-            <div>
-              <p className="font-semibold text-foreground">{t("catalog.welcome.step1Title")}</p>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                {t("catalog.welcome.step1Text")}
-              </p>
-            </div>
-          </div>
-          <div
-            className="flex items-start gap-4 rounded-2xl border p-4"
-            style={{
-              borderColor: `${primary}20`,
-              backgroundColor: bgColor === "#FFFFFF" || !bgColor ? `${primary}06` : accent,
-            }}
-          >
-            <div
-              className="flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white"
-              style={{ background: primary }}
-            >
-              2
-            </div>
-            <div>
-              <p className="font-semibold text-foreground">{t("catalog.welcome.step2Title")}</p>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                {t("catalog.welcome.step2Text")}
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
+      <WelcomeHowItWorks catalog={catalog} primary={primary} accent={accent} bgColor={bgColor} />
 
       {/* ── Formas de pagamento ── */}
       {activePayments.length > 0 && (
@@ -4520,65 +4616,7 @@ function WelcomePage({
         </section>
       )}
 
-      {/* ── Apresentação da dona ── */}
-      {hasOwnerInfo && (
-        <section className="mt-8 px-5">
-          <h2
-            className="text-lg font-bold text-center"
-            style={{ fontFamily: getFontFamily(catalog.store_font ?? "moderna"), color: primary }}
-          >
-            {t("catalog.welcome.about")}
-          </h2>
-          <div
-            className="mt-4 flex flex-col items-center gap-4 rounded-2xl border p-5 text-center"
-            style={{
-              borderColor: `${primary}20`,
-              backgroundColor: bgColor === "#FFFFFF" || !bgColor ? `${primary}06` : accent,
-            }}
-          >
-            {catalog.owner_photo_url && (
-              <img
-                src={
-                  optimizedImageUrl(catalog.owner_photo_url, IMAGE_WIDTHS.thumb) ??
-                  catalog.owner_photo_url
-                }
-                alt={catalog.owner_name ?? t("catalog.welcome.ownerPhotoAlt")}
-                loading="lazy"
-                decoding="async"
-                onError={imageFallback(catalog.owner_photo_url)}
-                className="size-20 rounded-full border-3 object-cover"
-                style={{ borderColor: primary }}
-              />
-            )}
-            {catalog.owner_name && (
-              <p className="text-base font-bold" style={{ color: primary }}>
-                {catalog.owner_name}
-              </p>
-            )}
-            {catalog.owner_bio && (
-              <p className="text-sm leading-relaxed text-muted-foreground">{catalog.owner_bio}</p>
-            )}
-            {catalog.owner_hours && (
-              <div
-                className="mt-1 flex items-center gap-2 rounded-xl px-4 py-2 text-sm text-muted-foreground"
-                style={{ background: `${primary}0A` }}
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  className="size-4 shrink-0"
-                >
-                  <circle cx="12" cy="12" r="10" />
-                  <polyline points="12 6 12 12 16 14" />
-                </svg>
-                {catalog.owner_hours}
-              </div>
-            )}
-          </div>
-        </section>
-      )}
+      <WelcomeOwnerInfo catalog={catalog} primary={primary} accent={accent} bgColor={bgColor} />
 
       {/* ── WhatsApp floating (always on welcome) ── */}
       {catalog.whatsapp && (

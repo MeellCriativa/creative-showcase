@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Camera,
   ChevronLeft,
@@ -471,13 +471,19 @@ export function StorefrontHighlightsStrip({
 
 export function StorefrontHighlightViewer({
   highlight,
+  highlights,
+  highlightIndex,
   product,
   onClose,
+  onChangeHighlight,
   onOpenProduct,
 }: {
   highlight: CatalogHighlight;
+  highlights: CatalogHighlight[];
+  highlightIndex: number;
   product: Product | null;
   onClose: () => void;
+  onChangeHighlight: (index: number) => void;
   onOpenProduct: () => void;
 }) {
   const { t } = useI18n();
@@ -488,17 +494,44 @@ export function StorefrontHighlightViewer({
     setPhotoIndex(0);
   }, [highlight.id]);
 
+  const goToPrevious = useCallback(() => {
+    if (photoIndex > 0) {
+      setPhotoIndex((index) => Math.max(0, index - 1));
+    } else if (highlightIndex > 0) {
+      onChangeHighlight(highlightIndex - 1);
+    }
+  }, [highlightIndex, onChangeHighlight, photoIndex]);
+
+  const goToNext = useCallback(() => {
+    if (photoIndex < imageUrls.length - 1) {
+      setPhotoIndex((index) => Math.min(imageUrls.length - 1, index + 1));
+    } else if (highlightIndex < highlights.length - 1) {
+      onChangeHighlight(highlightIndex + 1);
+    } else {
+      onClose();
+    }
+  }, [highlightIndex, highlights.length, imageUrls.length, onChangeHighlight, onClose, photoIndex]);
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
-      if (event.key === "ArrowLeft") setPhotoIndex((index) => Math.max(0, index - 1));
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        goToPrevious();
+      }
       if (event.key === "ArrowRight") {
-        setPhotoIndex((index) => Math.min(imageUrls.length - 1, index + 1));
+        event.preventDefault();
+        goToNext();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [imageUrls.length, onClose]);
+  }, [goToNext, goToPrevious, onClose]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(goToNext, 5000);
+    return () => window.clearTimeout(timer);
+  }, [goToNext]);
 
   const imageUrl = imageUrls[photoIndex] ?? highlight.image_url;
 
@@ -555,8 +588,8 @@ export function StorefrontHighlightViewer({
           <>
             <button
               type="button"
-              disabled={photoIndex === 0}
-              onClick={() => setPhotoIndex((index) => Math.max(0, index - 1))}
+              disabled={photoIndex === 0 && highlightIndex === 0}
+              onClick={goToPrevious}
               aria-label={t("catalog.highlights.previousPhoto")}
               className="absolute left-2 top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-black/45 text-white disabled:opacity-30"
             >
@@ -564,8 +597,7 @@ export function StorefrontHighlightViewer({
             </button>
             <button
               type="button"
-              disabled={photoIndex === imageUrls.length - 1}
-              onClick={() => setPhotoIndex((index) => Math.min(imageUrls.length - 1, index + 1))}
+              onClick={goToNext}
               aria-label={t("catalog.highlights.nextPhoto")}
               className="absolute right-2 top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-black/45 text-white disabled:opacity-30"
             >

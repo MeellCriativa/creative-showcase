@@ -71,6 +71,30 @@ test("public catalog opens at the configured page and renders tappable photo hig
   assert.match(highlightsComponent, /catalog\.highlights\.previousPhoto/);
 });
 
+test("stories auto-advance through photos and continue to the next highlight", () => {
+  assert.match(highlightsComponent, /window\.setTimeout\(goToNext, 5000\)/);
+  assert.match(highlightsComponent, /photoIndex < imageUrls\.length - 1/);
+  assert.match(highlightsComponent, /highlightIndex < highlights\.length - 1/);
+  assert.match(highlightsComponent, /onChangeHighlight\(highlightIndex \+ 1\)/);
+});
+
+test("direct catalog places welcome instructions and shop owner information after products", () => {
+  const productGridEnd = catalogPage.indexOf("</section>", catalogPage.indexOf("products.map((product"));
+  const howItWorksPosition = catalogPage.indexOf("<WelcomeHowItWorks", productGridEnd);
+  const paymentMethodsPosition = catalogPage.indexOf(
+    "Formas de pagamento (catalog view)",
+    howItWorksPosition,
+  );
+  const aboutPosition = catalogPage.indexOf("<WelcomeOwnerInfo", paymentMethodsPosition);
+
+  assert.ok(productGridEnd >= 0);
+  assert.ok(howItWorksPosition > productGridEnd);
+  assert.ok(paymentMethodsPosition > howItWorksPosition);
+  assert.ok(aboutPosition > paymentMethodsPosition);
+  assert.match(catalogPage.slice(howItWorksPosition - 200, paymentMethodsPosition), /storefront_start_page === "products"/);
+  assert.match(catalogPage.slice(aboutPosition - 200, aboutPosition), /storefront_start_page === "products"/);
+});
+
 test("direct-to-products storefront shows its social links immediately below the banner", () => {
   const bannerPosition = catalogPage.indexOf("<BannerCarousel");
   const socialLinksPosition = catalogPage.indexOf(
