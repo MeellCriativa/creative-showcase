@@ -49,6 +49,11 @@ import {
   uploadDigitalFile,
 } from "@/lib/digitalDelivery";
 import { CheckoutDesignEditor } from "@/components/CheckoutDesignEditor";
+import { ProductVideoEditor, type ProductVideoDraft } from "@/components/ProductVideoEditor";
+import {
+  removeProductVideoAssetsIfUnused,
+  uploadProductVideoAssets,
+} from "@/lib/productVideoStorage";
 import { EmptyCatalog } from "./painel.categorias";
 
 export const Route = createFileRoute("/painel/produtos")({
@@ -69,6 +74,9 @@ type Draft = {
   checkout_link_overrides: Record<string, string>;
   category_id: string;
   images: string[];
+  video: ProductVideoDraft | null;
+  original_video_path: string | null;
+  original_video_poster_path: string | null;
   variations: VariationGroup[];
   available: boolean;
   is_new: boolean;
@@ -110,6 +118,9 @@ const emptyDraft: Draft = {
   checkout_link_overrides: {},
   category_id: "",
   images: [],
+  video: null,
+  original_video_path: null,
+  original_video_poster_path: null,
   variations: [],
   available: true,
   is_new: false,
@@ -179,11 +190,24 @@ function ProdutosPage() {
   if (!catalog || !user) return <EmptyCatalog />;
 
   async function remove(id: string) {
-    const { error } = await supabase.from("products").delete().eq("id", id);
+    const { data: existing } = await supabase
+      .from("products")
+      .select("video_path, video_poster_path")
+      .eq("id", id)
+      .maybeSingle();
+    const { data: deleted, error } = await supabase
+      .from("products")
+      .delete()
+      .eq("id", id)
+      .select("id")
+      .maybeSingle();
     if (error && String(error.message).includes("VC_STOCK_HAS_ACTIVE_RESERVATIONS")) {
       toast.error(t("products.inventory.deleteHasReservations"));
-    } else if (error) toast.error(t("products.errors.deleteFailed"));
-    else void refresh();
+    } else if (error || !deleted) toast.error(t("products.errors.deleteFailed"));
+    else {
+      void removeProductVideoAssetsIfUnused(existing?.video_path, existing?.video_poster_path);
+      void refresh();
+    }
   }
 
   async function move(list: Product[], index: number, direction: -1 | 1) {
@@ -217,6 +241,17 @@ function ProdutosPage() {
       checkout_link_overrides: product.checkout_link_overrides ?? {},
       category_id: product.category_id ?? "",
       images: product.images ?? [],
+      video: product.video_path
+        ? {
+            path: product.video_path,
+            posterPath: product.video_poster_path ?? null,
+            sizeBytes: product.video_size_bytes ?? null,
+            checksum: product.video_checksum ?? null,
+            position: product.video_position ?? product.images?.length ?? 0,
+          }
+        : null,
+      original_video_path: product.video_path ?? null,
+      original_video_poster_path: product.video_poster_path ?? null,
       variations: normalizeVariationGroups(product.variations ?? []),
       available: product.available,
       is_new: product.is_new,
@@ -659,7 +694,26 @@ function ProductEditor({
       return;
     }
     setSaving(true);
+    let uploadedVideo: Awaited<ReturnType<typeof uploadProductVideoAssets>> | null = null;
+    let productSaved = false;
     try {
+      if (draft.video?.file && draft.video.posterFile) {
+        uploadedVideo = await uploadProductVideoAssets(
+          draft.video.file,
+          draft.video.posterFile,
+          userId,
+        );
+      }
+      const videoPath = uploadedVideo?.videoPath ?? draft.video?.path ?? null;
+      const videoPosterPath = uploadedVideo?.posterPath ?? draft.video?.posterPath ?? null;
+      const videoSizeBytes = uploadedVideo?.sizeBytes ?? draft.video?.sizeBytes ?? null;
+      const videoChecksum = uploadedVideo?.checksum ?? draft.video?.checksum ?? null;
+      const videoPosition = videoPath
+        ? Math.max(
+            0,
+            Math.min(draft.images.length, Math.floor(draft.video?.position ?? draft.images.length)),
+          )
+        : null;
       const payload = {
         catalog_id: catalogId,
         name: draft.name.trim(),
@@ -673,6 +727,11 @@ function ProductEditor({
         price_options: savedPriceOptions,
         category_id: draft.category_id || null,
         images: draft.images,
+        video_path: videoPath,
+        video_poster_path: videoPosterPath,
+        video_position: videoPosition,
+        video_size_bytes: videoSizeBytes,
+        video_checksum: videoChecksum,
         variations: normalizeVariationGroups(draft.variations),
         available: draft.available,
         is_new: draft.is_new,
@@ -725,6 +784,16 @@ function ProductEditor({
         toast.error(t("products.errors.saveFailed"));
         return;
       }
+      productSaved = true;
+      if (
+        draft.original_video_path !== videoPath ||
+        draft.original_video_poster_path !== videoPosterPath
+      ) {
+        void removeProductVideoAssetsIfUnused(
+          draft.original_video_path,
+          draft.original_video_poster_path,
+        );
+      }
       const productId = String(saved?.id ?? draft.id ?? "");
       if (productId && (draft.manage_stock || inventoryConfigured)) {
         const quantity = Number(draft.quantity_on_hand);
@@ -761,6 +830,9 @@ function ProductEditor({
       console.error("[produtos] erro inesperado ao salvar:", error);
       toast.error(t("products.errors.saveFailed"));
     } finally {
+      if (!productSaved && uploadedVideo) {
+        await removeProductVideoAssetsIfUnused(uploadedVideo.videoPath, uploadedVideo.posterPath);
+      }
       setSaving(false);
     }
   }
@@ -796,6 +868,12 @@ function ProductEditor({
               />
             </div>
           </div>
+          <ProductVideoEditor
+            value={draft.video}
+            imageCount={draft.images.length}
+            uploading={saving && !!draft.video?.file}
+            onChange={(video) => set("video", video)}
+          />
 
           <input
             required

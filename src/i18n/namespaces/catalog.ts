@@ -60,6 +60,7 @@ export const catalog = defineNamespace({
       couponOnlyOption: "{{percent}}% de desconto com {{code}} somente no plano {{option}}.",
       decrease: "Diminuir",
       increase: "Aumentar",
+      playVideo: "Reproduzir vídeo do produto",
     },
     inventory: {
       inStock: "Em estoque",
@@ -346,6 +347,7 @@ export const catalog = defineNamespace({
       couponOnlyOption: "{{percent}}% off with {{code}} only for the {{option}} plan.",
       decrease: "Decrease",
       increase: "Increase",
+      playVideo: "Play product video",
     },
     inventory: {
       inStock: "In stock",
@@ -628,6 +630,7 @@ export const catalog = defineNamespace({
       couponOnlyOption: "{{percent}}% de descuento con {{code}} solo para el plan {{option}}.",
       decrease: "Disminuir",
       increase: "Aumentar",
+      playVideo: "Reproducir vídeo del producto",
     },
     inventory: {
       inStock: "En stock",

@@ -158,7 +158,7 @@ test("checkout abre produto/valor, preserva carrinho e evita pedido até o cliqu
     /unitPrice: priceOption \? Number\(priceOption\.price\) : finalPrice\(product!\)/,
   );
   assert.match(checkout, /PRODUCT_QUERY_COLUMNS_LEGACY/);
-  assert.match(checkout, /42703\|does not exist/);
+  assert.match(checkout, /42703\|PGRST204\|does not exist\|schema cache/);
 
   const panel = read("src/routes/painel.produtos.tsx");
   assert.match(panel, /buildProductCheckoutUrl\(/);

@@ -9,6 +9,7 @@ import {
   Loader2,
   MessageCircle,
   Minus,
+  Play,
   Plus,
   Trash2,
   X,
@@ -86,6 +87,8 @@ import {
   resolveAffiliateAttribution,
 } from "@/lib/affiliateAttribution";
 import { notifySellerAboutOrder } from "@/lib/sellerNotifications";
+import { buildProductGallery } from "@/lib/productVideoPure";
+import { productVideoPosterUrl, productVideoUrl } from "@/lib/productVideoStorage";
 import type { PublicProductInventory } from "@/lib/inventory";
 import { SITE_OG_IMAGE, SITE_OG_IMAGE_ALT, SITE_URL } from "@/lib/site";
 import { getShippingAvailability, quoteShipping } from "@/lib/shipping";
@@ -102,6 +105,8 @@ import {
 } from "@/lib/payments";
 
 const PRODUCT_QUERY_COLUMNS =
+  "id,catalog_id,category_id,name,description,price,sale_price,coupon_active,coupon_code,coupon_discount_percent,coupon_price_option_id,images,variations,available,is_new,is_bestseller,position,created_at,updated_at,price_options,weight_grams,length_cm,width_cm,height_cm,product_type,digital_file_path,digital_file_name,digital_file_mime,digital_file_size,digital_file_checksum,digital_instructions,digital_link_ttl_minutes,digital_max_downloads,additional_info,digital_delivery_mode,checkout_enabled,checkout_desktop_config,checkout_mobile_config,video_path,video_poster_path,video_position,video_size_bytes,video_checksum";
+const PRODUCT_QUERY_COLUMNS_WITHOUT_VIDEO =
   "id,catalog_id,category_id,name,description,price,sale_price,coupon_active,coupon_code,coupon_discount_percent,coupon_price_option_id,images,variations,available,is_new,is_bestseller,position,created_at,updated_at,price_options,weight_grams,length_cm,width_cm,height_cm,product_type,digital_file_path,digital_file_name,digital_file_mime,digital_file_size,digital_file_checksum,digital_instructions,digital_link_ttl_minutes,digital_max_downloads,additional_info,digital_delivery_mode,checkout_enabled,checkout_desktop_config,checkout_mobile_config";
 
 /**
@@ -628,7 +633,29 @@ function PublicCatalog() {
           .eq("catalog_id", catalogId)
           .order("position")
           .order("created_at");
-        if (!full.error || !/42703|does not exist/i.test(full.error.message)) return full;
+        if (
+          !full.error ||
+          !/42703|PGRST204|does not exist|schema cache/i.test(full.error.message)
+        ) {
+          return full;
+        }
+
+        const withoutVideo = await supabase
+          .from("products")
+          .select(PRODUCT_QUERY_COLUMNS_WITHOUT_VIDEO)
+          .eq("catalog_id", catalogId)
+          .order("position")
+          .order("created_at");
+        if (
+          !withoutVideo.error ||
+          !/42703|PGRST204|does not exist|schema cache/i.test(withoutVideo.error.message)
+        ) {
+          console.warn(
+            "[catalog] campos de vídeo indisponíveis; mantendo a galeria de imagens:",
+            full.error.message,
+          );
+          return withoutVideo;
+        }
 
         console.warn("[catalog] schema antigo detectado, consultando colunas básicas:", full.error.message);
         return supabase
@@ -1984,6 +2011,22 @@ function PublicCatalog() {
             prices.length > 1 && Math.min(...prices) !== Math.max(...prices)
               ? `${money(Math.min(...prices))} – ${money(Math.max(...prices))}`
               : money(prices[0] ?? 0);
+          const media = buildProductGallery(
+            product.images ?? [],
+            product.video_path
+              ? {
+                  videoUrl: productVideoUrl(product.video_path) ?? "",
+                  posterUrl: productVideoPosterUrl(product.video_poster_path),
+                  position: product.video_position ?? product.images?.length ?? 0,
+                }
+              : null,
+          )[0];
+          const cardImage =
+            media?.type === "video"
+              ? media.posterUrl
+              : media?.type === "image"
+                ? media.imageUrl
+                : null;
           return (
             <article
               key={product.id}
@@ -1991,12 +2034,10 @@ function PublicCatalog() {
             >
               <button onClick={() => setSelected(product)} className="block w-full text-left">
                 <div className="relative aspect-square w-full bg-muted">
-                  {product.images?.[0] && (
+                  {cardImage && (
                     <img
-                      src={
-                        optimizedImageUrl(product.images[0], IMAGE_WIDTHS.card) ?? product.images[0]
-                      }
-                      srcSet={optimizedImageSrcSet(product.images[0]) ?? undefined}
+                      src={optimizedImageUrl(cardImage, IMAGE_WIDTHS.card) ?? cardImage}
+                      srcSet={optimizedImageSrcSet(cardImage) ?? undefined}
                       sizes="(max-width: 640px) 33vw, 240px"
                       alt={product.name}
                       width={IMAGE_WIDTHS.card}
@@ -2004,13 +2045,20 @@ function PublicCatalog() {
                       loading={index === 0 ? "eager" : "lazy"}
                       fetchPriority={index === 0 ? "high" : "auto"}
                       decoding="async"
-                      onError={imageFallback(product.images[0])}
+                      onError={imageFallback(cardImage)}
                       className="h-full w-full object-cover"
                     />
                   )}
                   {couponPercent !== null && (
                     <span className="absolute left-2 top-2 rounded-full bg-rose-600 px-2.5 py-1 text-[11px] font-extrabold text-white shadow">
                       {t("catalog.coupons.percentOff", { percent: couponPercent })}
+                    </span>
+                  )}
+                  {media?.type === "video" && (
+                    <span className="absolute inset-0 grid place-items-center">
+                      <span className="grid size-10 place-items-center rounded-full bg-black/65 text-white shadow">
+                        <Play className="ml-0.5 size-5 fill-current" />
+                      </span>
                     </span>
                   )}
                 </div>
@@ -2488,12 +2536,27 @@ function ProductSheet({
       : null,
   );
   const [imgIdx, setImgIdx] = useState(0);
+  const [videoPlayerOpen, setVideoPlayerOpen] = useState(false);
   const [zoomUrl, setZoomUrl] = useState<string | null>(null);
   const [checkoutBanner, setCheckoutBanner] = useState<CheckoutBannerConfig | null>(null);
   const [checkoutTestimonials, setCheckoutTestimonials] = useState<TestimonialConfig[]>([]);
   const [countdownNow, setCountdownNow] = useState(Date.now());
   const scrollRef = useRef<HTMLDivElement>(null);
   const images = product.images ?? [];
+  const gallery = useMemo(
+    () =>
+      buildProductGallery(
+        images,
+        product.video_path
+          ? {
+              videoUrl: productVideoUrl(product.video_path) ?? "",
+              posterUrl: productVideoPosterUrl(product.video_poster_path),
+              position: product.video_position ?? images.length,
+            }
+          : null,
+      ),
+    [images, product.video_path, product.video_poster_path, product.video_position],
+  );
   const hasPriceOptions = (product.price_options?.length ?? 0) > 0;
   const checkoutConfig = useMemo(
     () =>
@@ -2569,6 +2632,15 @@ function ProductSheet({
     if (!el) return;
     const idx = Math.round(el.scrollLeft / el.clientWidth);
     setImgIdx(idx);
+    if (gallery[idx]?.type !== "video") setVideoPlayerOpen(false);
+  }
+
+  function scrollToGalleryIndex(index: number) {
+    const el = scrollRef.current;
+    if (!el) return;
+    setImgIdx(index);
+    setVideoPlayerOpen(false);
+    el.scrollTo({ left: index * el.clientWidth, behavior: "smooth" });
   }
 
   function handleAdd() {
@@ -2599,7 +2671,10 @@ function ProductSheet({
       quantity,
       variation: variation || undefined,
       priceOptionId: activePriceOption?.id ?? null,
-      image: images[0],
+      image:
+        gallery[0]?.type === "video"
+          ? (gallery[0].posterUrl ?? undefined)
+          : gallery[0]?.imageUrl,
       product_type: product.product_type ?? null,
       weight_grams: product.weight_grams,
       length_cm: product.length_cm,
@@ -2641,7 +2716,10 @@ function ProductSheet({
             decoding="async"
             onError={imageFallback(checkoutBanner.imageUrl)}
             className="w-full object-cover"
-            style={{ aspectRatio: isMobile ? "390 / 156" : "480 / 192", objectPosition: checkoutBanner.objectPosition }}
+            style={{
+              aspectRatio: isMobile ? "390 / 156" : "480 / 192",
+              objectPosition: checkoutBanner.objectPosition,
+            }}
           />
         )}
         {/* ── Image Carousel ── */}
@@ -2651,37 +2729,83 @@ function ProductSheet({
             onScroll={handleImgScroll}
             className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto"
           >
-            {images.map((url, i) => (
-              <button
-                key={url}
-                type="button"
-                onClick={() => setZoomUrl(url)}
-                className="w-full shrink-0 snap-center"
-              >
-                <div className="aspect-square max-h-[45vh] w-full bg-muted">
-                  <img
-                    src={optimizedImageUrl(url, IMAGE_WIDTHS.detail) ?? url}
-                    srcSet={optimizedImageSrcSet(url) ?? undefined}
-                    sizes="(max-width: 640px) 100vw, 480px"
-                    alt={`${product.name} ${i + 1}`}
-                    width={IMAGE_WIDTHS.detail}
-                    height={IMAGE_WIDTHS.detail}
-                    loading={i === 0 || Math.abs(i - imgIdx) <= 1 ? "eager" : "lazy"}
-                    fetchPriority={i === 0 ? "high" : "auto"}
-                    decoding="async"
-                    onError={imageFallback(url)}
-                    className="h-full w-full object-cover"
-                  />
+            {gallery.map((item, i) => (
+              <div key={item.key} className="w-full shrink-0 snap-center">
+                <div className="relative aspect-square max-h-[45vh] w-full bg-muted">
+                  {item.type === "image" ? (
+                    <button
+                      type="button"
+                      onClick={() => setZoomUrl(item.imageUrl)}
+                      aria-label={`${product.name} ${i + 1}`}
+                      className="h-full w-full"
+                    >
+                      <img
+                        src={optimizedImageUrl(item.imageUrl, IMAGE_WIDTHS.detail) ?? item.imageUrl}
+                        srcSet={optimizedImageSrcSet(item.imageUrl) ?? undefined}
+                        sizes="(max-width: 640px) 100vw, 480px"
+                        alt={`${product.name} ${i + 1}`}
+                        width={IMAGE_WIDTHS.detail}
+                        height={IMAGE_WIDTHS.detail}
+                        loading={i === 0 || Math.abs(i - imgIdx) <= 1 ? "eager" : "lazy"}
+                        fetchPriority={i === 0 ? "high" : "auto"}
+                        decoding="async"
+                        onError={imageFallback(item.imageUrl)}
+                        className="h-full w-full object-cover"
+                      />
+                    </button>
+                  ) : i === imgIdx && videoPlayerOpen ? (
+                    <video
+                      controls
+                      playsInline
+                      preload="none"
+                      poster={item.posterUrl ?? undefined}
+                      className="h-full w-full object-contain"
+                      aria-label={t("catalog.product.playVideo")}
+                    >
+                      <source src={item.videoUrl} type="video/mp4" />
+                    </video>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setImgIdx(i);
+                        setVideoPlayerOpen(true);
+                      }}
+                      aria-label={t("catalog.product.playVideo")}
+                      className="relative h-full w-full"
+                    >
+                      {item.posterUrl ? (
+                        <img
+                          src={
+                            optimizedImageUrl(item.posterUrl, IMAGE_WIDTHS.detail) ?? item.posterUrl
+                          }
+                          sizes="(max-width: 640px) 100vw, 480px"
+                          alt=""
+                          loading={i === 0 || Math.abs(i - imgIdx) <= 1 ? "eager" : "lazy"}
+                          decoding="async"
+                          onError={imageFallback(item.posterUrl)}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <span className="absolute inset-0 bg-muted" />
+                      )}
+                      <span className="absolute inset-0 grid place-items-center bg-black/15">
+                        <span className="grid size-14 place-items-center rounded-full bg-black/65 text-white shadow-lg">
+                          <Play className="ml-1 size-7 fill-current" />
+                        </span>
+                      </span>
+                    </button>
+                  )}
                 </div>
-              </button>
+              </div>
             ))}
-            {images.length === 0 && <div className="aspect-square max-h-[45vh] w-full bg-muted" />}
+            {gallery.length === 0 && <div className="aspect-square max-h-[45vh] w-full bg-muted" />}
           </div>
 
           {/* Position indicator */}
-          {images.length > 1 && (
+          {gallery.length > 1 && (
             <div className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-foreground/60 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">
-              {imgIdx + 1} / {images.length}
+              {imgIdx + 1} / {gallery.length}
             </div>
           )}
 
@@ -2694,6 +2818,49 @@ function ProductSheet({
             <ChevronLeft className="size-5" />
           </button>
         </div>
+        {gallery.length > 1 && (
+          <div className="no-scrollbar flex gap-2 overflow-x-auto px-4 py-2">
+            {gallery.map((item, index) => {
+              const thumbnail = item.type === "video" ? item.posterUrl : item.imageUrl;
+              return (
+                <button
+                  key={`thumb-${item.key}`}
+                  type="button"
+                  onClick={() => scrollToGalleryIndex(index)}
+                  aria-label={
+                    item.type === "video"
+                      ? t("catalog.product.playVideo")
+                      : `${product.name} ${index + 1}`
+                  }
+                  aria-current={imgIdx === index ? "true" : undefined}
+                  className={`relative size-14 shrink-0 overflow-hidden rounded-lg border-2 ${
+                    imgIdx === index ? "border-[var(--shop-primary)]" : "border-transparent"
+                  }`}
+                >
+                  {thumbnail ? (
+                    <img
+                      src={optimizedImageUrl(thumbnail, IMAGE_WIDTHS.thumb) ?? thumbnail}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      onError={imageFallback(thumbnail)}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <span className="grid h-full w-full place-items-center bg-muted">
+                      <Play className="size-4" />
+                    </span>
+                  )}
+                  {item.type === "video" && (
+                    <span className="absolute inset-0 grid place-items-center bg-black/25 text-white">
+                      <Play className="size-4 fill-current drop-shadow" />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         <div className="flex-1 overflow-y-auto px-5 py-5">
           <h2 className="text-xl font-bold text-foreground">{product.name}</h2>
