@@ -186,6 +186,7 @@ export function createSecureOrder(input: {
   shippingService?: string | null;
   affiliateRef?: string | null;
   affiliateClickId?: string | null;
+  metaAttribution?: Record<string, string | undefined> | null;
   couponCode?: string | null;
   address?: Record<string, string | null> | null;
 }) {
@@ -203,6 +204,7 @@ export function createSecureOrder(input: {
       shipping_service: input.shippingService ?? null,
       ...(input.affiliateRef ? { affiliate_ref: input.affiliateRef } : {}),
       ...(input.affiliateClickId ? { affiliate_click_id: input.affiliateClickId } : {}),
+      ...(input.metaAttribution ? { meta_attribution: input.metaAttribution } : {}),
       ...(input.couponCode ? { coupon_code: input.couponCode } : {}),
       address: input.address ?? null,
     },
@@ -267,6 +269,7 @@ export type PaymentStatusResult = {
   total: number;
   currency: string;
   payment_status: string;
+  paid_amount: number | null;
   payment_provider: PaymentProviderKey | null;
   transaction_id: string | null;
   /** `true` quando esta consulta disparou uma captura oficial (PayPal). */

@@ -75,6 +75,7 @@ import { discountItemsForCharge } from "../_shared/payments/pricing.ts";
 import { applyOfficialSnapshot } from "../_shared/payments/webhooks.ts";
 import { deliverDigitalOrder } from "../_shared/digital_delivery.ts";
 import { notifySellerNewOrder } from "../_shared/seller_notifications.ts";
+import { sendMetaPurchase } from "../_shared/meta-pixel.ts";
 import { clientFingerprint, enforceRateLimit } from "../_shared/payments/ratelimit.ts";
 import {
   blocksNewCharge,
@@ -352,6 +353,10 @@ async function createOrderAction(ctx: PublicCtx): Promise<Response> {
     shippingService: (ctx.body.shipping_service as string) ?? null,
     affiliateRef: (ctx.body.affiliate_ref as string) ?? null,
     affiliateClickId: (ctx.body.affiliate_click_id as string) ?? null,
+    metaAttribution:
+      ctx.body.meta_attribution && typeof ctx.body.meta_attribution === "object"
+        ? (ctx.body.meta_attribution as Record<string, unknown>)
+        : null,
     couponCode: (ctx.body.coupon_code as string) ?? null,
     address: (ctx.body.address as never) ?? null,
   });
@@ -695,6 +700,7 @@ async function paymentStatusAction(ctx: PublicCtx): Promise<Response> {
       (await findActiveTransactionByOrder(orderId, provider)) ??
       (await findTransactionByOrder(orderId, provider));
   }
+  let paidAmount = Number(transaction?.captured_amount ?? 0);
 
   // ── Confirmação no retorno do comprador (auditoria M6) ─────────────────
   // `refresh=1` faz uma consulta oficial sob demanda: o comprador que volta do
@@ -726,6 +732,7 @@ async function paymentStatusAction(ctx: PublicCtx): Promise<Response> {
       if (applied.ok && applied.snapshot) {
         status = applied.snapshot.status;
         captured = applied.captured ?? false;
+        paidAmount = Number(applied.snapshot.capturedAmount ?? paidAmount);
       }
     }
   }
@@ -736,6 +743,12 @@ async function paymentStatusAction(ctx: PublicCtx): Promise<Response> {
     total: Number(data.total ?? 0),
     currency: resolveStoreCurrency(data.currency as string | null),
     payment_status: status,
+    paid_amount:
+      ["approved", "captured"].includes(status) && paidAmount > 0
+        ? paidAmount
+        : ["approved", "captured"].includes(status)
+          ? Number(data.total ?? 0)
+          : null,
     payment_provider: data.payment_provider,
     transaction_id: transaction?.id ?? null,
     captured,
@@ -778,6 +791,14 @@ async function confirmOfflinePaymentAction(ctx: OwnerCtx): Promise<Response> {
     throw new HttpError(409, "O pagamento não pôde ser confirmado. Atualize o pedido e tente novamente.");
   }
   await notifySellerNewOrder(orderId);
+  try {
+    await sendMetaPurchase(orderId);
+  } catch (error) {
+    console.error(
+      "[meta-pixel] Purchase dispatch failed",
+      error instanceof Error ? error.message : "error",
+    );
+  }
   try {
     await deliverDigitalOrder(orderId, { paymentStatus: "approved" });
   } catch (deliveryError) {

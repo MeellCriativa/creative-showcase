@@ -99,6 +99,18 @@ import {
   resolveAffiliateAttribution,
 } from "@/lib/affiliateAttribution";
 import { notifySellerAboutOrder } from "@/lib/sellerNotifications";
+import {
+  appendMetaAttributionParams,
+  captureMetaAttribution,
+  clearMetaPurchaseContext,
+  readMetaAttribution,
+  readMetaPurchaseContext,
+  saveMetaPurchaseContext,
+  trackMetaInitiateCheckout,
+  trackMetaPageView,
+  trackMetaPurchase,
+  type MetaAttribution,
+} from "@/lib/metaPixel";
 import type { PublicProductInventory } from "@/lib/inventory";
 import { SITE_OG_IMAGE, SITE_OG_IMAGE_ALT, SITE_URL } from "@/lib/site";
 import { getShippingAvailability, quoteShipping } from "@/lib/shipping";
@@ -353,6 +365,8 @@ type PixReminder = {
   keyType: string | null;
   holderName: string | null;
   total: number;
+  currency?: string;
+  contentIds?: string[];
   expiresAt: string;
   declared?: boolean;
   at: number;
@@ -426,6 +440,15 @@ function PixReminderCard({
       const status = await getPixOrderStatus(reminder.orderId, reminder.token);
       if (!active || !status.success) return;
       if (status.payment_status === "approved" || status.payment_status === "cancelled") {
+        if (status.payment_status === "approved") {
+          trackMetaPurchase({
+            orderId: reminder.orderId,
+            value: Number(status.total ?? reminder.total),
+            currency: status.currency ?? reminder.currency ?? "BRL",
+            contentIds: reminder.contentIds ?? [],
+          });
+          clearMetaPurchaseContext(reminder.orderId);
+        }
         onDismiss();
       } else if (!reminder.declared && status.pix_declared_at) {
         onUpdate({ declared: true });
@@ -437,7 +460,16 @@ function PixReminderCard({
       active = false;
       window.clearInterval(id);
     };
-  }, [reminder.orderId, reminder.token, reminder.declared, onDismiss, onUpdate]);
+  }, [
+    reminder.orderId,
+    reminder.token,
+    reminder.declared,
+    reminder.total,
+    reminder.currency,
+    reminder.contentIds,
+    onDismiss,
+    onUpdate,
+  ]);
 
   async function copyKey() {
     if (!reminder.keyValue) return;
@@ -531,6 +563,10 @@ function PixReminderCard({
 
 function PublicCatalog() {
   const { slug } = Route.useParams();
+  const checkoutPixelStarted = useRef(false);
+  useEffect(() => {
+    if (typeof window !== "undefined") captureMetaAttribution();
+  }, []);
   const [affiliateAttribution] = useState(() => {
     if (typeof window === "undefined") return null;
     try {
@@ -898,6 +934,7 @@ function PublicCatalog() {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
     if (params.get("payment") !== "return") return;
+    trackMetaPageView();
 
     const orderFromUrl = params.get("order") ?? "";
     const stored = readPendingPayment();
@@ -941,6 +978,17 @@ function PublicCatalog() {
       if (cancelled) return;
 
       if (res.success && res.settled) {
+        if (["approved", "captured"].includes(res.payment_status)) {
+          const purchase = readMetaPurchaseContext(orderId);
+          if (purchase) {
+            trackMetaPurchase({
+              ...purchase,
+              value: Number(res.paid_amount ?? purchase.value),
+              currency: res.currency,
+            });
+            clearMetaPurchaseContext(orderId);
+          }
+        }
         clearPendingPayment();
         setPaymentReturn({ status: "settled", provider });
         toast.success(tRef.current("catalog.toast.paymentConfirmed"));
@@ -1072,6 +1120,20 @@ function PublicCatalog() {
       ),
     [total, cartShippingCost, currency],
   );
+  useEffect(() => {
+    if (!cartOpen) {
+      checkoutPixelStarted.current = false;
+      return;
+    }
+    if (checkoutPixelStarted.current || cart.length === 0) return;
+    checkoutPixelStarted.current = true;
+    trackMetaPageView();
+    trackMetaInitiateCheckout(
+      cartGrandTotal,
+      currency,
+      cart.map((item) => item.productId),
+    );
+  }, [cartOpen, cart, cartGrandTotal, currency]);
   // Pedido finalizado limpa o carrinho direto no pai: sem isso o frete antigo
   // continuaria somado no botão flutuante do próximo pedido.
   useEffect(() => {
@@ -1177,6 +1239,8 @@ function PublicCatalog() {
         : note.trim() || undefined;
       const shipAddress = shipping.address;
       const localShippingCost = Math.max(0, Number(shipping.shippingCost ?? 0));
+      const metaAttribution: MetaAttribution | null =
+        typeof window !== "undefined" ? readMetaAttribution() : null;
 
       /** Mensagem do WhatsApp montada localmente (também usada no fallback). */
       const buildMessage = (
@@ -1382,12 +1446,19 @@ function PublicCatalog() {
             : null,
           affiliateRef: orderAffiliateAttribution?.ref ?? null,
           affiliateClickId: orderAffiliateAttribution?.clickId ?? null,
+          metaAttribution,
           couponCode,
         });
         if (!pixOrder.success || !pixOrder.order_id) {
           toast.error(String(pixOrder.error || t("catalog.pix.invalid")), { duration: 9000 });
           return false;
         }
+        saveMetaPurchaseContext({
+          orderId: pixOrder.order_id,
+          value: Number(pixOrder.total),
+          currency: pixOrder.currency,
+          contentIds: cart.map((item) => item.productId),
+        });
         setCart([]);
         return pixOrder;
       }
@@ -1419,6 +1490,7 @@ function PublicCatalog() {
           : null,
         affiliateRef: orderAffiliateAttribution?.ref ?? null,
         affiliateClickId: orderAffiliateAttribution?.clickId ?? null,
+        metaAttribution,
         couponCode,
       });
 
@@ -1491,7 +1563,15 @@ function PublicCatalog() {
 
       // ── Pagamento online ────────────────────────────────────────────────
       if (payment) {
-        const returnUrl = `${window.location.origin}/c/${catalog.slug}?payment=return&provider=${payment.provider}&order=${created.order_id}`;
+        const returnUrl = appendMetaAttributionParams(
+          `${window.location.origin}/c/${catalog.slug}?payment=return&provider=${payment.provider}&order=${created.order_id}`,
+        );
+        saveMetaPurchaseContext({
+          orderId: created.order_id,
+          value: grandTotal,
+          currency,
+          contentIds: cart.map((item) => item.productId),
+        });
         const paid = await createPayment({
           orderId: created.order_id,
           checkoutToken: created.checkout_token,
@@ -1501,6 +1581,7 @@ function PublicCatalog() {
         });
 
         if (!paid.success || !paid.checkout_url) {
+          clearMetaPurchaseContext(created.order_id);
           toast.error(String(paid.error || t("catalog.errors.paymentOpenFailed")), {
             duration: 9000,
           });
@@ -3479,6 +3560,8 @@ function CartSheet({
           keyType: result.pix.keyType ?? null,
           holderName: result.pix.holderName ?? null,
           total: result.total,
+          currency: result.currency,
+          contentIds: items.map((item) => item.productId),
           expiresAt,
           declared: false,
           at: Date.now(),

@@ -16,6 +16,7 @@ import {
 } from "../_shared/payments/db.ts";
 import { createSecureOrder } from "../_shared/payments/orders.ts";
 import { deliverDigitalOrder } from "../_shared/digital_delivery.ts";
+import { sendMetaPurchase } from "../_shared/meta-pixel.ts";
 import { notifySellerNewOrder } from "../_shared/seller_notifications.ts";
 
 function json(body: Record<string, unknown>, status = 200): Response {
@@ -151,6 +152,10 @@ serve(async (req) => {
         shippingService: body.shipping_service == null ? null : text(body.shipping_service, 60),
         affiliateRef: body.affiliate_ref == null ? null : text(body.affiliate_ref, 24),
         affiliateClickId: body.affiliate_click_id == null ? null : text(body.affiliate_click_id, 50),
+        metaAttribution:
+          body.meta_attribution && typeof body.meta_attribution === "object"
+            ? (body.meta_attribution as Record<string, unknown>)
+            : null,
         couponCode: body.coupon_code == null ? null : text(body.coupon_code, 32),
         address: (body.address as never) ?? null,
         paymentMethod: "pix_manual",
@@ -330,6 +335,14 @@ serve(async (req) => {
       }
 
       await notifySellerNewOrder(orderId);
+      try {
+        await sendMetaPurchase(orderId);
+      } catch (error) {
+        console.error(
+          "[meta-pixel] Purchase dispatch failed",
+          error instanceof Error ? error.message : "error",
+        );
+      }
 
       // Entrega digital: somente após a confirmação oficial acima.
       try {

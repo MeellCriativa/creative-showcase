@@ -31,6 +31,7 @@ export type SecureOrderInput = {
   shippingService?: string | null;
   affiliateRef?: string | null;
   affiliateClickId?: string | null;
+  metaAttribution?: Record<string, unknown> | null;
   couponCode?: string | null;
   /** Modalidade de pagamento usada por fluxos manuais (ex.: Pix manual). */
   paymentMethod?: "pix_manual" | null;
@@ -447,6 +448,25 @@ export async function createSecureOrder(input: SecureOrderInput): Promise<Secure
           : {}),
       }
     : {};
+  const rawMetaAttribution = input.metaAttribution;
+  const metaAttribution: Record<string, string> = {};
+  if (rawMetaAttribution && typeof rawMetaAttribution === "object") {
+    for (const key of [
+      "fbclid",
+      "fbp",
+      "fbc",
+      "utm_source",
+      "utm_medium",
+      "utm_campaign",
+      "utm_term",
+      "utm_content",
+      "source_url",
+      "user_agent",
+    ]) {
+      const value = cleanText(rawMetaAttribution[key], key === "source_url" ? 1000 : 500);
+      if (value) metaAttribution[key] = value;
+    }
+  }
   const insertPayload = {
     catalog_id: catalog.id,
     customer_name: customerName,
@@ -480,6 +500,7 @@ export async function createSecureOrder(input: SecureOrderInput): Promise<Secure
     customer_city: cleanText(address?.city, 80),
     customer_state: cleanText(address?.state, 40),
     ...attribution,
+    ...(Object.keys(metaAttribution).length ? { meta_attribution: metaAttribution } : {}),
   };
 
   let { data: order, error: orderError } = await admin
@@ -493,13 +514,13 @@ export async function createSecureOrder(input: SecureOrderInput): Promise<Secure
   // pedido. A migration adiciona somente essas duas colunas opcionais.
   if (
     orderError &&
-    "affiliate_ref" in attribution &&
     (orderError.code === "42703" || orderError.code === "PGRST204") &&
-    /affiliate_(ref|click_id)/i.test(orderError.message ?? "")
+    /(affiliate_(ref|click_id)|meta_attribution)/i.test(orderError.message ?? "")
   ) {
     const legacyPayload = { ...insertPayload } as Record<string, unknown>;
     delete legacyPayload.affiliate_ref;
     delete legacyPayload.affiliate_click_id;
+    delete legacyPayload.meta_attribution;
     ({ data: order, error: orderError } = await admin
       .from("orders")
       .insert(legacyPayload as never)

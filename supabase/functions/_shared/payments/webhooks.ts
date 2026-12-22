@@ -33,6 +33,7 @@ import {
 import { maskEmail } from "./crypto.ts";
 import { deliverDigitalOrder } from "../digital_delivery.ts";
 import { notifySellerNewOrder } from "../seller_notifications.ts";
+import { sendMetaPurchase } from "../meta-pixel.ts";
 import { loadCredentials } from "./connections.ts";
 import { getProvider, providerEnvironment } from "./index.ts";
 import {
@@ -345,6 +346,14 @@ export async function applyOfficialSnapshot(input: {
   // permanece idempotente por reserva.
   if (merged.status === "approved" || merged.status === "captured") {
     await notifySellerNewOrder(input.transaction.order_id);
+    try {
+      await sendMetaPurchase(input.transaction.order_id);
+    } catch (error) {
+      console.error(
+        "[meta-pixel] Purchase dispatch failed",
+        error instanceof Error ? error.message : "error",
+      );
+    }
   }
 
   // Entrega digital: só acontece depois da confirmação oficial acima.
