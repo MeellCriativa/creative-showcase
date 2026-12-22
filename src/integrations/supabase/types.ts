@@ -1742,6 +1742,9 @@ export type Database = {
           available: boolean
           catalog_id: string
           category_id: string | null
+          coupon_active: boolean
+          coupon_code: string | null
+          coupon_discount_percent: number | null
           checkout_desktop_config: Json
           checkout_enabled: boolean
           checkout_link_overrides: Json
@@ -1780,6 +1783,9 @@ export type Database = {
           available?: boolean
           catalog_id: string
           category_id?: string | null
+          coupon_active?: boolean
+          coupon_code?: string | null
+          coupon_discount_percent?: number | null
           checkout_desktop_config?: Json
           checkout_enabled?: boolean
           checkout_link_overrides?: Json
@@ -1818,6 +1824,9 @@ export type Database = {
           available?: boolean
           catalog_id?: string
           category_id?: string | null
+          coupon_active?: boolean
+          coupon_code?: string | null
+          coupon_discount_percent?: number | null
           checkout_desktop_config?: Json
           checkout_enabled?: boolean
           checkout_link_overrides?: Json

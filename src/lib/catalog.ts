@@ -152,6 +152,9 @@ export type Product = {
   description: string | null;
   price: number;
   sale_price: number | null;
+  coupon_active?: boolean;
+  coupon_code?: string | null;
+  coupon_discount_percent?: number | null;
   price_options: PriceOption[];
   checkout_link_overrides?: Record<string, string> | null;
   images: string[];
