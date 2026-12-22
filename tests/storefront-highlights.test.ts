@@ -51,3 +51,22 @@ test("public catalog opens at the configured page and renders tappable photo hig
   assert.match(highlightsComponent, /capture="environment"/);
   assert.match(highlightsComponent, /customize\.highlights\.choosePhoto/);
 });
+
+test("direct-to-products storefront shows its social links immediately below the banner", () => {
+  const bannerPosition = catalogPage.indexOf("<BannerCarousel");
+  const socialLinksPosition = catalogPage.indexOf(
+    'loadedCatalog.storefront_start_page === "products"',
+    bannerPosition,
+  );
+  const highlightsPosition = catalogPage.indexOf("<StorefrontHighlightsStrip", socialLinksPosition);
+
+  assert.ok(bannerPosition >= 0);
+  assert.ok(socialLinksPosition > bannerPosition);
+  assert.ok(highlightsPosition > socialLinksPosition);
+  const socialLinksBlock = catalogPage.slice(socialLinksPosition, highlightsPosition);
+  assert.match(socialLinksBlock, /loadedCatalog\.instagram_url/);
+  assert.match(socialLinksBlock, /loadedCatalog\.whatsapp/);
+  assert.match(socialLinksBlock, /catalog\.welcome\.followInstagram/);
+  assert.match(socialLinksBlock, /catalog\.whatsapp\.contactStore/);
+  assert.match(socialLinksBlock, /target="_blank"/);
+});

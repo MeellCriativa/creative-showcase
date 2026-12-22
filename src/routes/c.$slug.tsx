@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   Copy,
   Heart,
+  Instagram,
   LayoutGrid,
   Loader2,
   MessageCircle,
@@ -1860,6 +1861,44 @@ function PublicCatalog() {
           indicators={loadedCatalog.banner_indicators ?? true}
         />
       )}
+
+      {!directCheckoutActive &&
+        !directCheckoutError &&
+        loadedCatalog.storefront_start_page === "products" &&
+        (loadedCatalog.instagram_url || loadedCatalog.whatsapp) && (
+          <div className="mx-5 mt-3 grid grid-cols-2 gap-2">
+            {loadedCatalog.instagram_url && (
+              <a
+                href={loadedCatalog.instagram_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#f09433] via-[#e6683c] to-[#bc1888] px-2 py-2 text-center text-xs font-semibold text-white ${
+                  !loadedCatalog.whatsapp ? "col-span-2" : ""
+                }`}
+              >
+                <Instagram className="size-4 shrink-0" aria-hidden="true" />
+                <span>{t("catalog.welcome.followInstagram")}</span>
+              </a>
+            )}
+            {loadedCatalog.whatsapp && (
+              <a
+                href={whatsappLink(
+                  loadedCatalog.whatsapp,
+                  t("catalog.whatsapp.helloStore", { store: loadedCatalog.store_name }),
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-center text-xs font-semibold text-white ${
+                  !loadedCatalog.instagram_url ? "col-span-2" : ""
+                }`}
+                style={{ background: whatsappColor }}
+              >
+                <MessageCircle className="size-4 shrink-0" aria-hidden="true" />
+                <span>{t("catalog.whatsapp.contactStore")}</span>
+              </a>
+            )}
+          </div>
+        )}
 
       {!directCheckoutActive && !directCheckoutError && (
         <StorefrontHighlightsStrip
