@@ -1,7 +1,10 @@
 export const META_PIXEL_ID = "1444679157372640";
 export const META_PIXEL_TEST_PARAM = "meta_pixel_test";
+/** Nunca usar o Pixel de produção como fallback no modo de teste. */
+export const META_PIXEL_TEST_ID = "META_PIXEL_TEST_ID_REQUIRED";
 const META_ATTRIBUTION_KEY = "vc_meta_attribution";
 let pixelInitialized = false;
+let pixelInitializeBlocked = false;
 
 export type MetaAttribution = {
   fbclid?: string;
@@ -36,6 +39,18 @@ declare global {
     fbq?: PixelFunction;
     _fbq?: PixelFunction;
   }
+}
+
+export type MetaPixelMode = "off" | "test" | "live";
+
+export function metaPixelMode(): MetaPixelMode {
+  const mode = import.meta.env?.["VITE_META_PIXEL_MODE"] ?? "off";
+  return mode === "live" || mode === "test" ? mode : "off";
+}
+
+export function metaPixelTestId(): string | null {
+  const id = String(import.meta.env?.["VITE_META_PIXEL_TEST_ID"] ?? "").trim();
+  return /^\d{10,25}$/.test(id) && id !== META_PIXEL_ID ? id : null;
 }
 
 function readCookie(name: string): string | undefined {
@@ -114,16 +129,24 @@ export function readMetaAttribution(): MetaAttribution {
   return captureMetaAttribution();
 }
 
+export function activeMetaPixelId(): string | null {
+  const mode = metaPixelMode();
+  if (mode === "live") return META_PIXEL_ID;
+  return mode === "test" ? metaPixelTestId() : null;
+}
+
 export function metaPixelEnabled(search = window.location.search): boolean {
-  const mode = import.meta.env["VITE_META_PIXEL_MODE"] ?? "off";
-  if (mode === "live") return true;
-  return mode === "test" && new URLSearchParams(search).get(META_PIXEL_TEST_PARAM) === "1";
+  if (!activeMetaPixelId()) return false;
+  return (
+    metaPixelMode() === "live" || new URLSearchParams(search).get(META_PIXEL_TEST_PARAM) === "1"
+  );
 }
 
 export function appendMetaTestParam(url: string): string {
   const parsed = new URL(url);
   if (
-    (import.meta.env["VITE_META_PIXEL_MODE"] ?? "off") === "test" &&
+    activeMetaPixelId() &&
+    metaPixelMode() === "test" &&
     new URLSearchParams(window.location.search).get(META_PIXEL_TEST_PARAM) === "1"
   ) {
     parsed.searchParams.set(META_PIXEL_TEST_PARAM, "1");
@@ -150,6 +173,18 @@ export function appendMetaAttributionParams(url: string): string {
 
 export function initializeMetaPixel(): boolean {
   if (typeof window === "undefined" || !metaPixelEnabled()) return false;
+  if (pixelInitializeBlocked) return false;
+
+  const pixelId = activeMetaPixelId();
+  if (!pixelId) {
+    // Falha fechada: sem dataset de teste dedicado, não existe fbq nem script.
+    pixelInitializeBlocked = true;
+    console.warn(
+      "[meta-pixel] test build requires VITE_META_PIXEL_TEST_ID; browser tracking disabled",
+    );
+    return false;
+  }
+
   if (!window.fbq) {
     const fbq = ((...args: unknown[]) => {
       if (fbq.callMethod) fbq.callMethod(...args);
@@ -168,7 +203,7 @@ export function initializeMetaPixel(): boolean {
     document.head.appendChild(script);
   }
   if (!pixelInitialized) {
-    window.fbq("init", META_PIXEL_ID);
+    window.fbq("init", pixelId);
     pixelInitialized = true;
   }
   return true;

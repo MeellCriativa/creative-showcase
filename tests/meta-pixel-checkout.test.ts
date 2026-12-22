@@ -31,8 +31,9 @@ const migration = readFileSync(
 test("Meta Pixel uses the requested ID and stays disabled unless explicitly configured", () => {
   assert.match(pixel, /META_PIXEL_ID = "1444679157372640"/);
   assert.match(pixel, /VITE_META_PIXEL_MODE.*"off"/);
-  assert.match(pixel, /mode === "test".*META_PIXEL_TEST_PARAM.*"1"/s);
-  assert.match(pixel, /!metaPixelEnabled\(search\)\) return \{\}/);
+  assert.match(pixel, /META_PIXEL_TEST_PARAM.*"1"/s);
+  assert.match(pixel, /!activeMetaPixelId\(\)\) return false/);
+  assert.match(pixel, /pixelInitializeBlocked/);
   assert.match(pixel, /!metaPixelEnabled\(\)\) return/);
 });
 
@@ -57,7 +58,10 @@ test("Conversions API requires explicit test/live mode and sends the same dedupe
   assert.match(capi, /mode === "test" && !testEventCode/);
   assert.match(capi, /event_id: order\.id/);
   assert.match(capi, /event_name: "Purchase"/);
-  assert.match(capi, /includes\(String\(order\.payment_status\)\)[\s\S]*order\.currency !== "BRL"/);
+  assert.match(
+    capi,
+    /!isMetaPurchaseApprovedStatus\(order\.payment_status\)\s*\|\|\s*order\.currency !== "BRL"/,
+  );
   assert.match(webhooks, /sendMetaPurchase\(input\.transaction\.order_id\)/);
   assert.match(pixManual, /sendMetaPurchase\(orderId\)/);
   assert.match(payments, /sendMetaPurchase\(orderId\)/);
@@ -75,4 +79,17 @@ test("attribution is persisted with orders without exposing it publicly", () => 
   assert.match(migration, /orders\s+add column if not exists meta_attribution jsonb/);
   assert.match(migration, /enable row level security/);
   assert.match(migration, /revoke all on public\.meta_pixel_events from anon, authenticated/);
+});
+
+test("activation cutoff and auditable states prevent retroactive Purchase", () => {
+  assert.match(migration, /create table if not exists public\.meta_pixel_activation/);
+  assert.match(migration, /add column if not exists payment_approved_at timestamptz/);
+  assert.match(migration, /skipped_pre_activation/);
+  assert.match(migration, /claim_meta_pixel_event/);
+  assert.match(migration, /record_meta_pixel_pre_activation_skip/);
+  assert.match(migration, /revoke all on function public\.claim_meta_pixel_event/);
+  assert.match(capi, /activation\.mode !== mode/);
+  assert.match(capi, /Date\.parse\(approvedAt\) < Date\.parse\(activation\.activated_at\)/);
+  assert.match(capi, /recordPreActivationSkip\(order\.id, "approved_before_activation"\)/);
+  assert.match(capi, /rpc\("claim_meta_pixel_event"/);
 });

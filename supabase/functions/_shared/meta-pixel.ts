@@ -3,18 +3,25 @@ import { sha256Hex } from "./payments/crypto.ts";
 
 const PIXEL_ID = "1444679157372640";
 const GRAPH_VERSION = Deno.env.get("META_CATALOG_API_VERSION") || "v26.0";
+const APPROVED_STATUSES = ["approved", "captured"];
 
 type OrderForPurchase = {
   id: string;
   total: number;
   currency: string | null;
   payment_status: string | null;
+  payment_approved_at: string | null;
   payment_transaction_id: string | null;
   items: unknown;
   customer_email: string | null;
   customer_phone: string | null;
   meta_attribution: Record<string, unknown> | null;
   created_at: string;
+};
+
+type ActivationRow = {
+  activated_at: string;
+  mode: string;
 };
 
 function cleanText(value: unknown, max = 500): string {
@@ -43,46 +50,46 @@ async function hashValue(value: string | null | undefined): Promise<string | und
   return normalized ? sha256Hex(normalized) : undefined;
 }
 
+async function loadActivation(): Promise<ActivationRow | null> {
+  const admin = adminClient();
+  const { data, error } = await admin
+    .from("meta_pixel_activation")
+    .select("activated_at,mode")
+    .eq("id", true)
+    .maybeSingle();
+  if (error || !data) {
+    console.error("[meta-pixel] activation cutoff missing", error?.message);
+    return null;
+  }
+  return data as ActivationRow;
+}
+
+async function recordPreActivationSkip(orderId: string, reason: string): Promise<void> {
+  const admin = adminClient();
+  const { error } = await admin.rpc("record_meta_pixel_pre_activation_skip", {
+    p_order_id: orderId,
+    p_reason: cleanText(reason, 500),
+  });
+  if (error) {
+    console.error("[meta-pixel] could not record pre-activation skip", error.message);
+  }
+}
+
+/**
+ * Reivindicação atômica por pedido via RPC (service_role). Nunca reivindica uma
+ * linha 'sent' ou 'skipped_pre_activation'; apenas recupera 'failed' com lease
+ * expirado (5 min) para retries seguros.
+ */
 async function claimEvent(orderId: string): Promise<boolean> {
   const admin = adminClient();
-  const now = new Date();
-  const claimedAt = now.toISOString();
-  const { data: inserted, error: insertError } = await admin
-    .from("meta_pixel_events")
-    .insert({
-      order_id: orderId,
-      event_id: orderId,
-      status: "sending",
-      claimed_at: claimedAt,
-      attempts: 1,
-    })
-    .select("order_id")
-    .maybeSingle();
-
-  if (inserted?.order_id) return true;
-  if (!insertError || insertError.code !== "23505") {
-    console.error("[meta-pixel] could not claim Purchase event", insertError?.message);
-    return false;
-  }
-
-  const staleBefore = new Date(now.getTime() - 5 * 60_000).toISOString();
-  const { data: reclaimed, error } = await admin
-    .from("meta_pixel_events")
-    .update({
-      status: "sending",
-      claimed_at: claimedAt,
-    })
-    .eq("order_id", orderId)
-    .neq("status", "sent")
-    .or(`status.eq.failed,claimed_at.is.null,claimed_at.lt.${staleBefore}`)
-    .select("order_id")
-    .maybeSingle();
-
+  const { data, error } = await admin.rpc("claim_meta_pixel_event", {
+    p_order_id: orderId,
+  });
   if (error) {
-    console.error("[meta-pixel] could not reclaim Purchase event", error.message);
+    console.error("[meta-pixel] could not claim Purchase event", error.message);
     return false;
   }
-  return !!reclaimed?.order_id;
+  return data === true;
 }
 
 async function finishEvent(orderId: string, sent: boolean, errorMessage?: string): Promise<void> {
@@ -94,14 +101,21 @@ async function finishEvent(orderId: string, sent: boolean, errorMessage?: string
       sent_at: sent ? new Date().toISOString() : null,
       last_error: sent ? null : cleanText(errorMessage, 500),
       claimed_at: null,
+      updated_at: new Date().toISOString(),
     })
-    .eq("order_id", orderId);
+    .eq("order_id", orderId)
+    .eq("status", "sending");
+}
+
+export function isMetaPurchaseApprovedStatus(status: string | null | undefined): boolean {
+  return APPROVED_STATUSES.includes(String(status));
 }
 
 /**
  * Best-effort server Purchase. Called only after an authoritative payment
- * transition; a per-order row prevents duplicate sends and event_id lets Meta
- * deduplicate against the browser Pixel.
+ * transition; the activation cutoff prevents retroactive sends, the per-order
+ * ledger prevents duplicate sends and event_id lets Meta deduplicate browser
+ * and server events.
  */
 export async function sendMetaPurchase(orderId: string): Promise<void> {
   const mode = Deno.env.get("META_CAPI_MODE") ?? "off";
@@ -114,11 +128,20 @@ export async function sendMetaPurchase(orderId: string): Promise<void> {
     return;
   }
 
+  const activation = await loadActivation();
+  if (!activation) return;
+  if (activation.mode !== mode) {
+    // Falha fechada: o corte registrado pertence a outro modo (ex.: migration
+    // criada em 'test' e CAPI agora em 'live'). Exige reativação explícita.
+    console.warn("[meta-pixel] activation cutoff mode mismatch; Purchase disabled");
+    return;
+  }
+
   const admin = adminClient();
   const { data, error } = await admin
     .from("orders")
     .select(
-      "id,total,currency,payment_status,payment_transaction_id,items,customer_email,customer_phone,meta_attribution,created_at",
+      "id,total,currency,payment_status,payment_approved_at,payment_transaction_id,items,customer_email,customer_phone,meta_attribution,created_at",
     )
     .eq("id", orderId)
     .maybeSingle();
@@ -127,10 +150,13 @@ export async function sendMetaPurchase(orderId: string): Promise<void> {
     return;
   }
   const order = data as OrderForPurchase;
-  if (
-    !["approved", "captured"].includes(String(order.payment_status)) ||
-    order.currency !== "BRL"
-  ) {
+  if (!isMetaPurchaseApprovedStatus(order.payment_status) || order.currency !== "BRL") {
+    return;
+  }
+
+  const approvedAt = order.payment_approved_at ?? order.created_at;
+  if (!approvedAt || Date.parse(approvedAt) < Date.parse(activation.activated_at)) {
+    await recordPreActivationSkip(order.id, "approved_before_activation");
     return;
   }
 
@@ -161,8 +187,7 @@ export async function sendMetaPurchase(orderId: string): Promise<void> {
   if (normalizedPhone.length === 10 || normalizedPhone.length === 11) {
     normalizedPhone = `55${normalizedPhone}`;
   }
-  const hashedPhone = normalizedPhone;
-  const hashedPhoneValue = hashedPhone ? await sha256Hex(hashedPhone) : undefined;
+  const hashedPhoneValue = normalizedPhone ? await sha256Hex(normalizedPhone) : undefined;
   if (hashedEmail) userData["em"] = [hashedEmail];
   if (hashedPhoneValue) userData["ph"] = [hashedPhoneValue];
 
