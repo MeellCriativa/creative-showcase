@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -42,6 +42,12 @@ import { resolveStoreCurrency } from "@/lib/currency";
 import { IMAGE_WIDTHS, imageFallback, optimizedImageUrl } from "@/lib/imageUrls";
 import { SITE_URL } from "@/lib/site";
 import { useI18n } from "@/i18n";
+import type { MessageKey } from "@/i18n/messages";
+import {
+  commemorativeNotificationKey,
+  type UpcomingCommemorativeEvent,
+} from "@/lib/commemorativeDates";
+import { showSystemNotification } from "@/lib/pushNotifications";
 
 export const Route = createFileRoute("/painel/")({
   component: PainelHome,
@@ -53,8 +59,10 @@ function PainelHome() {
   const queryClient = useQueryClient();
   const { data: catalog, isLoading } = useMyCatalog(user?.id);
   const { data: products } = useProducts(catalog?.id);
+  const { events: commemorativeEvents } = useCommemorativeDates(catalog?.id);
   const unreadOrders = useUnreadOrderCount();
   const { t } = useI18n();
+  const announcedDates = useRef(new Set<string>());
 
   const [storeName, setStoreName] = useState("");
   const [creating, setCreating] = useState(false);
@@ -75,6 +83,55 @@ function PainelHome() {
     setWhatsappDraft(catalog.whatsapp ?? "");
     setWelcomeDraft(catalog.whatsapp_welcome_message ?? "");
   }, [catalog]);
+
+  useEffect(() => {
+    if (!catalog?.id || typeof window === "undefined") return;
+    const dueEvents = commemorativeEvents.filter((event) => event.reminderDue).slice(0, 3);
+    const pending = dueEvents.filter((event) => {
+      const key = commemorativeNotificationKey(catalog.id, event);
+      if (announcedDates.current.has(key)) return false;
+      try {
+        if (window.localStorage.getItem(key)) {
+          announcedDates.current.add(key);
+          return false;
+        }
+      } catch {
+        // O lembrete continua visível no painel mesmo se o navegador bloquear storage.
+      }
+      announcedDates.current.add(key);
+      try {
+        window.localStorage.setItem(key, "1");
+      } catch {
+        // A ref evita repetir o aviso nesta sessão.
+      }
+      return true;
+    });
+    if (!pending.length) return;
+
+    const first = pending[0]!;
+    const name =
+      first.source === "custom"
+        ? (first.title ?? "")
+        : first.key
+          ? t(`dates.holidays.${first.key}` as MessageKey)
+          : "";
+    const when =
+      first.daysUntil === 0
+        ? t("dates.today")
+        : first.daysUntil === 1
+          ? t("dates.tomorrow")
+          : t("dates.inDays", { count: first.daysUntil });
+    const extra = pending.length > 1 ? t("dates.notificationMore", { count: pending.length - 1 }) : "";
+    const body = `${t("dates.notificationBody", { name, when })}${extra}`;
+    const title = t("dates.notificationTitle");
+    toast(title, { description: body, duration: 12_000 });
+    void showSystemNotification({
+      title,
+      body,
+      tag: commemorativeNotificationKey(catalog.id, first),
+      url: "/painel/datas-comemorativas",
+    });
+  }, [catalog?.id, commemorativeEvents, t]);
 
   async function saveStoreName(e: React.FormEvent) {
     e.preventDefault();
@@ -588,6 +645,33 @@ function PainelHome() {
         </a>
       </div>
 
+      {commemorativeEvents.some((event) => event.reminderDue) && (
+        <Link
+          to="/painel/datas-comemorativas"
+          className="mt-4 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/30"
+        >
+          <CalendarDays className="mt-0.5 size-5 shrink-0 text-amber-700 dark:text-amber-300" />
+          <span className="min-w-0">
+            <span className="block text-sm font-bold text-amber-900 dark:text-amber-200">
+              {t("dates.upcomingHeading")}
+            </span>
+            <span className="mt-1 block text-xs text-muted-foreground">
+              {commemorativeEvents
+                .filter((event) => event.reminderDue)
+                .slice(0, 2)
+                .map((event) =>
+                  event.source === "custom"
+                    ? event.title
+                    : event.key
+                      ? t(`dates.holidays.${event.key}` as MessageKey)
+                      : "",
+                )
+                .join(" · ")}
+            </span>
+          </span>
+        </Link>
+      )}
+
       <nav className="mt-4 space-y-3">
         <ShortcutLink
           to="/painel/produtos"
@@ -608,6 +692,14 @@ function PainelHome() {
           text={t("panel.dashboard.ordersText")}
           badge={unreadOrders}
           badgeLabel={t("orders.notification.newBadge")}
+        />
+        <ShortcutLink
+          to="/painel/datas-comemorativas"
+          icon={CalendarDays}
+          title={t("dates.title")}
+          text={t("dates.subtitle")}
+          badge={commemorativeEvents.filter((event) => event.reminderDue).length}
+          badgeLabel={t("dates.reminderBadge")}
         />
         <ShortcutLink
           to="/painel/cupons"

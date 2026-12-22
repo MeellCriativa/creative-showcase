@@ -21,6 +21,7 @@ import { Route as PainelIndexRouteImport } from './routes/painel.index'
 import { Route as PainelCategoriasRouteImport } from './routes/painel.categorias'
 import { Route as PainelConversorRouteImport } from './routes/painel.conversor'
 import { Route as PainelCuponsRouteImport } from './routes/painel.cupons'
+import { Route as PainelDatasComemorativasRouteImport } from './routes/painel.datas-comemorativas'
 import { Route as PainelEnvioRouteImport } from './routes/painel.envio'
 import { Route as PainelEstatisticasRouteImport } from './routes/painel.estatisticas'
 import { Route as PainelEstoqueRouteImport } from './routes/painel.estoque'
@@ -93,6 +94,12 @@ const PainelCuponsRoute = PainelCuponsRouteImport.update({
   path: '/cupons',
   getParentRoute: () => PainelRoute,
 } as any)
+const PainelDatasComemorativasRoute =
+  PainelDatasComemorativasRouteImport.update({
+    id: '/datas-comemorativas',
+    path: '/datas-comemorativas',
+    getParentRoute: () => PainelRoute,
+  } as any)
 const PainelEnvioRoute = PainelEnvioRouteImport.update({
   id: '/envio',
   path: '/envio',
@@ -161,6 +168,7 @@ export interface FileRoutesByFullPath {
   '/painel/categorias': typeof PainelCategoriasRoute
   '/painel/conversor': typeof PainelConversorRoute
   '/painel/cupons': typeof PainelCuponsRoute
+  '/painel/datas-comemorativas': typeof PainelDatasComemorativasRoute
   '/painel/envio': typeof PainelEnvioRoute
   '/painel/estatisticas': typeof PainelEstatisticasRoute
   '/painel/estoque': typeof PainelEstoqueRoute
@@ -185,6 +193,7 @@ export interface FileRoutesByTo {
   '/painel/categorias': typeof PainelCategoriasRoute
   '/painel/conversor': typeof PainelConversorRoute
   '/painel/cupons': typeof PainelCuponsRoute
+  '/painel/datas-comemorativas': typeof PainelDatasComemorativasRoute
   '/painel/envio': typeof PainelEnvioRoute
   '/painel/estatisticas': typeof PainelEstatisticasRoute
   '/painel/estoque': typeof PainelEstoqueRoute
@@ -211,6 +220,7 @@ export interface FileRoutesById {
   '/painel/categorias': typeof PainelCategoriasRoute
   '/painel/conversor': typeof PainelConversorRoute
   '/painel/cupons': typeof PainelCuponsRoute
+  '/painel/datas-comemorativas': typeof PainelDatasComemorativasRoute
   '/painel/envio': typeof PainelEnvioRoute
   '/painel/estatisticas': typeof PainelEstatisticasRoute
   '/painel/estoque': typeof PainelEstoqueRoute
@@ -238,6 +248,7 @@ export interface FileRouteTypes {
     | '/painel/categorias'
     | '/painel/conversor'
     | '/painel/cupons'
+    | '/painel/datas-comemorativas'
     | '/painel/envio'
     | '/painel/estatisticas'
     | '/painel/estoque'
@@ -262,6 +273,7 @@ export interface FileRouteTypes {
     | '/painel/categorias'
     | '/painel/conversor'
     | '/painel/cupons'
+    | '/painel/datas-comemorativas'
     | '/painel/envio'
     | '/painel/estatisticas'
     | '/painel/estoque'
@@ -287,6 +299,7 @@ export interface FileRouteTypes {
     | '/painel/categorias'
     | '/painel/conversor'
     | '/painel/cupons'
+    | '/painel/datas-comemorativas'
     | '/painel/envio'
     | '/painel/estatisticas'
     | '/painel/estoque'
@@ -399,6 +412,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PainelCuponsRouteImport
       parentRoute: typeof PainelRoute
     }
+    '/painel/datas-comemorativas': {
+      id: '/painel/datas-comemorativas'
+      path: '/datas-comemorativas'
+      fullPath: '/painel/datas-comemorativas'
+      preLoaderRoute: typeof PainelDatasComemorativasRouteImport
+      parentRoute: typeof PainelRoute
+    }
     '/painel/envio': {
       id: '/painel/envio'
       path: '/envio'
@@ -483,6 +503,7 @@ interface PainelRouteChildren {
   PainelCategoriasRoute: typeof PainelCategoriasRoute
   PainelConversorRoute: typeof PainelConversorRoute
   PainelCuponsRoute: typeof PainelCuponsRoute
+  PainelDatasComemorativasRoute: typeof PainelDatasComemorativasRoute
   PainelEnvioRoute: typeof PainelEnvioRoute
   PainelEstatisticasRoute: typeof PainelEstatisticasRoute
   PainelEstoqueRoute: typeof PainelEstoqueRoute
@@ -500,6 +521,7 @@ const PainelRouteChildren: PainelRouteChildren = {
   PainelCategoriasRoute: PainelCategoriasRoute,
   PainelConversorRoute: PainelConversorRoute,
   PainelCuponsRoute: PainelCuponsRoute,
+  PainelDatasComemorativasRoute: PainelDatasComemorativasRoute,
   PainelEnvioRoute: PainelEnvioRoute,
   PainelEstatisticasRoute: PainelEstatisticasRoute,
   PainelEstoqueRoute: PainelEstoqueRoute,

@@ -121,21 +121,21 @@ export async function disableSellerPush(): Promise<void> {
   await subscription.unsubscribe();
 }
 
-export async function showOrderSystemNotification(input: {
+export async function showSystemNotification(input: {
   title: string;
   body: string;
-  orderId: string;
+  tag: string;
+  url: string;
 }): Promise<void> {
   if (!hasNotificationApi() || Notification.permission !== "granted") return;
 
-  const url = `/painel/pedidos?order=${encodeURIComponent(input.orderId)}`;
   const options = {
     body: input.body,
     icon: "/icon-192.png",
     badge: "/notification-badge.png",
-    tag: `new-order-${input.orderId}`,
+    tag: input.tag,
     renotify: true,
-    data: { url },
+    data: { url: input.url },
   } as NotificationOptions;
 
   try {
@@ -152,4 +152,17 @@ export async function showOrderSystemNotification(input: {
       console.warn("[push] falha ao exibir notificação:", error);
     }
   }
+}
+
+export async function showOrderSystemNotification(input: {
+  title: string;
+  body: string;
+  orderId: string;
+}): Promise<void> {
+  await showSystemNotification({
+    title: input.title,
+    body: input.body,
+    tag: `new-order-${input.orderId}`,
+    url: `/painel/pedidos?order=${encodeURIComponent(input.orderId)}`,
+  });
 }
