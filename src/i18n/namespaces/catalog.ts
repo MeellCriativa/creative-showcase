@@ -44,6 +44,7 @@ export const catalog = defineNamespace({
       priceOptionPrefix: "Valor: {{label}}",
       decrease: "Diminuir",
       increase: "Aumentar",
+      playVideo: "Reproduzir vídeo do produto",
     },
     inventory: {
       inStock: "Em estoque",
@@ -311,6 +312,7 @@ export const catalog = defineNamespace({
       priceOptionPrefix: "Price: {{label}}",
       decrease: "Decrease",
       increase: "Increase",
+      playVideo: "Play product video",
     },
     inventory: {
       inStock: "In stock",
@@ -574,6 +576,7 @@ export const catalog = defineNamespace({
       priceOptionPrefix: "Precio: {{label}}",
       decrease: "Disminuir",
       increase: "Aumentar",
+      playVideo: "Reproducir vídeo del producto",
     },
     inventory: {
       inStock: "En stock",

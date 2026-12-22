@@ -1771,6 +1771,11 @@ export type Database = {
           product_type: string
           sale_price: number | null
           updated_at: string
+          video_checksum: string | null
+          video_path: string | null
+          video_position: number | null
+          video_poster_path: string | null
+          video_size_bytes: number | null
           variations: Json
           weight_grams: number | null
           width_cm: number | null
@@ -1809,6 +1814,11 @@ export type Database = {
           product_type?: string
           sale_price?: number | null
           updated_at?: string
+          video_checksum?: string | null
+          video_path?: string | null
+          video_position?: number | null
+          video_poster_path?: string | null
+          video_size_bytes?: number | null
           variations?: Json
           weight_grams?: number | null
           width_cm?: number | null
@@ -1847,6 +1857,11 @@ export type Database = {
           product_type?: string
           sale_price?: number | null
           updated_at?: string
+          video_checksum?: string | null
+          video_path?: string | null
+          video_position?: number | null
+          video_poster_path?: string | null
+          video_size_bytes?: number | null
           variations?: Json
           weight_grams?: number | null
           width_cm?: number | null

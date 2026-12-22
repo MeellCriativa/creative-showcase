@@ -181,6 +181,12 @@ export type Product = {
   checkout_enabled?: boolean | null;
   checkout_desktop_config?: Record<string, unknown> | null;
   checkout_mobile_config?: Record<string, unknown> | null;
+  /** Video público de demonstração associado à galeria do produto. */
+  video_path?: string | null;
+  video_poster_path?: string | null;
+  video_position?: number | null;
+  video_size_bytes?: number | null;
+  video_checksum?: string | null;
   inventory?: PublicProductInventory | null;
 };
 

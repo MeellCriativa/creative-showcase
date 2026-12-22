@@ -107,11 +107,11 @@ test("fallback restaura a URL original uma única vez", () => {
 test("vitrine usa miniaturas, srcSet, dimensões e carregamento prioritário", () => {
   const store = read("src/routes/c.$slug.tsx");
   assert.match(store, /from "@\/lib\/imageUrls"/);
-  assert.match(store, /optimizedImageSrcSet\(product\.images\[0\]\)/);
+  assert.match(store, /optimizedImageSrcSet\(cardImage\)/);
   assert.match(store, /sizes="\(max-width: 640px\) 33vw, 240px"/);
   assert.match(store, /loading=\{index === 0 \? "eager" : "lazy"\}/);
   assert.match(store, /fetchPriority=\{index === 0 \? "high" : "auto"\}/);
-  assert.match(store, /onError=\{imageFallback\(product\.images\[0\]\)\}/);
+  assert.match(store, /onError=\{imageFallback\(cardImage\)\}/);
   assert.doesNotMatch(store, /src=\{product\.images\[0\]\}/);
   assert.doesNotMatch(store, /backgroundImage: loadedCatalog\.cover_url/);
   assert.doesNotMatch(store, /backgroundImage: catalog\.cover_url/);
