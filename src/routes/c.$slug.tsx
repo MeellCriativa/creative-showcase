@@ -1671,7 +1671,10 @@ function PublicCatalog() {
   }
 
   return (
-    <div className="app-shell" style={{ ...theme, backgroundColor: bgColor }}>
+    <div
+      className={`app-shell ${loadedCatalog.storefront_start_page === "products" ? "pb-24" : ""}`}
+      style={{ ...theme, backgroundColor: bgColor }}
+    >
       {pixReminderCard}
       {activeHighlight && (
         <StorefrontHighlightViewer

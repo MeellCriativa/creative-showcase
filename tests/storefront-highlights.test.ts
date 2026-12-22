@@ -93,6 +93,7 @@ test("direct catalog places welcome instructions and shop owner information afte
   assert.ok(aboutPosition > paymentMethodsPosition);
   assert.match(catalogPage.slice(howItWorksPosition - 200, paymentMethodsPosition), /storefront_start_page === "products"/);
   assert.match(catalogPage.slice(aboutPosition - 200, aboutPosition), /storefront_start_page === "products"/);
+  assert.match(catalogPage, /storefront_start_page === "products" \? "pb-24" : ""/);
 });
 
 test("direct-to-products storefront shows its social links immediately below the banner", () => {
