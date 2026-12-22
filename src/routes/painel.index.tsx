@@ -700,6 +700,7 @@ function PainelHome() {
           badge={commemorativeEvents.filter((event) => event.reminderDue).length}
           badgeLabel={t("dates.reminderBadge")}
         />
+        <ShortcutLink
           to="/painel/categorias"
           icon={Store}
           title={t("panel.nav.categories")}
