@@ -23,7 +23,6 @@ import {
   Save,
   Share2,
   Store,
-  Tag,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -701,13 +700,6 @@ function PainelHome() {
           badge={commemorativeEvents.filter((event) => event.reminderDue).length}
           badgeLabel={t("dates.reminderBadge")}
         />
-        <ShortcutLink
-          to="/painel/cupons"
-          icon={Tag}
-          title={t("panel.coupons.shortcut")}
-          text={t("panel.coupons.shortcutText")}
-        />
-        <ShortcutLink
           to="/painel/categorias"
           icon={Store}
           title={t("panel.nav.categories")}

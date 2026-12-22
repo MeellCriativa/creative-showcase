@@ -216,7 +216,7 @@ export function validateCoupon(input: {
 }) {
   return call<{
     coupon_code: string;
-    discount_percent: number;
+    discount_percent: number | null;
     discount_amount: number;
     subtotal: number;
   }>("validate_coupon", {

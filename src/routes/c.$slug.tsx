@@ -21,6 +21,7 @@ import { CurrencyPicker } from "@/components/CurrencyPicker";
 import { DraggableWhatsappButton } from "@/components/DraggableWhatsappButton";
 import { InventoryStatusBadge } from "@/components/InventoryStatusBadge";
 import { PublicLegalFooter } from "@/components/PublicLegalFooter";
+import { writeToClipboard } from "@/lib/clipboard";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useCurrencyRates } from "@/hooks/useRates";
@@ -101,7 +102,7 @@ import {
 } from "@/lib/payments";
 
 const PRODUCT_QUERY_COLUMNS =
-  "id,catalog_id,category_id,name,description,price,sale_price,images,variations,available,is_new,is_bestseller,position,created_at,updated_at,price_options,weight_grams,length_cm,width_cm,height_cm,product_type,digital_file_path,digital_file_name,digital_file_mime,digital_file_size,digital_file_checksum,digital_instructions,digital_link_ttl_minutes,digital_max_downloads,additional_info,digital_delivery_mode,checkout_enabled,checkout_desktop_config,checkout_mobile_config";
+  "id,catalog_id,category_id,name,description,price,sale_price,coupon_active,coupon_code,coupon_discount_percent,images,variations,available,is_new,is_bestseller,position,created_at,updated_at,price_options,weight_grams,length_cm,width_cm,height_cm,product_type,digital_file_path,digital_file_name,digital_file_mime,digital_file_size,digital_file_checksum,digital_instructions,digital_link_ttl_minutes,digital_max_downloads,additional_info,digital_delivery_mode,checkout_enabled,checkout_desktop_config,checkout_mobile_config";
 
 /**
  * Lojas em produção podem estar em um schema anterior, sem as colunas de
@@ -123,6 +124,23 @@ function isAffiliateAttributionColumnMissing(error: unknown): boolean {
 
 function canPurchaseProduct(product: Product): boolean {
   return product.available && (product.inventory?.can_purchase ?? true);
+}
+
+function activeCouponPercent(product: Product): number | null {
+  const percent = Number(product.coupon_discount_percent);
+  return product.coupon_active &&
+    /^[A-Z0-9_-]{3,32}$/i.test(String(product.coupon_code ?? "").trim()) &&
+    Number.isInteger(percent) &&
+    percent >= 1 &&
+    percent <= 90
+    ? percent
+    : null;
+}
+
+function couponPrice(price: number, percent: number, currency: string): number {
+  const minor = toMinorUnits(price, currency);
+  const discount = Math.min(Math.max(0, minor - 1), Math.round((minor * percent) / 100));
+  return fromMinorUnits(minor - discount, currency);
 }
 
 export const Route = createFileRoute("/c/$slug")({
@@ -972,7 +990,13 @@ function PublicCatalog() {
     if (filter === "all") return all;
     if (filter === "new") return all.filter((p) => p.is_new);
     if (filter === "bestsellers") return all.filter((p) => p.is_bestseller);
-    if (filter === "sales") return all.filter((p) => p.sale_price != null && p.sale_price > 0);
+    if (filter === "sales") {
+      return all.filter(
+        (product) =>
+          (product.sale_price != null && product.sale_price > 0) ||
+          activeCouponPercent(product) !== null,
+      );
+    }
     return all.filter((p) => p.category_id === filter);
   }, [data, filter]);
 
@@ -1528,6 +1552,9 @@ function PublicCatalog() {
   const accent = loadedCatalog.accent_color ?? "#f3eefc";
   const bgColor = loadedCatalog.background_color ?? "#FFFFFF";
   const whatsappColor = loadedCatalog.whatsapp_button_color ?? "#8b5cf6";
+  const couponProducts = (data.products ?? []).filter(
+    (product) => canPurchaseProduct(product) && activeCouponPercent(product) !== null,
+  );
   const isOwner = user && user.id === loadedCatalog.user_id;
   /** Link aberto pelo painel ("Editar posição do WhatsApp"). */
   const waEditMode =
@@ -1545,6 +1572,11 @@ function PublicCatalog() {
   const activePayments = Array.isArray(loadedCatalog.payment_methods)
     ? PAYMENT_METHODS.filter((m) => (loadedCatalog.payment_methods as string[]).includes(m.key))
     : [];
+
+  async function copyCouponCode(code: string) {
+    if (await writeToClipboard(code)) toast.success(t("common.copied"));
+    else toast.error(t("catalog.coupons.copyFailed"));
+  }
 
   const theme = {
     "--shop-primary": primary,
@@ -1763,6 +1795,63 @@ function PublicCatalog() {
         />
       )}
 
+      {!directCheckoutActive && !directCheckoutError && couponProducts.length > 0 && (
+        <section className="mx-5 mt-4 rounded-2xl border border-rose-200 bg-gradient-to-br from-rose-50 to-white p-4 shadow-sm dark:border-rose-900 dark:from-rose-950/50 dark:to-card">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h2 className="text-base font-bold text-rose-800 dark:text-rose-200">
+                {t("catalog.coupons.title")}
+              </h2>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {t("catalog.coupons.hint")}
+              </p>
+            </div>
+            <span className="shrink-0 rounded-full bg-rose-600 px-2.5 py-1 text-xs font-bold text-white">
+              {t("catalog.coupons.count", { count: couponProducts.length })}
+            </span>
+          </div>
+          <div className="mt-3 grid gap-2">
+            {couponProducts.slice(0, 4).map((product) => {
+              const percent = activeCouponPercent(product);
+              if (percent === null) return null;
+              const code = String(product.coupon_code).trim().toUpperCase();
+              return (
+                <div
+                  key={product.id}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-rose-100 bg-white/80 px-3 py-2 dark:border-rose-900 dark:bg-background/70"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-medium text-foreground">{product.name}</p>
+                    <div className="mt-1 flex flex-wrap items-center gap-2">
+                      <code className="rounded-md bg-rose-100 px-1.5 py-0.5 text-xs font-bold tracking-wide text-rose-800 dark:bg-rose-950 dark:text-rose-200">
+                        {code}
+                      </code>
+                      <span className="text-xs font-bold text-rose-700 dark:text-rose-300">
+                        {percent}% OFF
+                      </span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void copyCouponCode(code)}
+                    aria-label={t("catalog.coupons.copyCode", { code })}
+                    title={t("catalog.coupons.copyCode", { code })}
+                    className="grid size-9 shrink-0 place-items-center rounded-lg border border-rose-200 text-rose-700 dark:border-rose-900 dark:text-rose-200"
+                  >
+                    <Copy className="size-4" />
+                  </button>
+                </div>
+              );
+            })}
+            {couponProducts.length > 4 && (
+              <p className="text-center text-xs font-medium text-muted-foreground">
+                {t("catalog.coupons.more", { count: couponProducts.length - 4 })}
+              </p>
+            )}
+          </div>
+        </section>
+      )}
+
       <nav
         hidden={directCheckoutActive || directCheckoutError}
         className="no-scrollbar mt-5 flex gap-2 overflow-x-auto px-5"
@@ -1805,82 +1894,120 @@ function PublicCatalog() {
             {t("catalog.filters.empty")}
           </p>
         )}
-        {products.map((product, index) => (
-          <article
-            key={product.id}
-            className="overflow-hidden rounded-2xl border border-border bg-card"
-          >
-            <button onClick={() => setSelected(product)} className="block w-full text-left">
-              <div className="aspect-square w-full bg-muted">
-                {product.images?.[0] && (
-                  <img
-                    src={
-                      optimizedImageUrl(product.images[0], IMAGE_WIDTHS.card) ?? product.images[0]
-                    }
-                    srcSet={optimizedImageSrcSet(product.images[0]) ?? undefined}
-                    sizes="(max-width: 640px) 33vw, 240px"
-                    alt={product.name}
-                    width={IMAGE_WIDTHS.card}
-                    height={IMAGE_WIDTHS.card}
-                    loading={index === 0 ? "eager" : "lazy"}
-                    fetchPriority={index === 0 ? "high" : "auto"}
-                    decoding="async"
-                    onError={imageFallback(product.images[0])}
-                    className="h-full w-full object-cover"
-                  />
-                )}
-              </div>
-              <div className="p-2">
-                <p className="line-clamp-2 text-xs font-semibold text-foreground">{product.name}</p>
-                {product.inventory && (
-                  <div className="mt-1">
-                    <InventoryStatusBadge inventory={product.inventory} compact />
-                  </div>
-                )}
-                <p className="mt-0.5 text-xs">
-                  {product.price_options && product.price_options.length > 0 ? (
-                    <span
-                      className="font-bold"
-                      style={{ color: loadedCatalog.primary_color ?? "#8b5cf6" }}
-                    >
-                      {product.price_options.length === 1
-                        ? money(product.price_options[0]!.price)
-                        : `${money(Math.min(...product.price_options.map((o) => o.price)))} – ${money(Math.max(...product.price_options.map((o) => o.price)))}`}
+        {products.map((product, index) => {
+          const couponPercent = activeCouponPercent(product);
+          const basePrices =
+            product.price_options && product.price_options.length > 0
+              ? product.price_options.map((option) => Number(option.price))
+              : [finalPrice(product)];
+          const discountedPrices =
+            couponPercent === null
+              ? []
+              : basePrices.map((price) => couponPrice(price, couponPercent, currency));
+          const priceRange = (prices: number[]) =>
+            prices.length > 1 && Math.min(...prices) !== Math.max(...prices)
+              ? `${money(Math.min(...prices))} – ${money(Math.max(...prices))}`
+              : money(prices[0] ?? 0);
+          return (
+            <article
+              key={product.id}
+              className="overflow-hidden rounded-2xl border border-border bg-card"
+            >
+              <button onClick={() => setSelected(product)} className="block w-full text-left">
+                <div className="relative aspect-square w-full bg-muted">
+                  {product.images?.[0] && (
+                    <img
+                      src={
+                        optimizedImageUrl(product.images[0], IMAGE_WIDTHS.card) ?? product.images[0]
+                      }
+                      srcSet={optimizedImageSrcSet(product.images[0]) ?? undefined}
+                      sizes="(max-width: 640px) 33vw, 240px"
+                      alt={product.name}
+                      width={IMAGE_WIDTHS.card}
+                      height={IMAGE_WIDTHS.card}
+                      loading={index === 0 ? "eager" : "lazy"}
+                      fetchPriority={index === 0 ? "high" : "auto"}
+                      decoding="async"
+                      onError={imageFallback(product.images[0])}
+                      className="h-full w-full object-cover"
+                    />
+                  )}
+                  {couponPercent !== null && (
+                    <span className="absolute left-2 top-2 rounded-full bg-rose-600 px-2.5 py-1 text-[11px] font-extrabold text-white shadow">
+                      {t("catalog.coupons.percentOff", { percent: couponPercent })}
                     </span>
-                  ) : product.sale_price ? (
-                    <>
-                      <span className="text-xs text-muted-foreground line-through">
-                        {money(Number(product.price))}
-                      </span>{" "}
+                  )}
+                </div>
+                <div className="p-2">
+                  <p className="line-clamp-2 text-xs font-semibold text-foreground">
+                    {product.name}
+                  </p>
+                  {product.inventory && (
+                    <div className="mt-1">
+                      <InventoryStatusBadge inventory={product.inventory} compact />
+                    </div>
+                  )}
+                  <p className="mt-0.5 text-xs">
+                    {couponPercent !== null ? (
+                      <>
+                        <span className="mr-1 text-[11px] text-muted-foreground line-through">
+                          {priceRange(basePrices)}
+                        </span>
+                        <span className="font-bold text-rose-700 dark:text-rose-300">
+                          {priceRange(discountedPrices)}
+                        </span>
+                      </>
+                    ) : product.price_options && product.price_options.length > 0 ? (
                       <span
                         className="font-bold"
                         style={{ color: loadedCatalog.primary_color ?? "#8b5cf6" }}
                       >
-                        {money(Number(product.sale_price))}
+                        {product.price_options.length === 1
+                          ? money(product.price_options[0]!.price)
+                          : `${money(Math.min(...product.price_options.map((o) => o.price)))} – ${money(Math.max(...product.price_options.map((o) => o.price)))}`}
                       </span>
-                    </>
-                  ) : (
-                    <span className="font-bold text-foreground">
-                      {money(Number(product.price))}
-                    </span>
+                    ) : product.sale_price ? (
+                      <>
+                        <span className="text-xs text-muted-foreground line-through">
+                          {money(Number(product.price))}
+                        </span>{" "}
+                        <span
+                          className="font-bold"
+                          style={{ color: loadedCatalog.primary_color ?? "#8b5cf6" }}
+                        >
+                          {money(Number(product.sale_price))}
+                        </span>
+                      </>
+                    ) : (
+                      <span className="font-bold text-foreground">
+                        {money(Number(product.price))}
+                      </span>
+                    )}
+                  </p>
+                  {couponPercent !== null && (
+                    <p className="mt-1 truncate text-[10px] font-semibold text-rose-700 dark:text-rose-300">
+                      {t("catalog.coupons.useCode", {
+                        code: String(product.coupon_code).trim().toUpperCase(),
+                      })}
+                    </p>
                   )}
-                </p>
-              </div>
-            </button>
-            <div className="px-2 pb-2">
-              <button
-                disabled={!canPurchaseProduct(product)}
-                onClick={() => setSelected(product)}
-                className="btn-shimmer btn-elevated w-full rounded-lg py-1.5 text-xs font-semibold text-white disabled:opacity-50 transition-transform hover:scale-[1.02]"
-                style={{ background: loadedCatalog.primary_color ?? "#8b5cf6" }}
-              >
-                {canPurchaseProduct(product)
-                  ? t("catalog.product.add")
-                  : t("catalog.product.soldOut")}
+                </div>
               </button>
-            </div>
-          </article>
-        ))}
+              <div className="px-2 pb-2">
+                <button
+                  disabled={!canPurchaseProduct(product)}
+                  onClick={() => setSelected(product)}
+                  className="btn-shimmer btn-elevated w-full rounded-lg py-1.5 text-xs font-semibold text-white disabled:opacity-50 transition-transform hover:scale-[1.02]"
+                  style={{ background: loadedCatalog.primary_color ?? "#8b5cf6" }}
+                >
+                  {canPurchaseProduct(product)
+                    ? t("catalog.product.add")
+                    : t("catalog.product.soldOut")}
+                </button>
+              </div>
+            </article>
+          );
+        })}
       </section>
 
       {/* ── Formas de pagamento (catalog view) ── */}
@@ -1967,6 +2094,7 @@ function PublicCatalog() {
           key={`${selected.id}-${deepLink?.productId === selected.id ? (deepLink.priceOptionId ?? "") : ""}`}
           product={selected}
           primary={loadedCatalog.primary_color ?? "#8b5cf6"}
+          currency={currency}
           money={money}
           initialPriceOptionId={
             deepLink?.productId === selected.id ? deepLink.priceOptionId : null
@@ -2218,6 +2346,7 @@ function BannerCarousel({
 function ProductSheet({
   product,
   primary,
+  currency,
   money,
   initialPriceOptionId,
   directCheckoutOnPurchase,
@@ -2227,6 +2356,7 @@ function ProductSheet({
 }: {
   product: Product;
   primary: string;
+  currency: string;
   money: (value: number) => string;
   initialPriceOptionId?: string | null;
   directCheckoutOnPurchase: boolean;
@@ -2314,6 +2444,9 @@ function ProductSheet({
     ? (product.price_options.find((o) => o.id === selectedPriceOption) ?? null)
     : null;
   const price = activePriceOption ? activePriceOption.price : finalPrice(product);
+  const productCouponPercent = activeCouponPercent(product);
+  const productCouponPrice =
+    productCouponPercent === null ? price : couponPrice(price, productCouponPercent, currency);
 
   function handleImgScroll() {
     const el = scrollRef.current;
@@ -2453,13 +2586,30 @@ function ProductSheet({
               <InventoryStatusBadge inventory={product.inventory} />
             </div>
           )}
+          {productCouponPercent !== null && (
+            <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm dark:border-rose-900 dark:bg-rose-950/40">
+              <p className="font-bold text-rose-800 dark:text-rose-200">
+                {t("catalog.coupons.percentOff", { percent: productCouponPercent })}
+              </p>
+              <p className="mt-0.5 text-xs text-rose-700 dark:text-rose-300">
+                {t("catalog.product.couponCodeHint", {
+                  code: String(product.coupon_code).trim().toUpperCase(),
+                  percent: productCouponPercent,
+                })}
+              </p>
+            </div>
+          )}
           <p className="mt-1 text-lg font-bold" style={{ color: primary }}>
-            {money(price)}
-            {!activePriceOption && product.sale_price != null && product.sale_price > 0 && (
+            {productCouponPercent !== null ? money(productCouponPrice) : money(price)}
+            {productCouponPercent !== null ? (
+              <span className="ml-2 text-sm font-normal text-muted-foreground line-through">
+                {money(price)}
+              </span>
+            ) : !activePriceOption && product.sale_price != null && product.sale_price > 0 ? (
               <span className="ml-2 text-sm font-normal text-muted-foreground line-through">
                 {money(Number(product.price))}
               </span>
-            )}
+            ) : null}
           </p>
           {product.description && (
             <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
@@ -2748,7 +2898,6 @@ function CartSheet({
   const [couponLoading, setCouponLoading] = useState(false);
   const [appliedCoupon, setAppliedCoupon] = useState<{
     code: string;
-    percent: number;
     amount: number;
     signature: string;
   } | null>(null);
@@ -3096,7 +3245,6 @@ function CartSheet({
       }
       setAppliedCoupon({
         code: String(result.coupon_code),
-        percent: Number(result.discount_percent),
         amount: Number(result.discount_amount),
         signature: checkoutCartSignature,
       });
@@ -3531,7 +3679,7 @@ function CartSheet({
                   <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                     {t("catalog.cart.couponApplied", {
                       code: currentCoupon.code,
-                      percent: currentCoupon.percent,
+                      amount: money(currentCoupon.amount),
                     })}
                   </p>
                 )}

@@ -11,7 +11,7 @@ import { isValidEmail, normalizeEmail } from "../digital_delivery_pure.ts";
 import {
   priceCart,
   computeTotals,
-  percentageDiscountMinor,
+  quoteProductCoupon,
   type CartItemInput,
   type OfficialProduct,
   type PricedItem,
@@ -68,7 +68,7 @@ const AFFILIATE_CLICK_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 type CouponQuote =
-  | { ok: true; id: string; code: string; percent: number; discountMinor: number; discount: number }
+  | { ok: true; id: string; code: string; percent: number | null; discountMinor: number; discount: number }
   | { ok: false; status: number; code: string; error: string };
 
 function normalizeCouponCode(value: unknown): string {
@@ -76,39 +76,27 @@ function normalizeCouponCode(value: unknown): string {
 }
 
 async function couponQuote(
-  catalogId: string,
   rawCode: unknown,
-  subtotalMinor: number,
+  products: OfficialProduct[],
+  items: PricedItem[],
   currency: string,
 ): Promise<CouponQuote> {
   const code = normalizeCouponCode(rawCode);
   if (!code) {
     return { ok: true, id: "", code: "", percent: 0, discountMinor: 0, discount: 0 };
   }
-  if (!/^[A-Z0-9_-]{3,32}$/.test(code)) {
+  const quote = quoteProductCoupon(products, items, code, currency);
+  if (!quote.ok) {
     return { ok: false, status: 400, code: "invalid_coupon", error: "Cupom inválido ou indisponível." };
   }
-  const { data, error } = await adminClient()
-    .from("catalog_coupons")
-    .select("id, code, discount_percent")
-    .eq("catalog_id", catalogId)
-    .eq("active", true)
-    .eq("code", code)
-    .maybeSingle();
-  if (error) {
-    console.error("[orders] coupon lookup", error.message);
-    return { ok: false, status: 503, code: "coupon_unavailable", error: "Não foi possível validar o cupom agora." };
-  }
-  if (!data) {
-    return { ok: false, status: 400, code: "invalid_coupon", error: "Cupom inválido ou indisponível." };
-  }
-  const percent = Math.max(1, Math.min(90, Math.trunc(Number(data.discount_percent))));
-  const discountMinor = percentageDiscountMinor(subtotalMinor, percent);
+  const discountMinor = quote.discountMinor;
   return {
     ok: true,
-    id: String(data.id),
-    code: String(data.code),
-    percent,
+    // `coupon_id` is retained for old order schemas; product coupons have no
+    // catalog-wide row to reference.
+    id: "",
+    code: quote.code,
+    percent: quote.percent,
     discountMinor,
     discount: fromMinorUnits(discountMinor, currency),
   };
@@ -138,7 +126,7 @@ export async function previewCoupon(input: {
   }
   const { data: products, error } = await admin
     .from("products")
-    .select("id, catalog_id, name, price, sale_price, price_options, variations, available, product_type, weight_grams, length_cm, width_cm, height_cm, images")
+    .select("id, catalog_id, name, price, sale_price, price_options, variations, available, product_type, weight_grams, length_cm, width_cm, height_cm, images, coupon_active, coupon_code, coupon_discount_percent")
     .eq("catalog_id", input.catalogId)
     .in("id", Array.from(new Set(ids)));
   if (error) {
@@ -148,9 +136,14 @@ export async function previewCoupon(input: {
   if (!priced.ok) {
     return { ok: false as const, status: 400, code: priced.code, error: priced.error };
   }
-  const quote = await couponQuote(input.catalogId, input.couponCode, priced.subtotal_minor, currency);
+  const quote = await couponQuote(
+    input.couponCode,
+    (products ?? []) as OfficialProduct[],
+    priced.items,
+    currency,
+  );
   if (!quote.ok) return quote;
-  if (!quote.id) {
+  if (!quote.code) {
     return { ok: false as const, status: 400, code: "invalid_coupon", error: "Informe um cupom válido." };
   }
   return {
@@ -279,7 +272,7 @@ export async function createSecureOrder(input: SecureOrderInput): Promise<Secure
 
   const { data: productsData, error: productsError } = await admin
     .from("products")
-    .select("id, catalog_id, name, price, sale_price, price_options, variations, available, product_type, weight_grams, length_cm, width_cm, height_cm, images")
+    .select("id, catalog_id, name, price, sale_price, price_options, variations, available, product_type, weight_grams, length_cm, width_cm, height_cm, images, coupon_active, coupon_code, coupon_discount_percent")
     .eq("catalog_id", catalog.id)
     .in("id", Array.from(new Set(requestedIds)));
   if (productsError) {
@@ -291,7 +284,12 @@ export async function createSecureOrder(input: SecureOrderInput): Promise<Secure
     return { ok: false, status: 400, code: priced.code, error: priced.error };
   }
 
-  const coupon = await couponQuote(input.catalogId, input.couponCode, priced.subtotal_minor, currency);
+  const coupon = await couponQuote(
+    input.couponCode,
+    (productsData ?? []) as OfficialProduct[],
+    priced.items,
+    currency,
+  );
   if (!coupon.ok) return coupon;
 
   // O e-mail é usado para a confirmação da compra em todos os pedidos e,
