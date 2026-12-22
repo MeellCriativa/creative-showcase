@@ -207,6 +207,9 @@ export type Order = {
   note: string | null;
   total: number;
   subtotal: number | null;
+  coupon_code?: string | null;
+  coupon_id?: string | null;
+  discount_amount?: number | null;
   delivery_method: string | null;
   shipping_zip: string | null;
   customer_street: string | null;

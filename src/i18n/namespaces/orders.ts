@@ -130,6 +130,7 @@ export const orders = defineNamespace({
       unexpected: "Erro inesperado ao processar o envio.",
     },
     total: "Total: {{value}}",
+    couponApplied: "Cupom {{code}} — desconto de {{value}}",
     dateAt: "{{date}} às {{time}}",
   },
   en: {
@@ -260,6 +261,7 @@ export const orders = defineNamespace({
       unexpected: "Something went wrong while processing the shipment.",
     },
     total: "Total: {{value}}",
+    couponApplied: "Coupon {{code}} — {{value}} discount",
     dateAt: "{{date}} at {{time}}",
   },
   es: {
@@ -390,6 +392,7 @@ export const orders = defineNamespace({
       unexpected: "Ocurrió un error inesperado al procesar el envío.",
     },
     total: "Total: {{value}}",
+    couponApplied: "Cupón {{code}} — descuento de {{value}}",
     dateAt: "{{date}} a las {{time}}",
   },
 });

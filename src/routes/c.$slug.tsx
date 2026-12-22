@@ -95,6 +95,7 @@ import {
   isVisiblePaymentProvider,
   listPaymentMethods,
   PROVIDER_LABELS,
+  validateCoupon,
   type PaymentProviderKey,
   type PublicPaymentMethod,
 } from "@/lib/payments";
@@ -1070,6 +1071,7 @@ function PublicCatalog() {
         quote?: ShippingQuote | null;
         shippingCost: number;
       },
+      couponCode: string | null,
       payment: { provider: PaymentProviderKey | "pix_manual" } | null,
     ): Promise<boolean | PixOrderResult> => {
       if (!catalog) return false;
@@ -1104,7 +1106,12 @@ function PublicCatalog() {
       const localShippingCost = Math.max(0, Number(shipping.shippingCost ?? 0));
 
       /** Mensagem do WhatsApp montada localmente (também usada no fallback). */
-      const buildMessage = (subtotalValue: number, totalValue: number, shippingValue: number) =>
+      const buildMessage = (
+        subtotalValue: number,
+        totalValue: number,
+        shippingValue: number,
+        coupon?: { code: string; discount: number } | null,
+      ) =>
         buildWhatsappMessage(
           {
             storeName: catalog.store_name,
@@ -1142,7 +1149,14 @@ function PublicCatalog() {
                   }
                 : {}),
             },
-            note: customerLine,
+            note: [
+              customerLine,
+              coupon
+                ? `${t("catalog.cart.couponDiscount", { code: coupon.code })}: −${money(coupon.discount)}`
+                : null,
+            ]
+              .filter(Boolean)
+              .join("\n"),
           },
           {
             intro: t("catalog.whatsapp.message.intro"),
@@ -1295,6 +1309,7 @@ function PublicCatalog() {
             : null,
           affiliateRef: orderAffiliateAttribution?.ref ?? null,
           affiliateClickId: orderAffiliateAttribution?.clickId ?? null,
+          couponCode,
         });
         if (!pixOrder.success || !pixOrder.order_id) {
           toast.error(String(pixOrder.error || t("catalog.pix.invalid")), { duration: 9000 });
@@ -1331,10 +1346,18 @@ function PublicCatalog() {
           : null,
         affiliateRef: orderAffiliateAttribution?.ref ?? null,
         affiliateClickId: orderAffiliateAttribution?.clickId ?? null,
+        couponCode,
       });
 
       if (!created.success || !created.order_id) {
         const reason = String(created.error || t("catalog.errors.orderNotRegistered"));
+
+        // Sem confirmação server-side não aplicamos nem encaminhamos um
+        // desconto por WhatsApp: o pedido precisa ser recriado após validar.
+        if (couponCode) {
+          toast.error(t("catalog.cart.couponBackendRequired"));
+          return false;
+        }
 
         /**
          * Backend de pagamentos ausente: grava o pedido direto no Supabase
@@ -1444,7 +1467,19 @@ function PublicCatalog() {
         toast.error(t("catalog.errors.paymentUnavailable"), { duration: 9000 });
         return false;
       }
-      openWhatsapp(buildMessage(subtotal, grandTotal, serverShipping));
+      openWhatsapp(
+        buildMessage(
+          subtotal,
+          grandTotal,
+          serverShipping,
+          created.coupon_code
+            ? {
+                code: created.coupon_code,
+                discount: Number(created.discount_amount ?? 0),
+              }
+            : null,
+        ),
+      );
 
       setCart([]);
       setCartOpen(false);
@@ -2698,6 +2733,7 @@ function CartSheet({
       quote?: ShippingQuote | null;
       shippingCost: number;
     },
+    couponCode: string | null,
     payment: { provider: PaymentProviderKey | "pix_manual" } | null,
   ) => Promise<boolean | PixOrderResult>;
   onPixReminder: (reminder: PixReminder | null) => void;
@@ -2708,6 +2744,14 @@ function CartSheet({
   const [customerEmail, setCustomerEmail] = useState("");
   const [confirmEmail, setConfirmEmail] = useState("");
   const [observation, setObservation] = useState("");
+  const [couponDraft, setCouponDraft] = useState("");
+  const [couponLoading, setCouponLoading] = useState(false);
+  const [appliedCoupon, setAppliedCoupon] = useState<{
+    code: string;
+    percent: number;
+    amount: number;
+    signature: string;
+  } | null>(null);
   const [deliveryMethod, setDeliveryMethod] = useState<string>("");
   const [cep, setCep] = useState("");
   const [quotes, setQuotes] = useState<ShippingQuote[]>([]);
@@ -2748,10 +2792,20 @@ function CartSheet({
   const [addressFromCep, setAddressFromCep] = useState(false);
 
   const subtotal = total;
+  const checkoutCartSignature = items
+    .map(
+      (item) =>
+        `${item.productId}:${item.quantity}:${item.priceOptionId ?? ""}:${item.variation ?? ""}`,
+    )
+    .join("|");
+  const currentCoupon =
+    appliedCoupon?.signature === checkoutCartSignature ? appliedCoupon : null;
   const selected = quotes.find((q) => q.serviceId === selectedQuote) ?? null;
   const shippingCost = deliveryMethod === "melhor_envio" ? (selected?.price ?? 0) : 0;
   const grandTotal = fromMinorUnits(
-    toMinorUnits(subtotal, currency) + toMinorUnits(shippingCost, currency),
+    toMinorUnits(subtotal, currency) +
+      toMinorUnits(shippingCost, currency) -
+      toMinorUnits(currentCoupon?.amount ?? 0, currency),
     currency,
   );
   const hasMelhorEnvio = deliveryMethods.includes("melhor_envio");
@@ -3020,6 +3074,41 @@ function CartSheet({
     quoteSignatureRef.current = "";
   }
 
+  async function applyCoupon() {
+    const code = couponDraft.trim().toUpperCase();
+    if (!code || couponLoading || items.length === 0) return;
+    setCouponLoading(true);
+    try {
+      const result = await validateCoupon({
+        catalogId,
+        couponCode: code,
+        items: items.map((item) => ({
+          product_id: item.productId,
+          quantity: item.quantity,
+          variation: item.variation ?? null,
+          price_option_id: item.priceOptionId ?? null,
+        })),
+      });
+      if (!result.success) {
+        setAppliedCoupon(null);
+        toast.error(result.error || t("catalog.cart.couponInvalid"));
+        return;
+      }
+      setAppliedCoupon({
+        code: String(result.coupon_code),
+        percent: Number(result.discount_percent),
+        amount: Number(result.discount_amount),
+        signature: checkoutCartSignature,
+      });
+      setCouponDraft(String(result.coupon_code));
+    } catch {
+      setAppliedCoupon(null);
+      toast.error(t("catalog.cart.couponInvalid"));
+    } finally {
+      setCouponLoading(false);
+    }
+  }
+
   async function submit(shipping: {
     deliveryMethod: string;
     shippingZip?: string;
@@ -3036,6 +3125,7 @@ function CartSheet({
         customerEmail,
         observation,
         shipping,
+        currentCoupon?.code ?? null,
         effectiveProvider ? { provider: effectiveProvider } : null,
       );
       if (result && typeof result === "object" && result.pix) {
@@ -3178,6 +3268,12 @@ function CartSheet({
                   ? `${t("catalog.pix.holder")}: ${pixOrder.pix.holderName}`
                   : ""}
               </p>
+              {pixOrder.coupon_code && Number(pixOrder.discount_amount ?? 0) > 0 && (
+                <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+                  {t("catalog.cart.couponDiscount", { code: pixOrder.coupon_code })}: −
+                  {money(Number(pixOrder.discount_amount))}
+                </p>
+              )}
 
               {pixExpiresAt && !pixApproved && !pixDeclared && (
                 <div
@@ -3394,6 +3490,52 @@ function CartSheet({
 
           {items.length > 0 && (
             <div className="space-y-3 rounded-2xl border border-border p-4">
+              <div className="space-y-2 rounded-xl border border-[var(--shop-primary)]/25 bg-[var(--shop-accent)]/30 p-3">
+                <label
+                  htmlFor="checkout-coupon-code"
+                  className="block text-sm font-semibold text-foreground"
+                >
+                  {t("catalog.cart.couponLabel")}
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    id="checkout-coupon-code"
+                    value={couponDraft}
+                    onChange={(event) => {
+                      setCouponDraft(event.target.value.toUpperCase());
+                      setAppliedCoupon(null);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault();
+                        void applyCoupon();
+                      }
+                    }}
+                    autoComplete="off"
+                    maxLength={32}
+                    placeholder={t("catalog.cart.couponPlaceholder")}
+                    className="min-w-0 flex-1 rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground outline-none focus:border-[var(--shop-primary)]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => void applyCoupon()}
+                    disabled={couponLoading || !couponDraft.trim()}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                    style={{ background: primary }}
+                  >
+                    {couponLoading && <Loader2 className="size-4 animate-spin" />}
+                    {t("catalog.cart.couponApply")}
+                  </button>
+                </div>
+                {currentCoupon && (
+                  <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                    {t("catalog.cart.couponApplied", {
+                      code: currentCoupon.code,
+                      percent: currentCoupon.percent,
+                    })}
+                  </p>
+                )}
+              </div>
               {availableDeliveryMethods.length > 1 && (
                 <div>
                   <label className="mb-2 block text-sm font-semibold text-foreground">
@@ -3787,6 +3929,12 @@ function CartSheet({
             <span>{t("common.subtotal")}</span>
             <span>{money(subtotal)}</span>
           </div>
+          {currentCoupon && (
+            <div className="flex items-center justify-between text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+              <span>{t("catalog.cart.couponDiscount", { code: currentCoupon.code })}</span>
+              <span>−{money(currentCoupon.amount)}</span>
+            </div>
+          )}
           {deliveryMethod === "melhor_envio" && (
             <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>

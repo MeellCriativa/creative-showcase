@@ -151,6 +151,7 @@ serve(async (req) => {
         shippingService: body.shipping_service == null ? null : text(body.shipping_service, 60),
         affiliateRef: body.affiliate_ref == null ? null : text(body.affiliate_ref, 24),
         affiliateClickId: body.affiliate_click_id == null ? null : text(body.affiliate_click_id, 50),
+        couponCode: body.coupon_code == null ? null : text(body.coupon_code, 32),
         address: (body.address as never) ?? null,
         paymentMethod: "pix_manual",
       });
@@ -166,6 +167,9 @@ serve(async (req) => {
         currency: result.currency,
         subtotal: result.subtotal,
         shipping_cost: result.shippingCost,
+        discount_amount: result.discount,
+        coupon_code: result.couponCode,
+        coupon_percent: result.couponPercent,
         total: result.total,
         items: result.items,
         store: result.catalog,

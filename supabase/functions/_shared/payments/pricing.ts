@@ -450,6 +450,81 @@ export function computeTotals(input: TotalsInput): Totals {
   };
 }
 
+/** Percentual do cupom aplicado ao subtotal oficial, em unidades mínimas. */
+export function percentageDiscountMinor(subtotalMinor: number, percent: number): number {
+  const subtotal = Number.isFinite(subtotalMinor) ? Math.max(0, Math.trunc(subtotalMinor)) : 0;
+  const safePercent = Number.isFinite(percent)
+    ? Math.max(1, Math.min(90, Math.trunc(percent)))
+    : 1;
+  // Arredondamento em moedas de poucos centavos não pode transformar um
+  // desconto de até 90% em pedido totalmente gratuito.
+  const maximumDiscount = Math.max(0, subtotal - 1);
+  return Math.min(maximumDiscount, Math.round((subtotal * safePercent) / 100));
+}
+
+/**
+ * Reparte o desconto proporcionalmente entre as linhas e divide cada linha em
+ * até dois preços unitários inteiros (na menor unidade da moeda). Assim os
+ * provedores recebem itens cujo valor fecha exatamente com o total cobrado.
+ */
+export function discountItemsForCharge<T extends { name: string; quantity: number; unitPrice: number }>(
+  items: T[],
+  discountMinor: number,
+  currency: string,
+): Array<{ name: string; quantity: number; unitPrice: number }> {
+  const subtotalMinor = items.reduce(
+    (sum, item) => sum + toMinorUnits(item.unitPrice, currency) * item.quantity,
+    0,
+  );
+  const discount = Math.max(0, Math.min(Math.round(discountMinor), subtotalMinor));
+  if (discount === 0 || subtotalMinor === 0) {
+    return items.map(({ name, quantity, unitPrice }) => ({ name, quantity, unitPrice }));
+  }
+
+  const allocations = items.map((item, index) => {
+    const lineMinor = toMinorUnits(item.unitPrice, currency) * item.quantity;
+    const exact = (lineMinor * discount) / subtotalMinor;
+    return { index, lineMinor, allocated: Math.floor(exact), remainder: exact - Math.floor(exact) };
+  });
+  let remaining = discount - allocations.reduce((sum, line) => sum + line.allocated, 0);
+  for (const line of [...allocations].sort((a, b) => b.remainder - a.remainder || a.index - b.index)) {
+    if (remaining <= 0) break;
+    if (line.allocated < line.lineMinor) {
+      line.allocated += 1;
+      remaining -= 1;
+    }
+  }
+
+  const factor = toMinorUnits(1, currency);
+  const result: Array<{ name: string; quantity: number; unitPrice: number }> = [];
+  for (const allocation of allocations) {
+    const item = items[allocation.index]!;
+    const discountedLine = allocation.lineMinor - allocation.allocated;
+    const lowUnit = Math.floor(discountedLine / item.quantity);
+    const highUnitCount = discountedLine - lowUnit * item.quantity;
+    const lowUnitPrice = fromMinorUnits(lowUnit, currency);
+    const highUnitPrice = fromMinorUnits(lowUnit + 1, currency);
+    if (item.quantity - highUnitCount > 0) {
+      result.push({
+        name: item.name,
+        quantity: item.quantity - highUnitCount,
+        unitPrice: lowUnitPrice,
+      });
+    }
+    if (highUnitCount > 0) {
+      result.push({ name: item.name, quantity: highUnitCount, unitPrice: highUnitPrice });
+    }
+  }
+  // Proteção contra regressões de moedas com precisão não usual.
+  const chargedMinor = result.reduce(
+    (sum, item) => sum + Math.round(item.unitPrice * factor) * item.quantity,
+    0,
+  );
+  const expectedMinor = subtotalMinor - discount;
+  if (chargedMinor !== expectedMinor) throw new Error("O desconto não fechou com o total do pedido.");
+  return result;
+}
+
 /** Frete aceito para uma modalidade: só "melhor_envio" pode ter custo. */
 export function shippingAllowedForMethod(method: string | null | undefined): boolean {
   return method === "melhor_envio";

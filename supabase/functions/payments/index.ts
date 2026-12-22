@@ -70,7 +70,8 @@ import {
   checkCurrencySupport,
   MERCADOPAGO_SITE_CURRENCIES,
 } from "../_shared/payments/currencies.ts";
-import { createSecureOrder } from "../_shared/payments/orders.ts";
+import { createSecureOrder, previewCoupon } from "../_shared/payments/orders.ts";
+import { discountItemsForCharge } from "../_shared/payments/pricing.ts";
 import { applyOfficialSnapshot } from "../_shared/payments/webhooks.ts";
 import { deliverDigitalOrder } from "../_shared/digital_delivery.ts";
 import { notifySellerNewOrder } from "../_shared/seller_notifications.ts";
@@ -127,6 +128,7 @@ function jsonRes(body: unknown, status = 200, extraHeaders: Record<string, strin
  */
 const PUBLIC_RATE_LIMITS: Record<string, { windowMs: number; max: number }> = {
   methods: { windowMs: 60_000, max: 120 },
+  validate_coupon: { windowMs: 60_000, max: 60 },
   create_order: { windowMs: 10 * 60_000, max: 30 },
   create_payment: { windowMs: 10 * 60_000, max: 20 },
   payment_status: { windowMs: 60_000, max: 120 },
@@ -195,18 +197,19 @@ serve(async (req) => {
     const body = req.method === "POST" ? await req.json().catch(() => ({})) : {};
     const user = await verifyUser(req);
 
-    const publicActions = ["methods", "create_order", "create_payment", "payment_status"];
+    const publicActions = ["methods", "validate_coupon", "create_order", "create_payment", "payment_status"];
     if (publicActions.includes(action)) {
       const limit = PUBLIC_RATE_LIMITS[action];
       if (limit) {
         // P8: apenas ações que podem gerar cobrança falham fechado quando o
         // limitador está indisponível; consultas continuam fail-open.
         const failClosed = action === "create_order" || action === "create_payment";
+        const failClosedWithCoupon = failClosed || action === "validate_coupon";
         const decision = await enforceRateLimit({
           bucket: `${action}:${clientFingerprint(req)}`,
           windowMs: limit.windowMs,
           max: limit.max,
-          failClosed,
+          failClosed: failClosedWithCoupon,
         });
         if (!decision.allowed) {
           const retrySeconds = Math.max(1, Math.ceil(decision.retryAfterMs / 1000));
@@ -250,6 +253,8 @@ async function handlePublic(action: string, ctx: PublicCtx): Promise<Response> {
   switch (action) {
     case "methods":
       return methodsAction(ctx);
+    case "validate_coupon":
+      return validateCouponAction(ctx);
     case "create_order":
       return createOrderAction(ctx);
     case "create_payment":
@@ -319,6 +324,18 @@ async function methodsAction(ctx: PublicCtx): Promise<Response> {
   return jsonRes({ success: true, catalog_id: catalog.id, currency, methods });
 }
 
+async function validateCouponAction(ctx: PublicCtx): Promise<Response> {
+  const result = await previewCoupon({
+    catalogId: readCatalogId(ctx),
+    couponCode: String(ctx.body.coupon_code ?? ""),
+    items: Array.isArray(ctx.body.items) ? (ctx.body.items as never) : [],
+  });
+  if (!result.ok) {
+    return jsonRes({ success: false, error: result.error, code: result.code }, result.status);
+  }
+  return jsonRes({ success: true, ...result });
+}
+
 async function createOrderAction(ctx: PublicCtx): Promise<Response> {
   const catalogId = readCatalogId(ctx);
   if (!catalogId) throw new HttpError(400, "catalog_id é obrigatório.");
@@ -335,6 +352,7 @@ async function createOrderAction(ctx: PublicCtx): Promise<Response> {
     shippingService: (ctx.body.shipping_service as string) ?? null,
     affiliateRef: (ctx.body.affiliate_ref as string) ?? null,
     affiliateClickId: (ctx.body.affiliate_click_id as string) ?? null,
+    couponCode: (ctx.body.coupon_code as string) ?? null,
     address: (ctx.body.address as never) ?? null,
   });
 
@@ -354,6 +372,9 @@ async function createOrderAction(ctx: PublicCtx): Promise<Response> {
     currency: result.currency,
     subtotal: result.subtotal,
     shipping_cost: result.shippingCost,
+    discount_amount: result.discount,
+    coupon_code: result.couponCode,
+    coupon_percent: result.couponPercent,
     total: result.total,
     items: result.items,
     store: result.catalog,
@@ -383,7 +404,7 @@ async function createPaymentAction(ctx: PublicCtx): Promise<Response> {
   const admin = adminClient();
   const { data: orderData } = await admin
     .from("orders")
-    .select("id, catalog_id, total, subtotal, shipping_cost, currency, payment_status, payment_provider, payment_method, status, items, customer_name")
+    .select("id, catalog_id, total, subtotal, shipping_cost, discount_amount, currency, payment_status, payment_provider, payment_method, status, items, customer_name")
     .eq("id", orderId)
     .maybeSingle();
   if (!orderData) throw new HttpError(404, "Pedido não encontrado.");
@@ -394,6 +415,7 @@ async function createPaymentAction(ctx: PublicCtx): Promise<Response> {
     total: number;
     subtotal: number | null;
     shipping_cost: number | null;
+    discount_amount: number | null;
     currency: string | null;
     payment_status: string;
     payment_provider: string | null;
@@ -517,17 +539,22 @@ async function createPaymentAction(ctx: PublicCtx): Promise<Response> {
   // Frete oficial do pedido: vai cobrado junto com os itens (auditoria C3).
   const shippingAmount = Math.max(0, Number(order.shipping_cost ?? 0));
   const sourceItems = Array.isArray(order.items) ? order.items : [];
-  const items = sourceItems.length > 0
+  const originalItems = sourceItems.length > 0
     ? sourceItems.map((item) => ({
         name: String(item.name ?? "Item"),
         quantity: Number(item.quantity ?? 1),
         unitPrice: Number(item.unitPrice ?? 0),
       }))
     : [{
-        name: `Pedido ${order.id.slice(0, 8)}`,
-        quantity: 1,
+      name: `Pedido ${order.id.slice(0, 8)}`,
+      quantity: 1,
       unitPrice: Math.max(0, orderTotal - shippingAmount),
     }];
+  const items = discountItemsForCharge(
+    originalItems,
+    toMinorUnits(Number(order.discount_amount ?? 0), currency),
+    currency,
+  );
 
   // Marca o início de uma possível cobrança ANTES de chamar o provedor. Assim,
   // o cancelamento concorrente não libera a reserva de estoque enquanto a
