@@ -110,6 +110,44 @@ export type Database = {
           },
         ]
       }
+      catalog_date_reminders: {
+        Row: {
+          catalog_id: string
+          created_at: string
+          event_date: string
+          id: string
+          remind_days_before: number
+          repeat_yearly: boolean
+          title: string
+        }
+        Insert: {
+          catalog_id: string
+          created_at?: string
+          event_date: string
+          id?: string
+          remind_days_before?: number
+          repeat_yearly?: boolean
+          title: string
+        }
+        Update: {
+          catalog_id?: string
+          created_at?: string
+          event_date?: string
+          id?: string
+          remind_days_before?: number
+          repeat_yearly?: boolean
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "catalog_date_reminders_catalog_id_fkey"
+            columns: ["catalog_id"]
+            isOneToOne: false
+            referencedRelation: "catalogs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       catalog_visits: {
         Row: {
           catalog_id: string

@@ -12,6 +12,7 @@ import { catalog } from "./namespaces/catalog.ts";
 import { checkoutEditor } from "./namespaces/checkoutEditor.ts";
 import { categories } from "./namespaces/categories.ts";
 import { common } from "./namespaces/common.ts";
+import { commemorativeDates } from "./namespaces/commemorativeDates.ts";
 import { converter } from "./namespaces/converter.ts";
 import { customize } from "./namespaces/customize.ts";
 import { forms } from "./namespaces/forms.ts";
@@ -30,6 +31,7 @@ import { whatsapp } from "./namespaces/whatsapp.ts";
 /** Português (padrão e fonte da verdade das chaves). */
 export const messages = {
   common: common.ptBR,
+  dates: commemorativeDates.ptBR,
   home: home.ptBR,
   auth: auth.ptBR,
   panel: panel.ptBR,
@@ -58,6 +60,7 @@ export const messagesByLocale: Record<Locale, Messages> = {
   "pt-BR": messages,
   en: {
     common: common.en,
+    dates: commemorativeDates.en,
     home: home.en,
     auth: auth.en,
     panel: panel.en,
@@ -79,6 +82,7 @@ export const messagesByLocale: Record<Locale, Messages> = {
   },
   es: {
     common: common.es,
+    dates: commemorativeDates.es,
     home: home.es,
     auth: auth.es,
     panel: panel.es,
