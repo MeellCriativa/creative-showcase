@@ -102,7 +102,7 @@ import {
 } from "@/lib/payments";
 
 const PRODUCT_QUERY_COLUMNS =
-  "id,catalog_id,category_id,name,description,price,sale_price,coupon_active,coupon_code,coupon_discount_percent,images,variations,available,is_new,is_bestseller,position,created_at,updated_at,price_options,weight_grams,length_cm,width_cm,height_cm,product_type,digital_file_path,digital_file_name,digital_file_mime,digital_file_size,digital_file_checksum,digital_instructions,digital_link_ttl_minutes,digital_max_downloads,additional_info,digital_delivery_mode,checkout_enabled,checkout_desktop_config,checkout_mobile_config";
+  "id,catalog_id,category_id,name,description,price,sale_price,coupon_active,coupon_code,coupon_discount_percent,coupon_price_option_id,images,variations,available,is_new,is_bestseller,position,created_at,updated_at,price_options,weight_grams,length_cm,width_cm,height_cm,product_type,digital_file_path,digital_file_name,digital_file_mime,digital_file_size,digital_file_checksum,digital_instructions,digital_link_ttl_minutes,digital_max_downloads,additional_info,digital_delivery_mode,checkout_enabled,checkout_desktop_config,checkout_mobile_config";
 
 /**
  * Lojas em produção podem estar em um schema anterior, sem as colunas de
@@ -126,14 +126,30 @@ function canPurchaseProduct(product: Product): boolean {
   return product.available && (product.inventory?.can_purchase ?? true);
 }
 
-function activeCouponPercent(product: Product): number | null {
+function activeCouponPercent(
+  product: Product,
+  selectedPriceOptionId?: string | null,
+): number | null {
   const percent = Number(product.coupon_discount_percent);
-  return product.coupon_active &&
-    /^[A-Z0-9_-]{3,32}$/i.test(String(product.coupon_code ?? "").trim()) &&
-    Number.isInteger(percent) &&
-    percent >= 1 &&
-    percent <= 90
-    ? percent
+  if (
+    !product.coupon_active ||
+    !/^[A-Z0-9_-]{3,32}$/i.test(String(product.coupon_code ?? "").trim()) ||
+    !Number.isInteger(percent) ||
+    percent < 1 ||
+    percent > 90
+  ) {
+    return null;
+  }
+  const scopedOptionId = String(product.coupon_price_option_id ?? "").trim();
+  if (!scopedOptionId) return percent;
+  const scopedOptionExists = product.price_options?.some((option) => option.id === scopedOptionId);
+  return scopedOptionExists && scopedOptionId === selectedPriceOptionId ? percent : null;
+}
+
+function couponOption(product: Product): Product["price_options"][number] | null {
+  const optionId = String(product.coupon_price_option_id ?? "").trim();
+  return optionId
+    ? (product.price_options?.find((option) => option.id === optionId) ?? null)
     : null;
 }
 
@@ -994,7 +1010,7 @@ function PublicCatalog() {
       return all.filter(
         (product) =>
           (product.sale_price != null && product.sale_price > 0) ||
-          activeCouponPercent(product) !== null,
+          activeCouponPercent(product, product.coupon_price_option_id ?? null) !== null,
       );
     }
     return all.filter((p) => p.category_id === filter);
@@ -1553,7 +1569,9 @@ function PublicCatalog() {
   const bgColor = loadedCatalog.background_color ?? "#FFFFFF";
   const whatsappColor = loadedCatalog.whatsapp_button_color ?? "#8b5cf6";
   const couponProducts = (data.products ?? []).filter(
-    (product) => canPurchaseProduct(product) && activeCouponPercent(product) !== null,
+    (product) =>
+      canPurchaseProduct(product) &&
+      activeCouponPercent(product, product.coupon_price_option_id ?? null) !== null,
   );
   const isOwner = user && user.id === loadedCatalog.user_id;
   /** Link aberto pelo painel ("Editar posição do WhatsApp"). */
@@ -1816,7 +1834,8 @@ function PublicCatalog() {
           </div>
           <div className="mt-3 grid gap-2">
             {couponProducts.slice(0, 4).map((product) => {
-              const percent = activeCouponPercent(product);
+              const scopeOption = couponOption(product);
+              const percent = activeCouponPercent(product, scopeOption?.id ?? null);
               if (percent === null) return null;
               const code = String(product.coupon_code).trim().toUpperCase();
               return (
@@ -1833,6 +1852,11 @@ function PublicCatalog() {
                       <span className="text-xs font-bold text-rose-700 dark:text-rose-300">
                         {percent}% OFF
                       </span>
+                      {scopeOption && (
+                        <span className="text-xs text-muted-foreground">
+                          {t("catalog.coupons.optionOnly", { option: scopeOption.label })}
+                        </span>
+                      )}
                     </div>
                   </div>
                   <button
@@ -1899,9 +1923,12 @@ function PublicCatalog() {
           </p>
         )}
         {products.map((product, index) => {
-          const couponPercent = activeCouponPercent(product);
+          const scopeOption = couponOption(product);
+          const couponPercent = activeCouponPercent(product, scopeOption?.id ?? null);
           const basePrices =
-            product.price_options && product.price_options.length > 0
+            scopeOption
+              ? [Number(scopeOption.price)]
+              : product.price_options && product.price_options.length > 0
               ? product.price_options.map((option) => Number(option.price))
               : [finalPrice(product)];
           const discountedPrices =
@@ -1990,9 +2017,14 @@ function PublicCatalog() {
                   </p>
                   {couponPercent !== null && (
                     <p className="mt-1 truncate text-[10px] font-semibold text-rose-700 dark:text-rose-300">
-                      {t("catalog.coupons.useCode", {
-                        code: String(product.coupon_code).trim().toUpperCase(),
-                      })}
+                      {scopeOption
+                        ? t("catalog.coupons.useCodeForOption", {
+                            code: String(product.coupon_code).trim().toUpperCase(),
+                            option: scopeOption.label,
+                          })
+                        : t("catalog.coupons.useCode", {
+                            code: String(product.coupon_code).trim().toUpperCase(),
+                          })}
                     </p>
                   )}
                 </div>
@@ -2448,7 +2480,9 @@ function ProductSheet({
     ? (product.price_options.find((o) => o.id === selectedPriceOption) ?? null)
     : null;
   const price = activePriceOption ? activePriceOption.price : finalPrice(product);
-  const productCouponPercent = activeCouponPercent(product);
+  const couponScopeOption = couponOption(product);
+  const productCouponPercent = activeCouponPercent(product, activePriceOption?.id ?? null);
+  const couponAvailablePercent = activeCouponPercent(product, couponScopeOption?.id ?? null);
   const productCouponPrice =
     productCouponPercent === null ? price : couponPrice(price, productCouponPercent, currency);
 
@@ -2596,13 +2630,32 @@ function ProductSheet({
                 {t("catalog.coupons.percentOff", { percent: productCouponPercent })}
               </p>
               <p className="mt-0.5 text-xs text-rose-700 dark:text-rose-300">
-                {t("catalog.product.couponCodeHint", {
-                  code: String(product.coupon_code).trim().toUpperCase(),
-                  percent: productCouponPercent,
-                })}
+                {couponScopeOption
+                  ? t("catalog.product.couponCodeHintForOption", {
+                      code: String(product.coupon_code).trim().toUpperCase(),
+                      percent: productCouponPercent,
+                      option: couponScopeOption.label,
+                    })
+                  : t("catalog.product.couponCodeHint", {
+                      code: String(product.coupon_code).trim().toUpperCase(),
+                      percent: productCouponPercent,
+                    })}
               </p>
             </div>
           )}
+          {productCouponPercent === null &&
+            couponAvailablePercent !== null &&
+            couponScopeOption && (
+              <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm dark:border-rose-900 dark:bg-rose-950/40">
+                <p className="font-bold text-rose-800 dark:text-rose-200">
+                  {t("catalog.product.couponOnlyOption", {
+                    percent: couponAvailablePercent,
+                    code: String(product.coupon_code).trim().toUpperCase(),
+                    option: couponScopeOption.label,
+                  })}
+                </p>
+              </div>
+            )}
           <p className="mt-1 text-lg font-bold" style={{ color: primary }}>
             {productCouponPercent !== null ? money(productCouponPrice) : money(price)}
             {productCouponPercent !== null ? (

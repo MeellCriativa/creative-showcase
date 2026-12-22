@@ -156,6 +156,7 @@ export type Product = {
   coupon_active?: boolean;
   coupon_code?: string | null;
   coupon_discount_percent?: number | null;
+  coupon_price_option_id?: string | null;
   price_options: PriceOption[];
   checkout_link_overrides?: Record<string, string> | null;
   coupon_active?: boolean;

@@ -6,6 +6,7 @@ import { toMinorUnits } from "../src/lib/currency.ts";
 import {
   discountItemsForCharge,
   percentageDiscountMinor,
+  priceCart,
   quoteProductCoupon,
 } from "../supabase/functions/_shared/payments/pricing.ts";
 
@@ -17,8 +18,16 @@ const productMigration = readFileSync(
   new URL("../supabase/migrations/20261222100000_product_coupons.sql", import.meta.url),
   "utf8",
 );
+const priceOptionMigration = readFileSync(
+  new URL("../supabase/migrations/20261222120000_product_coupon_price_option.sql", import.meta.url),
+  "utf8",
+);
 const orderHandler = readFileSync(
   new URL("../supabase/functions/_shared/payments/orders.ts", import.meta.url),
+  "utf8",
+);
+const paymentHandler = readFileSync(
+  new URL("../supabase/functions/payments/index.ts", import.meta.url),
   "utf8",
 );
 const checkout = readFileSync(new URL("../src/routes/c.$slug.tsx", import.meta.url), "utf8");
@@ -53,6 +62,18 @@ test("discount allocation supports zero-decimal currencies and no-coupon orders"
   assert.equal(total, 272);
 });
 
+test("scoped coupon discount is allocated only to eligible product-option lines", () => {
+  const items = [
+    { name: "Plano Anual", quantity: 1, unitPrice: 100, coupon_eligible: true },
+    { name: "Plano Vitalício", quantity: 1, unitPrice: 300, coupon_eligible: false },
+  ];
+  const charged = discountItemsForCharge(items, 2000, "BRL");
+  assert.deepEqual(charged, [
+    { name: "Plano Anual", quantity: 1, unitPrice: 80 },
+    { name: "Plano Vitalício", quantity: 1, unitPrice: 300 },
+  ]);
+});
+
 test("server percentage calculation rounds in minor units and clamps to official subtotal", () => {
   assert.equal(percentageDiscountMinor(1001, 10), 100);
   assert.equal(percentageDiscountMinor(3, 90), 2);
@@ -73,6 +94,12 @@ test("product coupon migration bounds code and percent and requires complete act
   assert.match(migration, /ALTER TABLE public\.orders/);
 });
 
+test("coupon option migration adds a nullable product price-option scope", () => {
+  assert.match(priceOptionMigration, /ADD COLUMN IF NOT EXISTS coupon_price_option_id text/);
+  assert.match(priceOptionMigration, /NULL mantém o comportamento anterior/i);
+  assert.match(priceOptionMigration, /NOTIFY pgrst, 'reload schema'/);
+});
+
 test("product coupon applies only to matching active items and supports per-product percentages", () => {
   const products = [
     {
@@ -87,6 +114,7 @@ test("product coupon applies only to matching active items and supports per-prod
       coupon_active: true,
       coupon_code: "PROMO",
       coupon_discount_percent: 20,
+      coupon_price_option_id: null,
     },
     {
       id: "eligible-10",
@@ -100,6 +128,7 @@ test("product coupon applies only to matching active items and supports per-prod
       coupon_active: true,
       coupon_code: "PROMO",
       coupon_discount_percent: 10,
+      coupon_price_option_id: null,
     },
     {
       id: "not-eligible",
@@ -113,6 +142,7 @@ test("product coupon applies only to matching active items and supports per-prod
       coupon_active: false,
       coupon_code: "PROMO",
       coupon_discount_percent: 90,
+      coupon_price_option_id: null,
     },
   ];
   const pricedItems = products.map((product) => ({
@@ -122,6 +152,7 @@ test("product coupon applies only to matching active items and supports per-prod
     unitPrice: 100,
     line_total: 100,
     variation: null,
+    price_option_id: null,
     image: null,
     product_type: null,
     weight_grams: null,
@@ -135,6 +166,7 @@ test("product coupon applies only to matching active items and supports per-prod
     code: "PROMO",
     percent: null,
     discountMinor: 3000,
+    eligibleItemIndexes: [0, 1],
   });
   assert.deepEqual(
     quoteProductCoupon(products, [pricedItems[2]!], "PROMO", "BRL"),
@@ -146,10 +178,74 @@ test("product coupon applies only to matching active items and supports per-prod
   );
 });
 
+test("a product coupon restricted to one plan discounts only the matching price option", () => {
+  const planProduct = {
+    id: "plans",
+    catalog_id: "catalog",
+    name: "Plano",
+    price: 100,
+    sale_price: null,
+    price_options: [
+      { id: "annual", label: "Anual", price: 100 },
+      { id: "lifetime", label: "Vitalício", price: 300 },
+    ],
+    variations: null,
+    available: true,
+    coupon_active: true,
+    coupon_code: "PLANO20",
+    coupon_discount_percent: 20,
+    coupon_price_option_id: "annual",
+  };
+  const annualCart = priceCart(
+    [planProduct],
+    [{ product_id: "plans", quantity: 1, price_option_id: "annual" }],
+    "BRL",
+  );
+  const lifetimeCart = priceCart(
+    [planProduct],
+    [{ product_id: "plans", quantity: 1, price_option_id: "lifetime" }],
+    "BRL",
+  );
+
+  assert.equal(annualCart.ok, true);
+  assert.equal(annualCart.ok && annualCart.items[0]?.price_option_id, "annual");
+  assert.equal(lifetimeCart.ok, true);
+  assert.equal(lifetimeCart.ok && lifetimeCart.items[0]?.price_option_id, "lifetime");
+  assert.deepEqual(
+    quoteProductCoupon(
+      [planProduct],
+      annualCart.ok ? annualCart.items : [],
+      "PLANO20",
+      "BRL",
+    ),
+    {
+      ok: true,
+      code: "PLANO20",
+      percent: 20,
+      discountMinor: 2000,
+      eligibleItemIndexes: [0],
+    },
+  );
+  assert.deepEqual(
+    quoteProductCoupon(
+      [planProduct],
+      lifetimeCart.ok ? lifetimeCart.items : [],
+      "PLANO20",
+      "BRL",
+    ),
+    { ok: false, code: "invalid_coupon" },
+  );
+});
+
 test("server validates product coupon fields against official product rows at preview and order creation", () => {
   assert.match(orderHandler, /async function couponQuote\(/);
   assert.match(orderHandler, /quoteProductCoupon\(products, items, code, currency\)/);
-  assert.match(orderHandler, /coupon_active, coupon_code, coupon_discount_percent/);
+  assert.match(
+    orderHandler,
+    /coupon_active, coupon_code, coupon_discount_percent, coupon_price_option_id/,
+  );
+  assert.match(orderHandler, /coupon_eligible: coupon\.eligibleItemIndexes\.includes\(index\)/);
+  assert.match(paymentHandler, /typeof item\.coupon_eligible === "boolean"/);
   assert.match(
     orderHandler,
     /priceCart\(\(products \?\? \[\]\) as OfficialProduct\[\], input\.items, currency\)/,
@@ -164,8 +260,11 @@ test("server validates product coupon fields against official product rows at pr
   assert.doesNotMatch(orderHandler, /if \(!quote\.id\)/);
   assert.match(productEditor, /coupon_active: draft\.coupon_active/);
   assert.match(productEditor, /coupon_discount_percent: couponPercent/);
+  assert.match(productEditor, /coupon_price_option_id: draft\.coupon_active \? couponPriceOptionId : null/);
+  assert.match(productEditor, /couponScopeLabel/);
+  assert.match(checkout, /activeCouponPercent\(product, activePriceOption\?\.id \?\? null\)/);
   assert.match(checkout, /catalog\.coupons\.title/);
-  assert.match(checkout, /activeCouponPercent\(product\)/);
+  assert.match(checkout, /activeCouponPercent\(product, product\.coupon_price_option_id \?\? null\)/);
 });
 
 test("coupon management lives in the product editor instead of a standalone panel page", () => {

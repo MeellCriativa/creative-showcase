@@ -64,11 +64,8 @@ type Draft = {
   coupon_active: boolean;
   coupon_code: string;
   coupon_discount_percent: string;
-  price_options: PriceOption[];
-  coupon_active: boolean;
-  coupon_code: string;
-  coupon_discount_percent: string;
   coupon_price_option_id: string;
+  price_options: PriceOption[];
   checkout_link_overrides: Record<string, string>;
   category_id: string;
   images: string[];
@@ -108,11 +105,8 @@ const emptyDraft: Draft = {
   coupon_active: false,
   coupon_code: "",
   coupon_discount_percent: "",
-  price_options: [],
-  coupon_active: false,
-  coupon_code: "",
-  coupon_discount_percent: "",
   coupon_price_option_id: "",
+  price_options: [],
   checkout_link_overrides: {},
   category_id: "",
   images: [],
@@ -215,11 +209,11 @@ function ProdutosPage() {
       coupon_code: product.coupon_code ?? "",
       coupon_discount_percent:
         product.coupon_discount_percent != null ? String(product.coupon_discount_percent) : "",
-      price_options: product.price_options ?? [],
-      coupon_active: (product as any).coupon_active ?? false,
-      coupon_code: (product as any).coupon_code ?? "",
-      coupon_discount_percent: (product as any).coupon_discount_percent != null ? String((product as any).coupon_discount_percent) : "",
-      coupon_price_option_id: (product as any).coupon_price_option_id ?? "",
+      coupon_price_option_id: product.coupon_price_option_id ?? "",
+      price_options: (product.price_options ?? []).map((option) => ({
+        ...option,
+        id: option.id || crypto.randomUUID(),
+      })),
       checkout_link_overrides: product.checkout_link_overrides ?? {},
       category_id: product.category_id ?? "",
       images: product.images ?? [],
@@ -640,16 +634,20 @@ function ProductEditor({
     const couponCode = draft.coupon_code.trim().toUpperCase();
     const couponPercentText = draft.coupon_discount_percent.trim();
     const couponPercent = couponPercentText ? Number(couponPercentText) : null;
+    const couponPriceOptionId = draft.coupon_price_option_id.trim() || null;
+    const savedOptionIds = new Set(savedPriceOptions.map((option) => option.id));
     if (
       (couponCode && !/^[A-Z0-9_-]{3,32}$/.test(couponCode)) ||
       (couponPercentText &&
         (!Number.isInteger(couponPercent) || Number(couponPercent) < 1 || Number(couponPercent) > 90)) ||
-      (draft.coupon_active && (!couponCode || couponPercent == null))
+      (draft.coupon_active && (!couponCode || couponPercent == null)) ||
+      (draft.coupon_active &&
+        couponPriceOptionId !== null &&
+        !savedOptionIds.has(couponPriceOptionId))
     ) {
       toast.error(t("products.editor.couponInvalid"));
       return;
     }
-    const savedOptionIds = new Set(savedPriceOptions.map((option) => option.id));
     const checkoutLinkOverrides = Object.fromEntries(
       Object.entries(draft.checkout_link_overrides).filter(([key]) => {
         if (key === "product") return true;
@@ -671,6 +669,7 @@ function ProductEditor({
         coupon_active: draft.coupon_active,
         coupon_code: couponCode || null,
         coupon_discount_percent: couponPercent,
+        coupon_price_option_id: draft.coupon_active ? couponPriceOptionId : null,
         price_options: savedPriceOptions,
         category_id: draft.category_id || null,
         images: draft.images,
@@ -883,6 +882,26 @@ function ProductEditor({
                 </span>
               </div>
             </div>
+            <label className="mt-3 block">
+              <span className="mb-1 block text-xs font-semibold text-foreground">
+                {t("products.editor.couponScopeLabel")}
+              </span>
+              <select
+                value={draft.coupon_price_option_id}
+                onChange={(event) => set("coupon_price_option_id", event.target.value)}
+                className="input-base"
+              >
+                <option value="">{t("products.editor.couponScopeAll")}</option>
+                {draft.price_options.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.label.trim() || t("products.editor.optionNamePlaceholder")}
+                  </option>
+                ))}
+              </select>
+              <span className="mt-1 block text-xs text-muted-foreground">
+                {t("products.editor.couponScopeHint")}
+              </span>
+            </label>
           </div>
 
           <div className="rounded-2xl border border-border p-4">

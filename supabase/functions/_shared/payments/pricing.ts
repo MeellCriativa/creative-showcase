@@ -42,6 +42,7 @@ export type OfficialProduct = {
   coupon_active?: boolean | null;
   coupon_code?: string | null;
   coupon_discount_percent?: number | string | null;
+  coupon_price_option_id?: string | null;
 };
 
 export type CartItemInput = {
@@ -60,6 +61,7 @@ export type PricedItem = {
   unitPrice: number;
   line_total: number;
   variation: string | null;
+  price_option_id: string | null;
   image: string | null;
   product_type: "fisico" | "digital" | null;
   weight_grams: number | null;
@@ -74,6 +76,7 @@ export type ProductCouponQuote =
       code: string;
       percent: number | null;
       discountMinor: number;
+      eligibleItemIndexes: number[];
     }
   | { ok: false; code: "invalid_coupon" };
 
@@ -161,7 +164,12 @@ export function parseVariationSelection(variation: string | null | undefined): {
 }
 
 export type ResolvedUnitPrice =
-  | { ok: true; unitPrice: number; canonicalVariation: string | null }
+  | {
+      ok: true;
+      unitPrice: number;
+      canonicalVariation: string | null;
+      priceOptionId: string | null;
+    }
   | { ok: false; code: PricingErrorCode; error: string };
 
 /**
@@ -186,6 +194,7 @@ export function resolveUnitPrice(
   }
 
   let unitPrice: number;
+  let resolvedPriceOptionId: string | null = null;
 
   if (options.length > 0) {
     const optionById = priceOptionId
@@ -226,6 +235,7 @@ export function resolveUnitPrice(
         error: "A opção de valor escolhida não existe mais. Atualize o carrinho.",
       };
     }
+    resolvedPriceOptionId = String(chosen.id ?? "").trim() || null;
     // Mantém a representação canônica do pedido mesmo quando a opção chegou
     // identificada pelo ID validado no servidor.
     parsed.priceLabel = String(chosen.label).trim();
@@ -310,7 +320,12 @@ export function resolveUnitPrice(
   }
   const canonicalVariation = canonicalParts.length > 0 ? canonicalParts.join(" | ") : null;
 
-  return { ok: true, unitPrice, canonicalVariation };
+  return {
+    ok: true,
+    unitPrice,
+    canonicalVariation,
+    priceOptionId: resolvedPriceOptionId,
+  };
 }
 
 /**
@@ -400,6 +415,7 @@ export function priceCart(
       unitPrice: fromMinorUnits(unitMinor, currency),
       line_total: fromMinorUnits(unitMinor * quantity, currency),
       variation: resolved.canonicalVariation,
+      price_option_id: resolved.priceOptionId,
       image: Array.isArray(product.images) && product.images.length > 0 ? product.images[0]! : null,
       product_type: productType,
       weight_grams: toNullableNumber(product.weight_grams),
@@ -491,8 +507,9 @@ export function quoteProductCoupon(
   let discountMinor = 0;
   const percentages = new Set<number>();
   let eligibleItems = 0;
+  const eligibleItemIndexes: number[] = [];
 
-  for (const item of items) {
+  for (const [itemIndex, item] of items.entries()) {
     const product = productsById.get(item.product_id);
     if (
       !product?.coupon_active ||
@@ -500,6 +517,8 @@ export function quoteProductCoupon(
     ) {
       continue;
     }
+    const couponPriceOptionId = String(product.coupon_price_option_id ?? "").trim();
+    if (couponPriceOptionId && couponPriceOptionId !== item.price_option_id) continue;
     const rawPercent = Number(product.coupon_discount_percent);
     if (!Number.isInteger(rawPercent) || rawPercent < 1 || rawPercent > 90) continue;
 
@@ -507,6 +526,7 @@ export function quoteProductCoupon(
     discountMinor += percentageDiscountMinor(lineMinor, rawPercent);
     percentages.add(rawPercent);
     eligibleItems += 1;
+    eligibleItemIndexes.push(itemIndex);
   }
 
   if (!eligibleItems || discountMinor <= 0) return { ok: false, code: "invalid_coupon" };
@@ -515,6 +535,7 @@ export function quoteProductCoupon(
     code,
     percent: percentages.size === 1 ? [...percentages][0]! : null,
     discountMinor,
+    eligibleItemIndexes,
   };
 }
 
@@ -523,23 +544,45 @@ export function quoteProductCoupon(
  * até dois preços unitários inteiros (na menor unidade da moeda). Assim os
  * provedores recebem itens cujo valor fecha exatamente com o total cobrado.
  */
-export function discountItemsForCharge<T extends { name: string; quantity: number; unitPrice: number }>(
+export function discountItemsForCharge<
+  T extends {
+    name: string;
+    quantity: number;
+    unitPrice: number;
+    coupon_eligible?: boolean;
+  },
+>(
   items: T[],
   discountMinor: number,
   currency: string,
 ): Array<{ name: string; quantity: number; unitPrice: number }> {
-  const subtotalMinor = items.reduce(
-    (sum, item) => sum + toMinorUnits(item.unitPrice, currency) * item.quantity,
+  const hasEligibilityMetadata = items.some((item) => typeof item.coupon_eligible === "boolean");
+  const eligibleItems = hasEligibilityMetadata
+    ? items.flatMap((item, index) => (item.coupon_eligible ? [index] : []))
+    : items.map((_, index) => index);
+  const eligibleSubtotalMinor = eligibleItems.reduce(
+    (sum, index) =>
+      sum +
+      toMinorUnits(items[index]!.unitPrice, currency) *
+        Math.max(0, Math.trunc(items[index]!.quantity)),
     0,
   );
-  const discount = Math.max(0, Math.min(Math.round(discountMinor), subtotalMinor));
-  if (discount === 0 || subtotalMinor === 0) {
+  const requestedDiscount = Math.max(0, Math.round(discountMinor));
+  if (hasEligibilityMetadata && requestedDiscount > eligibleSubtotalMinor) {
+    throw new Error("O desconto excede o subtotal dos itens elegíveis.");
+  }
+  const discount = Math.min(requestedDiscount, eligibleSubtotalMinor);
+  if (discount === 0 || eligibleSubtotalMinor === 0) {
+    if (discountMinor > 0 && hasEligibilityMetadata && eligibleSubtotalMinor === 0) {
+      throw new Error("O cupom não corresponde aos itens elegíveis do pedido.");
+    }
     return items.map(({ name, quantity, unitPrice }) => ({ name, quantity, unitPrice }));
   }
 
-  const allocations = items.map((item, index) => {
+  const allocations = eligibleItems.map((index) => {
+    const item = items[index]!;
     const lineMinor = toMinorUnits(item.unitPrice, currency) * item.quantity;
-    const exact = (lineMinor * discount) / subtotalMinor;
+    const exact = (lineMinor * discount) / eligibleSubtotalMinor;
     return { index, lineMinor, allocated: Math.floor(exact), remainder: exact - Math.floor(exact) };
   });
   let remaining = discount - allocations.reduce((sum, line) => sum + line.allocated, 0);
@@ -552,9 +595,14 @@ export function discountItemsForCharge<T extends { name: string; quantity: numbe
   }
 
   const factor = toMinorUnits(1, currency);
+  const allocationsByIndex = new Map(allocations.map((allocation) => [allocation.index, allocation]));
   const result: Array<{ name: string; quantity: number; unitPrice: number }> = [];
-  for (const allocation of allocations) {
-    const item = items[allocation.index]!;
+  for (const [index, item] of items.entries()) {
+    const allocation = allocationsByIndex.get(index);
+    if (!allocation) {
+      result.push({ name: item.name, quantity: item.quantity, unitPrice: item.unitPrice });
+      continue;
+    }
     const discountedLine = allocation.lineMinor - allocation.allocated;
     const lowUnit = Math.floor(discountedLine / item.quantity);
     const highUnitCount = discountedLine - lowUnit * item.quantity;
@@ -571,12 +619,16 @@ export function discountItemsForCharge<T extends { name: string; quantity: numbe
       result.push({ name: item.name, quantity: highUnitCount, unitPrice: highUnitPrice });
     }
   }
-  // Proteção contra regressões de moedas com precisão não usual.
   const chargedMinor = result.reduce(
     (sum, item) => sum + Math.round(item.unitPrice * factor) * item.quantity,
     0,
   );
-  const expectedMinor = subtotalMinor - discount;
+  const originalSubtotalMinor = items.reduce(
+    (sum, item) => sum + toMinorUnits(item.unitPrice, currency) * item.quantity,
+    0,
+  );
+  // Proteção contra regressões de moedas com precisão não usual.
+  const expectedMinor = originalSubtotalMinor - discount;
   if (chargedMinor !== expectedMinor) throw new Error("O desconto não fechou com o total do pedido.");
   return result;
 }

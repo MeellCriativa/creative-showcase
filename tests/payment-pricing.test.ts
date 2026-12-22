@@ -159,6 +159,10 @@ test("checkout valida o ID da opção de preço no catálogo oficial", () => {
   assert.equal(annual.ok, true);
   assert.equal(annual.ok && annual.unitPrice, 100);
   assert.equal(annual.ok && annual.canonicalVariation, "Valor: Anual");
+  assert.equal(annual.ok && annual.priceOptionId, "annual-id");
+
+  const annualByLegacyLabel = resolveUnitPrice(p, "Valor: Anual");
+  assert.equal(annualByLegacyLabel.ok && annualByLegacyLabel.priceOptionId, "annual-id");
 
   const invalid = resolveUnitPrice(p, null, "forged-id");
   assert.equal(invalid.ok, false);
@@ -175,6 +179,7 @@ test("checkout valida o ID da opção de preço no catálogo oficial", () => {
   );
   assert.equal(cart.ok, true);
   assert.equal(cart.ok && cart.subtotal, 150);
+  assert.equal(cart.ok && cart.items[0]?.price_option_id, "lifetime-id");
 
   const forgedCart = priceCart(
     [p],

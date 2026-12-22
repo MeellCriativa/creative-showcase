@@ -1783,6 +1783,7 @@ export type Database = {
           coupon_active: boolean
           coupon_code: string | null
           coupon_discount_percent: number | null
+          coupon_price_option_id: string | null
           checkout_desktop_config: Json
           checkout_enabled: boolean
           checkout_link_overrides: Json
@@ -1824,6 +1825,7 @@ export type Database = {
           coupon_active?: boolean
           coupon_code?: string | null
           coupon_discount_percent?: number | null
+          coupon_price_option_id?: string | null
           checkout_desktop_config?: Json
           checkout_enabled?: boolean
           checkout_link_overrides?: Json
@@ -1865,6 +1867,7 @@ export type Database = {
           coupon_active?: boolean
           coupon_code?: string | null
           coupon_discount_percent?: number | null
+          coupon_price_option_id?: string | null
           checkout_desktop_config?: Json
           checkout_enabled?: boolean
           checkout_link_overrides?: Json

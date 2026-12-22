@@ -137,6 +137,10 @@ export const products = defineNamespace({
       couponHint: "O cliente informa este código no checkout; o desconto vale somente para este produto.",
       couponCodePlaceholder: "Código do cupom",
       couponPercentPlaceholder: "Desconto",
+      couponScopeLabel: "Aplicar cupom a",
+      couponScopeAll: "Todos os planos e opções",
+      couponScopeHint:
+        "Escolha um plano específico, como Anual ou Vitalício, ou deixe em Todos para aplicar o cupom a todas as opções.",
       couponInvalid: "Informe um código válido e um desconto entre 1% e 90%.",
       couponBadge: "Cupom {{code}} · {{percent}}% OFF",
       priceOptionsTitle: "Valores do produto ({{currency}})",
@@ -312,6 +316,10 @@ export const products = defineNamespace({
       couponHint: "Customers enter this code at checkout; the discount applies only to this product.",
       couponCodePlaceholder: "Coupon code",
       couponPercentPlaceholder: "Discount",
+      couponScopeLabel: "Apply coupon to",
+      couponScopeAll: "All plans and options",
+      couponScopeHint:
+        "Choose a specific plan, such as Annual or Lifetime, or leave All to apply the coupon to every option.",
       couponInvalid: "Enter a valid code and a discount between 1% and 90%.",
       couponBadge: "Coupon {{code}} · {{percent}}% OFF",
       priceOptionsTitle: "Product prices ({{currency}})",
@@ -486,6 +494,10 @@ export const products = defineNamespace({
       couponHint: "El cliente introduce este código al pagar; el descuento solo se aplica a este producto.",
       couponCodePlaceholder: "Código del cupón",
       couponPercentPlaceholder: "Descuento",
+      couponScopeLabel: "Aplicar cupón a",
+      couponScopeAll: "Todos los planes y opciones",
+      couponScopeHint:
+        "Elige un plan específico, como Anual o Vitalicio, o deja Todos para aplicar el cupón a todas las opciones.",
       couponInvalid: "Introduce un código válido y un descuento entre 1% y 90%.",
       couponBadge: "Cupón {{code}} · {{percent}}% OFF",
       priceOptionsTitle: "Precios del producto ({{currency}})",

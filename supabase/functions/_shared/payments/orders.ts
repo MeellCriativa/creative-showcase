@@ -68,7 +68,15 @@ const AFFILIATE_CLICK_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 type CouponQuote =
-  | { ok: true; id: string; code: string; percent: number | null; discountMinor: number; discount: number }
+  | {
+      ok: true;
+      id: string;
+      code: string;
+      percent: number | null;
+      discountMinor: number;
+      discount: number;
+      eligibleItemIndexes: number[];
+    }
   | { ok: false; status: number; code: string; error: string };
 
 function normalizeCouponCode(value: unknown): string {
@@ -83,7 +91,15 @@ async function couponQuote(
 ): Promise<CouponQuote> {
   const code = normalizeCouponCode(rawCode);
   if (!code) {
-    return { ok: true, id: "", code: "", percent: 0, discountMinor: 0, discount: 0 };
+    return {
+      ok: true,
+      id: "",
+      code: "",
+      percent: 0,
+      discountMinor: 0,
+      discount: 0,
+      eligibleItemIndexes: [],
+    };
   }
   const quote = quoteProductCoupon(products, items, code, currency);
   if (!quote.ok) {
@@ -99,6 +115,7 @@ async function couponQuote(
     percent: quote.percent,
     discountMinor,
     discount: fromMinorUnits(discountMinor, currency),
+    eligibleItemIndexes: quote.eligibleItemIndexes,
   };
 }
 
@@ -126,7 +143,7 @@ export async function previewCoupon(input: {
   }
   const { data: products, error } = await admin
     .from("products")
-    .select("id, catalog_id, name, price, sale_price, price_options, variations, available, product_type, weight_grams, length_cm, width_cm, height_cm, images, coupon_active, coupon_code, coupon_discount_percent")
+    .select("id, catalog_id, name, price, sale_price, price_options, variations, available, product_type, weight_grams, length_cm, width_cm, height_cm, images, coupon_active, coupon_code, coupon_discount_percent, coupon_price_option_id")
     .eq("catalog_id", input.catalogId)
     .in("id", Array.from(new Set(ids)));
   if (error) {
@@ -272,7 +289,7 @@ export async function createSecureOrder(input: SecureOrderInput): Promise<Secure
 
   const { data: productsData, error: productsError } = await admin
     .from("products")
-    .select("id, catalog_id, name, price, sale_price, price_options, variations, available, product_type, weight_grams, length_cm, width_cm, height_cm, images, coupon_active, coupon_code, coupon_discount_percent")
+    .select("id, catalog_id, name, price, sale_price, price_options, variations, available, product_type, weight_grams, length_cm, width_cm, height_cm, images, coupon_active, coupon_code, coupon_discount_percent, coupon_price_option_id")
     .eq("catalog_id", catalog.id)
     .in("id", Array.from(new Set(requestedIds)));
   if (productsError) {
@@ -435,7 +452,10 @@ export async function createSecureOrder(input: SecureOrderInput): Promise<Secure
     customer_name: customerName,
     customer_phone: customerPhone,
     customer_email: customerEmail || null,
-    items: priced.items,
+    items: priced.items.map((item, index) => ({
+      ...item,
+      coupon_eligible: coupon.eligibleItemIndexes.includes(index),
+    })),
     note: cleanText(input.note, MAX_NOTE),
     subtotal: totals.subtotal,
     coupon_id: coupon.id || null,
