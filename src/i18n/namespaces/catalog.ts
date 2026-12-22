@@ -75,6 +75,10 @@ export const catalog = defineNamespace({
       next: "Próximo banner",
       goTo: "Banner {{index}}",
     },
+    highlights: {
+      title: "Destaques",
+      viewProduct: "Ver produto: {{product}}",
+    },
     paymentMethods: {
       title: "Formas de pagamento",
       pix: "Pix",
@@ -359,6 +363,10 @@ export const catalog = defineNamespace({
       next: "Next banner",
       goTo: "Banner {{index}}",
     },
+    highlights: {
+      title: "Highlights",
+      viewProduct: "View product: {{product}}",
+    },
     paymentMethods: {
       title: "Payment methods",
       pix: "Pix",
@@ -638,6 +646,10 @@ export const catalog = defineNamespace({
       previous: "Banner anterior",
       next: "Banner siguiente",
       goTo: "Banner {{index}}",
+    },
+    highlights: {
+      title: "Destacados",
+      viewProduct: "Ver producto: {{product}}",
     },
     paymentMethods: {
       title: "Formas de pago",

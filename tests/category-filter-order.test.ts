@@ -4,6 +4,7 @@ import test from "node:test";
 
 import {
   BUILT_IN_CATEGORY_FILTERS,
+  getCatalogInitialFilter,
   normalizeCategoryFilterOrder,
 } from "../src/lib/categoryFilterOrder.ts";
 
@@ -39,6 +40,12 @@ test("ordem salva pode intercalar filtros fixos e categorias e ignora entradas i
     ),
     ["meell-programas", "bestsellers", "all", "new", "sales", "papelaria"],
   );
+});
+
+test("vitrine inicia no primeiro filtro da ordem salva, mantendo 'Todos' como padrão legado", () => {
+  assert.equal(getCatalogInitialFilter(["papelaria", "all", "new"], ["papelaria"]), "papelaria");
+  assert.equal(getCatalogInitialFilter(["new", "all"], ["papelaria"]), "new");
+  assert.equal(getCatalogInitialFilter(null, ["papelaria"]), "all");
 });
 
 test("migration publica a preferência de ordem sem remover colunas públicas existentes", () => {

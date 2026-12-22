@@ -11,10 +11,7 @@ const BUILT_IN_FILTER_IDS = BUILT_IN_CATEGORY_FILTERS.map((filter) => filter.id)
  * Keeps saved order valid as categories are added or removed, while preserving
  * the familiar default order for existing catalogs without a saved preference.
  */
-export function normalizeCategoryFilterOrder(
-  savedOrder: unknown,
-  categoryIds: string[],
-): string[] {
+export function normalizeCategoryFilterOrder(savedOrder: unknown, categoryIds: string[]): string[] {
   const validIds = new Set([...BUILT_IN_FILTER_IDS, ...categoryIds]);
   const ordered: string[] = [];
   const seen = new Set<string>();
@@ -34,4 +31,8 @@ export function normalizeCategoryFilterOrder(
   }
 
   return ordered;
+}
+
+export function getCatalogInitialFilter(savedOrder: unknown, categoryIds: string[]): string {
+  return normalizeCategoryFilterOrder(savedOrder, categoryIds)[0] ?? "all";
 }

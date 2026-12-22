@@ -5,6 +5,7 @@ import {
   Check,
   ChevronLeft,
   Copy,
+  Heart,
   LayoutGrid,
   Loader2,
   MessageCircle,
@@ -22,6 +23,10 @@ import { CurrencyPicker } from "@/components/CurrencyPicker";
 import { DraggableWhatsappButton } from "@/components/DraggableWhatsappButton";
 import { InventoryStatusBadge } from "@/components/InventoryStatusBadge";
 import { PublicLegalFooter } from "@/components/PublicLegalFooter";
+import {
+  StorefrontHighlightViewer,
+  StorefrontHighlightsStrip,
+} from "@/components/StorefrontHighlights";
 import { writeToClipboard } from "@/lib/clipboard";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -48,6 +53,7 @@ import {
   type Banner,
   normalizeVariationGroups,
   type Catalog,
+  type CatalogHighlight,
   type Category,
   type Product,
   type ShippingQuote,
@@ -63,6 +69,7 @@ import {
 } from "@/lib/currency";
 import {
   BUILT_IN_CATEGORY_FILTERS,
+  getCatalogInitialFilter,
   normalizeCategoryFilterOrder,
 } from "@/lib/categoryFilterOrder";
 import {
@@ -541,15 +548,19 @@ function PublicCatalog() {
   useEffect(() => {
     tRef.current = t;
   }, [t]);
-  const [filter, setFilter] = useState<string>("all");
+  const [filterSelection, setFilterSelection] = useState<{
+    catalogId: string;
+    filterId: string;
+  } | null>(null);
   const [selected, setSelected] = useState<Product | null>(null);
+  const [activeHighlightIndex, setActiveHighlightIndex] = useState<number | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartBump, setCartBump] = useState(0);
   // Quem volta do checkout não deve ver a capa de boas-vindas de novo.
-  const [entered, setEntered] = useState(() => {
-    if (typeof window === "undefined") return false;
-    return new URLSearchParams(window.location.search).get("payment") === "return";
+  const [entryOverride, setEntryOverride] = useState<boolean | null>(() => {
+    if (typeof window === "undefined") return null;
+    return new URLSearchParams(window.location.search).get("payment") === "return" ? true : null;
   });
   const [paymentReturn, setPaymentReturn] = useState<PaymentReturnState | null>(null);
   /** Contador de 5 minutos do Mercado Pago, persistido no sessionStorage. */
@@ -635,12 +646,22 @@ function PublicCatalog() {
         { data: products },
         { data: banners },
         inventoryResult,
+        highlightsResult,
       ] = await Promise.all([
         supabase.from("categories").select("*").eq("catalog_id", catalogId).order("position"),
         fetchProducts(),
         supabase.from("banners").select("*").eq("catalog_id", catalogId).order("position"),
         supabase.rpc("get_public_product_inventory", { p_catalog_id: catalogId }),
+        supabase
+          .from("catalog_highlights")
+          .select("id,catalog_id,title,image_url,product_id,position,is_active,created_at")
+          .eq("catalog_id", catalogId)
+          .eq("is_active", true)
+          .order("position"),
       ]);
+      if (highlightsResult.error) {
+        console.warn("[catalog] destaques públicos indisponíveis:", highlightsResult.error.message);
+      }
       if (inventoryResult.error) {
         console.warn("[catalog] estoque público indisponível:", inventoryResult.error.message);
       }
@@ -658,6 +679,7 @@ function PublicCatalog() {
           inventory: inventoryByProduct.get(product.id) ?? null,
         })),
         banners: (banners ?? []) as Banner[],
+        highlights: (highlightsResult.data ?? []) as CatalogHighlight[],
       };
     },
     retry: 1,
@@ -665,6 +687,24 @@ function PublicCatalog() {
   });
 
   const catalog = data?.catalog;
+  const entered =
+    entryOverride ?? (catalog?.storefront_start_page === "products");
+  const setEntered = setEntryOverride;
+  const categoryFilterOrder = useMemo(
+    () =>
+      normalizeCategoryFilterOrder(
+        data?.catalog.category_filter_order,
+        (data?.categories ?? []).map((category) => category.id),
+      ),
+    [data],
+  );
+  const filter =
+    data && filterSelection?.catalogId === data.catalog.id
+      ? filterSelection.filterId
+      : getCatalogInitialFilter(
+          data?.catalog.category_filter_order,
+          (data?.categories ?? []).map((category) => category.id),
+        );
 
   /** Moeda da loja (lojas antigas = BRL): usada em cálculos, pedidos e cobrança. */
   const currency = resolveStoreCurrency(catalog?.currency);
@@ -1547,7 +1587,7 @@ function PublicCatalog() {
     );
   }
 
-  const { catalog: loadedCatalog, categories, banners } = data;
+  const { catalog: loadedCatalog, categories, banners, highlights } = data;
   const logoSizeClass = LOGO_SIZES[loadedCatalog.logo_size ?? "medio"] ?? "size-16";
   const logoJustify =
     loadedCatalog.logo_position === "esquerda"
@@ -1564,10 +1604,6 @@ function PublicCatalog() {
     (product) =>
       canPurchaseProduct(product) &&
       activeCouponPercent(product, product.coupon_price_option_id ?? null) !== null,
-  );
-  const categoryFilterOrder = normalizeCategoryFilterOrder(
-    loadedCatalog.category_filter_order,
-    categories.map((category) => category.id),
   );
   const isOwner = user && user.id === loadedCatalog.user_id;
   /** Link aberto pelo painel ("Editar posição do WhatsApp"). */
@@ -1610,6 +1646,11 @@ function PublicCatalog() {
       onNewOrder={() => setCartOpen(true)}
     />
   ) : null;
+  const activeHighlight =
+    activeHighlightIndex === null ? null : (highlights[activeHighlightIndex] ?? null);
+  const activeHighlightProduct = activeHighlight?.product_id
+    ? (data.products.find((product) => product.id === activeHighlight.product_id) ?? null)
+    : null;
 
   if (!entered) {
     return (
@@ -1631,6 +1672,17 @@ function PublicCatalog() {
   return (
     <div className="app-shell" style={{ ...theme, backgroundColor: bgColor }}>
       {pixReminderCard}
+      {activeHighlight && (
+        <StorefrontHighlightViewer
+          highlight={activeHighlight}
+          product={activeHighlightProduct}
+          onClose={() => setActiveHighlightIndex(null)}
+          onOpenProduct={() => {
+            setActiveHighlightIndex(null);
+            if (activeHighlightProduct) setSelected(activeHighlightProduct);
+          }}
+        />
+      )}
       {/* Seletor de idioma: barra fixa no topo direito, sobre a capa e sem
           bloquear cliques (o wrapper não captura eventos). */}
       <div className="pointer-events-none fixed inset-x-0 top-0 z-40 flex justify-end px-4 pt-3">
@@ -1809,11 +1861,20 @@ function PublicCatalog() {
         />
       )}
 
+      {!directCheckoutActive && !directCheckoutError && (
+        <StorefrontHighlightsStrip
+          highlights={highlights}
+          primary={primary}
+          onOpen={setActiveHighlightIndex}
+        />
+      )}
+
       {!directCheckoutActive && !directCheckoutError && couponProducts.length > 0 && (
         <section className="mx-5 mt-4 rounded-2xl border border-pink-100 bg-gradient-to-br from-pink-50/80 via-white to-rose-50/60 p-4 shadow-none dark:border-pink-900/60 dark:from-pink-950/20 dark:via-card dark:to-rose-950/20">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h2 className="text-base font-semibold text-pink-800 dark:text-pink-200">
+              <h2 className="inline-flex items-center gap-1.5 rounded-full border border-pink-100 bg-pink-50/80 px-2 py-1 text-[11px] font-medium text-pink-600 dark:border-pink-900/60 dark:bg-pink-950/30 dark:text-pink-300">
+                <Heart className="size-3 fill-pink-300 stroke-pink-500" aria-hidden="true" />
                 {t("catalog.coupons.title")}
               </h2>
               <p className="mt-1 text-xs text-muted-foreground">
@@ -1885,7 +1946,7 @@ function PublicCatalog() {
           return (
             <button
               key={id}
-              onClick={() => setFilter(id)}
+              onClick={() => setFilterSelection({ catalogId: loadedCatalog.id, filterId: id })}
               className="shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition"
               style={
                 active

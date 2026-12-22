@@ -69,6 +69,8 @@ export type Catalog = {
   whatsapp_button_position_y?: number | null;
   /** Ordem dos filtros fixos e categorias na navegação pública. */
   category_filter_order?: string[] | null;
+  /** Tela inicial do link público da loja. */
+  storefront_start_page?: "welcome" | "products" | null;
   banner_enabled: boolean;
   banner_autoplay: boolean;
   banner_interval: number;
@@ -200,6 +202,17 @@ export type Banner = {
   position: number;
   object_position?: string;
   device?: "desktop" | "mobile";
+};
+
+export type CatalogHighlight = {
+  id: string;
+  catalog_id: string;
+  title: string;
+  image_url: string;
+  product_id: string | null;
+  position: number;
+  is_active: boolean;
+  created_at: string;
 };
 
 export type Order = {

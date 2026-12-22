@@ -148,6 +148,54 @@ export type Database = {
           },
         ]
       }
+      catalog_highlights: {
+        Row: {
+          catalog_id: string
+          created_at: string
+          id: string
+          image_url: string
+          is_active: boolean
+          position: number
+          product_id: string | null
+          title: string
+        }
+        Insert: {
+          catalog_id: string
+          created_at?: string
+          id?: string
+          image_url: string
+          is_active?: boolean
+          position?: number
+          product_id?: string | null
+          title: string
+        }
+        Update: {
+          catalog_id?: string
+          created_at?: string
+          id?: string
+          image_url?: string
+          is_active?: boolean
+          position?: number
+          product_id?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "catalog_highlights_catalog_id_fkey"
+            columns: ["catalog_id"]
+            isOneToOne: false
+            referencedRelation: "catalogs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "catalog_highlights_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       catalog_visits: {
         Row: {
           catalog_id: string
@@ -191,6 +239,7 @@ export type Database = {
           banner_interval: number
           cart_style: string
           category_filter_order: Json | null
+          storefront_start_page: string
           cover_url: string | null
           created_at: string
           currency: string
@@ -241,6 +290,7 @@ export type Database = {
           banner_interval?: number
           cart_style?: string
           category_filter_order?: Json | null
+          storefront_start_page?: string
           cover_url?: string | null
           created_at?: string
           currency?: string
@@ -291,6 +341,7 @@ export type Database = {
           banner_interval?: number
           cart_style?: string
           category_filter_order?: Json | null
+          storefront_start_page?: string
           cover_url?: string | null
           created_at?: string
           currency?: string
@@ -2060,6 +2111,7 @@ export type Database = {
           banner_interval: number | null
           cart_style: string | null
           category_filter_order: Json | null
+          storefront_start_page: string | null
           cover_url: string | null
           created_at: string | null
           currency: string | null
@@ -2097,6 +2149,7 @@ export type Database = {
           banner_interval?: number | null
           cart_style?: string | null
           category_filter_order?: Json | null
+          storefront_start_page?: string | null
           cover_url?: string | null
           created_at?: string | null
           currency?: string | null
@@ -2134,6 +2187,7 @@ export type Database = {
           banner_interval?: number | null
           cart_style?: string | null
           category_filter_order?: Json | null
+          storefront_start_page?: string | null
           cover_url?: string | null
           created_at?: string | null
           currency?: string | null

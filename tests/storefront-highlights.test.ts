@@ -1,0 +1,53 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+
+const migration = readFileSync(
+  new URL(
+    "../supabase/migrations/20261222150000_storefront_entry_and_highlights.sql",
+    import.meta.url,
+  ),
+  "utf8",
+);
+const customizePage = readFileSync(
+  new URL("../src/routes/painel.personalizar.tsx", import.meta.url),
+  "utf8",
+);
+const catalogPage = readFileSync(new URL("../src/routes/c.$slug.tsx", import.meta.url), "utf8");
+const highlightsComponent = readFileSync(
+  new URL("../src/components/StorefrontHighlights.tsx", import.meta.url),
+  "utf8",
+);
+
+test("migration defaults to the welcome page and validates the configured storefront entry", () => {
+  assert.match(
+    migration,
+    /ADD COLUMN IF NOT EXISTS storefront_start_page text NOT NULL DEFAULT 'welcome'/,
+  );
+  assert.match(migration, /CHECK \(storefront_start_page IN \('welcome', 'products'\)\)/);
+  assert.match(migration, /storefront_start_page\s+FROM public\.catalogs/i);
+});
+
+test("highlights table enforces ownership and same-store product links", () => {
+  assert.match(migration, /CREATE TABLE IF NOT EXISTS public\.catalog_highlights/);
+  assert.match(migration, /catalog_highlights_owner_insert/);
+  assert.match(migration, /catalog_highlights_owner_update/);
+  assert.match(migration, /catalog_highlights_owner_delete/);
+  assert.match(migration, /p\.catalog_id = catalog_highlights\.catalog_id/);
+  assert.match(migration, /CREATE POLICY catalog_highlights_public_read/);
+});
+
+test("Personalizar persists the start page and offers highlights management", () => {
+  assert.match(customizePage, /storefront_start_page:\s*storefrontStartPage/);
+  assert.match(customizePage, /customize\.fields\.storefrontStartPage/);
+  assert.match(customizePage, /<StorefrontHighlightsManager/);
+});
+
+test("public catalog opens at the configured page and renders tappable photo highlights", () => {
+  assert.match(catalogPage, /catalog\?\.storefront_start_page === "products"/);
+  assert.match(catalogPage, /StorefrontHighlightsStrip/);
+  assert.match(catalogPage, /StorefrontHighlightViewer/);
+  assert.match(highlightsComponent, /getUserMedia/);
+  assert.match(highlightsComponent, /capture="environment"/);
+  assert.match(highlightsComponent, /customize\.highlights\.choosePhoto/);
+});

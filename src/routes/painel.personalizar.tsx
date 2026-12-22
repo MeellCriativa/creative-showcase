@@ -15,6 +15,7 @@ import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { ImageUploader } from "@/components/ImageUploader";
+import { StorefrontHighlightsManager } from "@/components/StorefrontHighlights";
 import { CurrencyPicker } from "@/components/CurrencyPicker";
 import { CartIcon, CART_STYLES } from "@/components/CartIcons";
 import { EyedropperColorInput } from "@/components/EyedropperColorInput";
@@ -128,6 +129,7 @@ function PersonalizarPage() {
   const [ownerBio, setOwnerBio] = useState("");
   const [ownerHours, setOwnerHours] = useState("");
   const [currency, setCurrency] = useState("BRL");
+  const [storefrontStartPage, setStorefrontStartPage] = useState<"welcome" | "products">("welcome");
 
   useEffect(() => {
     if (!catalog) return;
@@ -163,6 +165,7 @@ function PersonalizarPage() {
     setOwnerBio(catalog.owner_bio ?? "");
     setOwnerHours(catalog.owner_hours ?? "");
     setCurrency(resolveStoreCurrency(catalog.currency));
+    setStorefrontStartPage(catalog.storefront_start_page === "products" ? "products" : "welcome");
 
     (async () => {
       const { data } = await supabase
@@ -261,6 +264,7 @@ function PersonalizarPage() {
       owner_bio: ownerBio.trim() || null,
       owner_hours: ownerHours.trim() || null,
       currency: resolveStoreCurrency(currency),
+      storefront_start_page: storefrontStartPage,
     };
 
     const { error: catalogError } = await supabase
@@ -456,6 +460,39 @@ function PersonalizarPage() {
 
       <Field label={t("customize.fields.slug")} hint={`/c/${slugify(slug) || catalog.slug}`}>
         <input value={slug} onChange={(e) => setSlug(e.target.value)} className="input-base" />
+      </Field>
+
+      <Field
+        label={t("customize.fields.storefrontStartPage")}
+        hint={t("customize.hints.storefrontStartPage")}
+      >
+        <div className="grid gap-2 sm:grid-cols-2">
+          {(
+            [
+              { value: "welcome", label: t("customize.startPage.welcome") },
+              { value: "products", label: t("customize.startPage.products") },
+            ] as const
+          ).map((option) => (
+            <label
+              key={option.value}
+              className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors ${
+                storefrontStartPage === option.value
+                  ? "border-primary bg-primary/5"
+                  : "border-border"
+              }`}
+            >
+              <input
+                type="radio"
+                name="storefront-start-page"
+                value={option.value}
+                checked={storefrontStartPage === option.value}
+                onChange={() => setStorefrontStartPage(option.value)}
+                className="mt-0.5 size-4 accent-primary"
+              />
+              <span className="text-sm font-medium text-foreground">{option.label}</span>
+            </label>
+          ))}
+        </div>
       </Field>
 
       <Field label={t("customize.fields.whatsapp")} hint={t("customize.hints.whatsapp")}>
@@ -885,6 +922,8 @@ function PersonalizarPage() {
           </div>
         )}
       </Field>
+
+      <StorefrontHighlightsManager catalogId={catalog.id} userId={user.id} />
 
       {/* ── Descrição da Loja ── */}
       <Field
