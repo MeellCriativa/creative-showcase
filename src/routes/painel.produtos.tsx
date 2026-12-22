@@ -61,6 +61,9 @@ type Draft = {
   description: string;
   price: string;
   sale_price: string;
+  coupon_active: boolean;
+  coupon_code: string;
+  coupon_discount_percent: string;
   price_options: PriceOption[];
   coupon_active: boolean;
   coupon_code: string;
@@ -102,6 +105,9 @@ const emptyDraft: Draft = {
   description: "",
   price: "",
   sale_price: "",
+  coupon_active: false,
+  coupon_code: "",
+  coupon_discount_percent: "",
   price_options: [],
   coupon_active: false,
   coupon_code: "",
@@ -205,6 +211,10 @@ function ProdutosPage() {
       description: product.description ?? "",
       price: String(product.price),
       sale_price: product.sale_price != null ? String(product.sale_price) : "",
+      coupon_active: product.coupon_active ?? false,
+      coupon_code: product.coupon_code ?? "",
+      coupon_discount_percent:
+        product.coupon_discount_percent != null ? String(product.coupon_discount_percent) : "",
       price_options: product.price_options ?? [],
       coupon_active: (product as any).coupon_active ?? false,
       coupon_code: (product as any).coupon_code ?? "",
@@ -350,6 +360,14 @@ function ProdutosPage() {
                     ) : (
                       ""
                     )}
+                  </span>
+                )}
+                {product.coupon_active && product.coupon_code && product.coupon_discount_percent && (
+                  <span className="mt-1 inline-block rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-bold text-rose-700 dark:bg-rose-950 dark:text-rose-200">
+                    {t("products.editor.couponBadge", {
+                      percent: product.coupon_discount_percent,
+                      code: product.coupon_code,
+                    })}
                   </span>
                 )}
                 {product.checkout_enabled && (
@@ -619,6 +637,18 @@ function ProductEditor({
         return { ...o, price: Number.isNaN(price) ? 0 : price };
       })
       .filter((o) => o.label.trim() && o.price > 0);
+    const couponCode = draft.coupon_code.trim().toUpperCase();
+    const couponPercentText = draft.coupon_discount_percent.trim();
+    const couponPercent = couponPercentText ? Number(couponPercentText) : null;
+    if (
+      (couponCode && !/^[A-Z0-9_-]{3,32}$/.test(couponCode)) ||
+      (couponPercentText &&
+        (!Number.isInteger(couponPercent) || Number(couponPercent) < 1 || Number(couponPercent) > 90)) ||
+      (draft.coupon_active && (!couponCode || couponPercent == null))
+    ) {
+      toast.error(t("products.editor.couponInvalid"));
+      return;
+    }
     const savedOptionIds = new Set(savedPriceOptions.map((option) => option.id));
     const checkoutLinkOverrides = Object.fromEntries(
       Object.entries(draft.checkout_link_overrides).filter(([key]) => {
@@ -638,6 +668,9 @@ function ProductEditor({
         description: draft.description.trim() || null,
         price: Number(draft.price.replace(",", ".")) || 0,
         sale_price: draft.sale_price ? Number(draft.sale_price.replace(",", ".")) : null,
+        coupon_active: draft.coupon_active,
+        coupon_code: couponCode || null,
+        coupon_discount_percent: couponPercent,
         price_options: savedPriceOptions,
         category_id: draft.category_id || null,
         images: draft.images,
@@ -805,6 +838,51 @@ function ProductEditor({
               onChange={(e) => set("sale_price", e.target.value)}
               className="input-base"
             />
+          </div>
+
+          <div className="rounded-2xl border border-rose-200 bg-rose-50/60 p-4 dark:border-rose-900 dark:bg-rose-950/30">
+            <label className="flex items-start gap-3">
+              <input
+                type="checkbox"
+                checked={draft.coupon_active}
+                onChange={(event) => set("coupon_active", event.target.checked)}
+                className="mt-1 size-4 accent-primary"
+              />
+              <span>
+                <span className="block text-sm font-semibold text-foreground">
+                  {t("products.editor.couponTitle")}
+                </span>
+                <span className="mt-1 block text-xs text-muted-foreground">
+                  {t("products.editor.couponHint")}
+                </span>
+              </span>
+            </label>
+            <div className="mt-3 grid grid-cols-[minmax(0,1fr)_6rem] gap-2">
+              <input
+                value={draft.coupon_code}
+                onChange={(event) =>
+                  set("coupon_code", event.target.value.toUpperCase().replace(/\s/g, ""))
+                }
+                autoComplete="off"
+                maxLength={32}
+                placeholder={t("products.editor.couponCodePlaceholder")}
+                className="input-base min-w-0"
+              />
+              <div className="relative">
+                <input
+                  inputMode="numeric"
+                  value={draft.coupon_discount_percent}
+                  onChange={(event) =>
+                  set("coupon_discount_percent", event.target.value.replace(/\D/g, "").slice(0, 3))
+                  }
+                  placeholder={t("products.editor.couponPercentPlaceholder")}
+                  className="input-base pr-7"
+                />
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+                  %
+                </span>
+              </div>
+            </div>
           </div>
 
           <div className="rounded-2xl border border-border p-4">

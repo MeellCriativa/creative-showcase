@@ -39,6 +39,9 @@ export type OfficialProduct = {
   width_cm?: number | string | null;
   height_cm?: number | string | null;
   images?: string[] | null;
+  coupon_active?: boolean | null;
+  coupon_code?: string | null;
+  coupon_discount_percent?: number | string | null;
 };
 
 export type CartItemInput = {
@@ -64,6 +67,15 @@ export type PricedItem = {
   width_cm: number | null;
   height_cm: number | null;
 };
+
+export type ProductCouponQuote =
+  | {
+      ok: true;
+      code: string;
+      percent: number | null;
+      discountMinor: number;
+    }
+  | { ok: false; code: "invalid_coupon" };
 
 export type PricingResult =
   | {
@@ -460,6 +472,50 @@ export function percentageDiscountMinor(subtotalMinor: number, percent: number):
   // desconto de até 90% em pedido totalmente gratuito.
   const maximumDiscount = Math.max(0, subtotal - 1);
   return Math.min(maximumDiscount, Math.round((subtotal * safePercent) / 100));
+}
+
+/**
+ * A coupon belongs to a product. Only matching, active products receive the
+ * discount; prices and eligibility are read from the server-side product rows.
+ */
+export function quoteProductCoupon(
+  products: OfficialProduct[],
+  items: PricedItem[],
+  rawCode: string,
+  currency: string,
+): ProductCouponQuote {
+  const code = String(rawCode ?? "").trim().toUpperCase();
+  if (!/^[A-Z0-9_-]{3,32}$/.test(code)) return { ok: false, code: "invalid_coupon" };
+
+  const productsById = new Map(products.map((product) => [product.id, product]));
+  let discountMinor = 0;
+  const percentages = new Set<number>();
+  let eligibleItems = 0;
+
+  for (const item of items) {
+    const product = productsById.get(item.product_id);
+    if (
+      !product?.coupon_active ||
+      String(product.coupon_code ?? "").trim().toUpperCase() !== code
+    ) {
+      continue;
+    }
+    const rawPercent = Number(product.coupon_discount_percent);
+    if (!Number.isInteger(rawPercent) || rawPercent < 1 || rawPercent > 90) continue;
+
+    const lineMinor = toMinorUnits(item.line_total, currency);
+    discountMinor += percentageDiscountMinor(lineMinor, rawPercent);
+    percentages.add(rawPercent);
+    eligibleItems += 1;
+  }
+
+  if (!eligibleItems || discountMinor <= 0) return { ok: false, code: "invalid_coupon" };
+  return {
+    ok: true,
+    code,
+    percent: percentages.size === 1 ? [...percentages][0]! : null,
+    discountMinor,
+  };
 }
 
 /**
