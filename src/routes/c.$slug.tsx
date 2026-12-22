@@ -10,6 +10,7 @@ import {
   MessageCircle,
   Minus,
   Plus,
+  Tag,
   Trash2,
   X,
 } from "lucide-react";
@@ -60,6 +61,10 @@ import {
   resolveStoreCurrency,
   toMinorUnits,
 } from "@/lib/currency";
+import {
+  BUILT_IN_CATEGORY_FILTERS,
+  normalizeCategoryFilterOrder,
+} from "@/lib/categoryFilterOrder";
 import {
   createPixOrder,
   declarePixPaid,
@@ -242,19 +247,6 @@ type CartItem = {
   height_cm?: number | null;
   priceOptionId?: string | null;
 };
-
-/**
- * Filtros fixos da vitrine.
- *
- * `id` é o valor interno usado no estado (não muda com o idioma); `key` é a
- * chave de tradução resolvida no render.
- */
-const FILTERS: { id: string; key: MessageKey }[] = [
-  { id: "all", key: "catalog.filters.all" },
-  { id: "new", key: "catalog.filters.new" },
-  { id: "bestsellers", key: "catalog.filters.bestsellers" },
-  { id: "sales", key: "catalog.filters.sales" },
-];
 
 const AGENDA_CREATOR_SALES_URL = "https://agendacreator.lovable.app/agenda-creator-pro";
 
@@ -1573,6 +1565,10 @@ function PublicCatalog() {
       canPurchaseProduct(product) &&
       activeCouponPercent(product, product.coupon_price_option_id ?? null) !== null,
   );
+  const categoryFilterOrder = normalizeCategoryFilterOrder(
+    loadedCatalog.category_filter_order,
+    categories.map((category) => category.id),
+  );
   const isOwner = user && user.id === loadedCatalog.user_id;
   /** Link aberto pelo painel ("Editar posição do WhatsApp"). */
   const waEditMode =
@@ -1814,17 +1810,17 @@ function PublicCatalog() {
       )}
 
       {!directCheckoutActive && !directCheckoutError && couponProducts.length > 0 && (
-        <section className="mx-5 mt-4 rounded-2xl border border-rose-200 bg-gradient-to-br from-rose-50 to-white p-4 shadow-sm dark:border-rose-900 dark:from-rose-950/50 dark:to-card">
+        <section className="mx-5 mt-4 rounded-2xl border border-pink-100 bg-gradient-to-br from-pink-50/80 via-white to-rose-50/60 p-4 shadow-none dark:border-pink-900/60 dark:from-pink-950/20 dark:via-card dark:to-rose-950/20">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h2 className="text-base font-bold text-rose-800 dark:text-rose-200">
+              <h2 className="text-base font-semibold text-pink-800 dark:text-pink-200">
                 {t("catalog.coupons.title")}
               </h2>
               <p className="mt-1 text-xs text-muted-foreground">
                 {t("catalog.coupons.hint")}
               </p>
             </div>
-            <span className="shrink-0 rounded-full bg-rose-600 px-2.5 py-1 text-xs font-bold text-white">
+            <span className="shrink-0 rounded-full border border-pink-100 bg-white/80 px-2.5 py-1 text-xs font-medium text-pink-700 dark:border-pink-900 dark:bg-pink-950/40 dark:text-pink-200">
               {t("catalog.coupons.count", { count: couponProducts.length })}
             </span>
           </div>
@@ -1837,15 +1833,15 @@ function PublicCatalog() {
               return (
                 <div
                   key={product.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-rose-100 bg-white/80 px-3 py-2 dark:border-rose-900 dark:bg-background/70"
+                  className="flex items-center justify-between gap-3 rounded-xl border border-pink-100/80 bg-white/80 px-3 py-2 dark:border-pink-900/60 dark:bg-background/70"
                 >
                   <div className="min-w-0">
                     <p className="truncate text-xs font-medium text-foreground">{product.name}</p>
                     <div className="mt-1 flex flex-wrap items-center gap-2">
-                      <code className="rounded-md bg-rose-100 px-1.5 py-0.5 text-xs font-bold tracking-wide text-rose-800 dark:bg-rose-950 dark:text-rose-200">
+                      <code className="rounded-md border border-pink-100 bg-pink-50 px-1.5 py-0.5 text-xs font-semibold tracking-wide text-pink-700 dark:border-pink-900 dark:bg-pink-950/50 dark:text-pink-200">
                         {code}
                       </code>
-                      <span className="text-xs font-bold text-rose-700 dark:text-rose-300">
+                      <span className="text-xs font-semibold text-pink-700 dark:text-pink-300">
                         {percent}% OFF
                       </span>
                       {scopeOption && (
@@ -1860,7 +1856,7 @@ function PublicCatalog() {
                     onClick={() => void copyCouponCode(code)}
                     aria-label={t("catalog.coupons.copyCode", { code })}
                     title={t("catalog.coupons.copyCode", { code })}
-                    className="grid size-9 shrink-0 place-items-center rounded-lg border border-rose-200 text-rose-700 dark:border-rose-900 dark:text-rose-200"
+                    className="grid size-9 shrink-0 place-items-center rounded-lg border border-pink-100 text-pink-700 transition hover:bg-pink-50 dark:border-pink-900 dark:text-pink-200 dark:hover:bg-pink-950/50"
                   >
                     <Copy className="size-4" />
                   </button>
@@ -1880,10 +1876,11 @@ function PublicCatalog() {
         hidden={directCheckoutActive || directCheckoutError}
         className="no-scrollbar mt-5 flex gap-2 overflow-x-auto px-5"
       >
-        {[
-          ...FILTERS.map((f) => ({ id: f.id, label: t(f.key) })),
-          ...categories.map((c) => ({ id: c.id, label: c.name })),
-        ].map(({ id, label }) => {
+        {categoryFilterOrder.map((id) => {
+          const builtIn = BUILT_IN_CATEGORY_FILTERS.find((filter) => filter.id === id);
+          const category = categories.find((item) => item.id === id);
+          const label = builtIn ? t(builtIn.key) : category?.name;
+          if (!label) return null;
           const active = filter === id;
           return (
             <button
@@ -1959,13 +1956,16 @@ function PublicCatalog() {
                       className="h-full w-full object-cover"
                     />
                   )}
-                  {couponPercent !== null && (
-                    <span className="absolute left-2 top-2 rounded-full bg-rose-600 px-2.5 py-1 text-[11px] font-extrabold text-white shadow">
-                      {t("catalog.coupons.percentOff", { percent: couponPercent })}
-                    </span>
-                  )}
                 </div>
                 <div className="p-2">
+                  {couponPercent !== null && (
+                    <div className="mb-1 flex justify-end">
+                      <span className="inline-flex items-center gap-1 rounded-md rounded-br-sm border border-pink-200 bg-pink-50 px-1.5 py-0.5 text-[9px] font-semibold text-pink-700 dark:border-pink-900 dark:bg-pink-950/40 dark:text-pink-200">
+                        <Tag className="size-3" />
+                        {t("catalog.coupons.discountTag", { percent: couponPercent })}
+                      </span>
+                    </div>
+                  )}
                   <p className="line-clamp-2 text-xs font-semibold text-foreground">
                     {product.name}
                   </p>
@@ -1980,7 +1980,7 @@ function PublicCatalog() {
                         <span className="mr-1 text-[11px] text-muted-foreground line-through">
                           {priceRange(basePrices)}
                         </span>
-                        <span className="font-bold text-rose-700 dark:text-rose-300">
+                        <span className="rounded-md bg-pink-50 px-1 py-0.5 font-bold text-pink-700 dark:bg-pink-950/40 dark:text-pink-200">
                           {priceRange(discountedPrices)}
                         </span>
                       </>
@@ -2012,7 +2012,7 @@ function PublicCatalog() {
                     )}
                   </p>
                   {couponPercent !== null && (
-                    <p className="mt-1 truncate text-[10px] font-semibold text-rose-700 dark:text-rose-300">
+                    <p className="mt-1 truncate text-[10px] font-medium text-pink-700 dark:text-pink-300">
                       {scopeOption
                         ? t("catalog.coupons.useCodeForOption", {
                             code: String(product.coupon_code).trim().toUpperCase(),
@@ -2621,11 +2621,11 @@ function ProductSheet({
             </div>
           )}
           {productCouponPercent !== null && (
-            <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm dark:border-rose-900 dark:bg-rose-950/40">
-              <p className="font-bold text-rose-800 dark:text-rose-200">
-                {t("catalog.coupons.percentOff", { percent: productCouponPercent })}
+            <div className="mt-3 rounded-xl border border-pink-100 bg-pink-50/70 px-3 py-2 text-sm dark:border-pink-900/60 dark:bg-pink-950/20">
+              <p className="font-semibold text-pink-800 dark:text-pink-200">
+                {t("catalog.coupons.discountTag", { percent: productCouponPercent })}
               </p>
-              <p className="mt-0.5 text-xs text-rose-700 dark:text-rose-300">
+              <p className="mt-0.5 text-xs text-pink-700 dark:text-pink-300">
                 {couponScopeOption
                   ? t("catalog.product.couponCodeHintForOption", {
                       code: String(product.coupon_code).trim().toUpperCase(),
@@ -2642,8 +2642,8 @@ function ProductSheet({
           {productCouponPercent === null &&
             couponAvailablePercent !== null &&
             couponScopeOption && (
-              <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm dark:border-rose-900 dark:bg-rose-950/40">
-                <p className="font-bold text-rose-800 dark:text-rose-200">
+              <div className="mt-3 rounded-xl border border-pink-100 bg-pink-50/70 px-3 py-2 text-sm dark:border-pink-900/60 dark:bg-pink-950/20">
+                <p className="font-semibold text-pink-800 dark:text-pink-200">
                   {t("catalog.product.couponOnlyOption", {
                     percent: couponAvailablePercent,
                     code: String(product.coupon_code).trim().toUpperCase(),
@@ -2652,7 +2652,12 @@ function ProductSheet({
                 </p>
               </div>
             )}
-          <p className="mt-1 text-lg font-bold" style={{ color: primary }}>
+          <p
+            className={`mt-1 text-lg font-bold ${
+              productCouponPercent !== null ? "text-pink-700 dark:text-pink-300" : ""
+            }`}
+            style={productCouponPercent === null ? { color: primary } : undefined}
+          >
             {productCouponPercent !== null ? money(productCouponPrice) : money(price)}
             {productCouponPercent !== null ? (
               <span className="ml-2 text-sm font-normal text-muted-foreground line-through">

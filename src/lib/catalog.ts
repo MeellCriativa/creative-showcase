@@ -67,6 +67,8 @@ export type Catalog = {
   /** Posição do botão de WhatsApp normalizada (0–1) no viewport. */
   whatsapp_button_position_x?: number | null;
   whatsapp_button_position_y?: number | null;
+  /** Ordem dos filtros fixos e categorias na navegação pública. */
+  category_filter_order?: string[] | null;
   banner_enabled: boolean;
   banner_autoplay: boolean;
   banner_interval: number;

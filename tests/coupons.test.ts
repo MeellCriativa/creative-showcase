@@ -265,6 +265,10 @@ test("server validates product coupon fields against official product rows at pr
   assert.match(checkout, /activeCouponPercent\(product, activePriceOption\?\.id \?\? null\)/);
   assert.match(checkout, /catalog\.coupons\.title/);
   assert.match(checkout, /activeCouponPercent\(product, product\.coupon_price_option_id \?\? null\)/);
+  assert.match(checkout, /catalog\.coupons\.discountTag/);
+  assert.match(checkout, /bg-pink-50/);
+  assert.doesNotMatch(checkout, /absolute left-2 top-2 rounded-full bg-rose-600/);
+  assert.match(checkout, /productCouponPrice/);
 });
 
 test("coupon management lives in the product editor instead of a standalone panel page", () => {

@@ -190,6 +190,7 @@ export type Database = {
           banner_indicators: boolean
           banner_interval: number
           cart_style: string
+          category_filter_order: Json | null
           cover_url: string | null
           created_at: string
           currency: string
@@ -239,6 +240,7 @@ export type Database = {
           banner_indicators?: boolean
           banner_interval?: number
           cart_style?: string
+          category_filter_order?: Json | null
           cover_url?: string | null
           created_at?: string
           currency?: string
@@ -288,6 +290,7 @@ export type Database = {
           banner_indicators?: boolean
           banner_interval?: number
           cart_style?: string
+          category_filter_order?: Json | null
           cover_url?: string | null
           created_at?: string
           currency?: string
@@ -2056,6 +2059,7 @@ export type Database = {
           banner_indicators: boolean | null
           banner_interval: number | null
           cart_style: string | null
+          category_filter_order: Json | null
           cover_url: string | null
           created_at: string | null
           currency: string | null
@@ -2092,6 +2096,7 @@ export type Database = {
           banner_indicators?: boolean | null
           banner_interval?: number | null
           cart_style?: string | null
+          category_filter_order?: Json | null
           cover_url?: string | null
           created_at?: string | null
           currency?: string | null
@@ -2128,6 +2133,7 @@ export type Database = {
           banner_indicators?: boolean | null
           banner_interval?: number | null
           cart_style?: string | null
+          category_filter_order?: Json | null
           cover_url?: string | null
           created_at?: string | null
           currency?: string | null
