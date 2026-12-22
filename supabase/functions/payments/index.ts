@@ -544,6 +544,9 @@ async function createPaymentAction(ctx: PublicCtx): Promise<Response> {
         name: String(item.name ?? "Item"),
         quantity: Number(item.quantity ?? 1),
         unitPrice: Number(item.unitPrice ?? 0),
+        ...(typeof item.coupon_eligible === "boolean"
+          ? { coupon_eligible: item.coupon_eligible }
+          : {}),
       }))
     : [{
       name: `Pedido ${order.id.slice(0, 8)}`,
