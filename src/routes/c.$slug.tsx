@@ -1874,7 +1874,7 @@ function PublicCatalog() {
 
       <nav
         hidden={directCheckoutActive || directCheckoutError}
-        className="no-scrollbar mt-5 flex gap-2 overflow-x-auto px-5"
+        className="category-filter-scrollbar mt-5 flex gap-2 overflow-x-auto px-5 pb-2"
       >
         {categoryFilterOrder.map((id) => {
           const builtIn = BUILT_IN_CATEGORY_FILTERS.find((filter) => filter.id === id);

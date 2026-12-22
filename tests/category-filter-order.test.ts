@@ -16,6 +16,7 @@ const categoriesPage = readFileSync(
   "utf8",
 );
 const catalogPage = readFileSync(new URL("../src/routes/c.$slug.tsx", import.meta.url), "utf8");
+const styles = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
 
 test("ordem padrão inclui todos os filtros fixos antes das categorias da loja", () => {
   assert.deepEqual(
@@ -59,4 +60,10 @@ test("painel reordena filtros fixos e categorias numa lista persistida por loja"
 test("vitrine desenha a navegação pela ordem salva no catálogo", () => {
   assert.match(catalogPage, /normalizeCategoryFilterOrder\(/);
   assert.match(catalogPage, /categoryFilterOrder\.map\(\(id\)/);
+});
+
+test("barra horizontal das categorias fica visível em telas desktop", () => {
+  assert.match(catalogPage, /category-filter-scrollbar mt-5 flex gap-2 overflow-x-auto/);
+  assert.match(styles, /@media \(min-width: 768px\)\s*\{[\s\S]*?\.category-filter-scrollbar\s*\{[\s\S]*?scrollbar-width: thin/);
+  assert.match(styles, /\.category-filter-scrollbar::-webkit-scrollbar\s*\{[\s\S]*?display: block;[\s\S]*?height: 6px/);
 });

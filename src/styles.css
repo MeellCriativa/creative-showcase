@@ -162,6 +162,39 @@
   }
 }
 
+.category-filter-scrollbar {
+  scrollbar-width: none;
+}
+
+.category-filter-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .category-filter-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
+  }
+
+  .category-filter-scrollbar::-webkit-scrollbar {
+    display: block;
+    height: 6px;
+  }
+
+  .category-filter-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .category-filter-scrollbar::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background-color: var(--color-border);
+  }
+
+  .category-filter-scrollbar::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-muted-foreground);
+  }
+}
+
 @utility input-base {
   width: 100%;
   border-radius: 1rem;
