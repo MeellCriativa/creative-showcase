@@ -18,18 +18,24 @@ test("banner uploader offers separate camera and gallery inputs", () => {
   assert.match(customize, /cameraAndGallery/);
 });
 
-test("public highlights are titled, visually framed and autoplay when enabled", () => {
+test("public highlights use Instagram-style circles and open autoplaying stories", () => {
   const catalog = read("src/routes/c.$slug.tsx");
   const messages = read("src/i18n/namespaces/catalog.ts");
   const customizeMessages = read("src/i18n/namespaces/customize.ts");
 
   assert.match(catalog, /catalog\.banner\.highlights/);
-  assert.match(catalog, /bg-gradient-to-br from-\[var\(--shop-primary\)\]\/55/);
-  assert.match(catalog, /if \(!autoplay \|\| paused \|\| banners\.length <= 1\) return/);
+  assert.match(catalog, /function InstagramHighlights/);
+  assert.match(catalog, /rounded-full bg-gradient-to-tr from-amber-400 via-pink-500 to-violet-600/);
+  assert.match(catalog, /role="dialog"/);
+  assert.match(catalog, /if \(activeIdx === null \|\| !autoplay\) return/);
   assert.match(catalog, /setInterval\(\(\) => \{/);
+  assert.match(catalog, /activeBanner\.href/);
+  assert.match(catalog, /banners\.map\(\(banner, index\)/);
+  assert.doesNotMatch(catalog, /className="h-48 w-full rounded-/);
   assert.match(catalog, /<WelcomePage\s+catalog=\{loadedCatalog\}\s+banners=/);
-  assert.match(catalog, /banners\.length > 0 && \(\s*<BannerCarousel/s);
+  assert.match(catalog, /banners\.length > 0 && \(\s*<InstagramHighlights/s);
   assert.match(messages, /highlights: "Destaques"/);
+  assert.match(messages, /openStory: "Abrir destaque \{\{index\}\}"/);
   assert.match(customizeMessages, /Adicione fotos da câmera ou da galeria/);
 });
 

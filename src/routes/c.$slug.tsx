@@ -1881,11 +1881,10 @@ function PublicCatalog() {
         !directCheckoutError &&
         loadedCatalog.banner_enabled &&
         banners.length > 0 && (
-        <BannerCarousel
+        <InstagramHighlights
           banners={banners}
           autoplay={loadedCatalog.banner_autoplay ?? true}
           interval={loadedCatalog.banner_interval ?? 4}
-          indicators={loadedCatalog.banner_indicators ?? true}
         />
       )}
 
@@ -2317,191 +2316,206 @@ function PublicCatalog() {
   );
 }
 
-function BannerCarousel({
+function InstagramHighlights({
   banners,
   autoplay,
   interval,
-  indicators,
 }: {
   banners: Banner[];
   autoplay: boolean;
   interval: number;
-  indicators: boolean;
 }) {
   const { t } = useI18n();
-  const ref = useRef<HTMLDivElement>(null);
-  const [paused, setPaused] = useState(false);
-  const [activeIdx, setActiveIdx] = useState(0);
-  const touchRef = useRef<{ x: number; y: number } | null>(null);
-
-  const scrollToIdx = (idx: number, smooth = true) => {
-    const el = ref.current;
-    if (!el) return;
-    const child = el.children[idx] as HTMLElement | undefined;
-    if (!child) return;
-    el.scrollTo({ left: child.offsetLeft, behavior: smooth ? "smooth" : "instant" });
-    setActiveIdx(idx);
-  };
+  const [activeIdx, setActiveIdx] = useState<number | null>(null);
+  const [progress, setProgress] = useState(0);
+  const duration = Math.max(2, interval) * 1000;
+  const activeBanner = activeIdx === null ? null : banners[activeIdx] ?? null;
 
   useEffect(() => {
-    if (!autoplay || paused || banners.length <= 1) return;
-    const ms = Math.max(2, interval) * 1000;
+    if (activeIdx === null || !autoplay) return;
+    let startedAt = Date.now();
     const id = window.setInterval(() => {
-      const next = (activeIdx + 1) % banners.length;
-      scrollToIdx(next);
-    }, ms);
-    return () => clearInterval(id);
-  }, [autoplay, paused, interval, activeIdx, banners.length]);
-
-  function onScroll() {
-    const el = ref.current;
-    if (!el) return;
-    let closest = 0;
-    let minDist = Infinity;
-    for (let i = 0; i < el.children.length; i++) {
-      const child = el.children[i] as HTMLElement;
-      const dist = Math.abs(el.scrollLeft - child.offsetLeft);
-      if (dist < minDist) {
-        minDist = dist;
-        closest = i;
+      const nextProgress = Math.min(100, ((Date.now() - startedAt) / duration) * 100);
+      if (nextProgress >= 100) {
+        startedAt = Date.now();
+        setProgress(0);
+        setActiveIdx((current) =>
+          current === null || current >= banners.length - 1 ? null : current + 1,
+        );
+      } else {
+        setProgress(nextProgress);
       }
-    }
-    setActiveIdx(closest);
+    }, 50);
+    return () => window.clearInterval(id);
+  }, [activeIdx, autoplay, banners.length, duration]);
+
+  useEffect(() => {
+    if (activeIdx === null) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setActiveIdx(null);
+      if (event.key === "ArrowRight") {
+        setActiveIdx((current) =>
+          current === null || current >= banners.length - 1 ? null : current + 1,
+        );
+        setProgress(0);
+      }
+      if (event.key === "ArrowLeft") {
+        setActiveIdx((current) => (current === null ? null : Math.max(0, current - 1)));
+        setProgress(0);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [activeIdx, banners.length]);
+
+  function openStory(index: number) {
+    setProgress(0);
+    setActiveIdx(index);
   }
 
-  function handleTouchStart(e: React.TouchEvent) {
-    touchRef.current = { x: e.touches[0]!.clientX, y: e.touches[0]!.clientY };
-    setPaused(true);
+  function showPrevious() {
+    setProgress(0);
+    setActiveIdx((current) => (current === null ? null : Math.max(0, current - 1)));
   }
 
-  function handleTouchEnd(e: React.TouchEvent) {
-    if (!touchRef.current) {
-      setPaused(false);
-      return;
-    }
-    const dx = e.changedTouches[0]!.clientX - touchRef.current.x;
-    const dy = e.changedTouches[0]!.clientY - touchRef.current.y;
-    touchRef.current = null;
-    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 30) {
-      if (dx < 0 && activeIdx < banners.length - 1) {
-        scrollToIdx(activeIdx + 1);
-      } else if (dx > 0 && activeIdx > 0) {
-        scrollToIdx(activeIdx - 1);
-      } else if (dx < 0 && activeIdx === banners.length - 1) {
-        scrollToIdx(0);
-      } else if (dx > 0 && activeIdx === 0) {
-        scrollToIdx(banners.length - 1);
-      }
-    }
-    setTimeout(() => setPaused(false), 200);
+  function showNext() {
+    setProgress(0);
+    setActiveIdx((current) =>
+      current === null || current >= banners.length - 1 ? null : current + 1,
+    );
   }
 
   if (banners.length === 0) return null;
 
   return (
-    <section
-      aria-labelledby="storefront-highlights-title"
-      className="relative mt-6 px-5"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-    >
-      <div className="mb-3 flex items-center justify-between gap-3">
+    <>
+      <section aria-labelledby="storefront-highlights-title" className="mt-5 px-5">
         <h2
           id="storefront-highlights-title"
-          className="text-lg font-bold tracking-tight text-foreground"
+          className="mb-3 text-base font-bold tracking-tight text-foreground"
           style={{ fontFamily: getFontFamily("moderna") }}
         >
           {t("catalog.banner.highlights")}
         </h2>
-        {banners.length > 1 && autoplay && (
-          <span className="flex items-center gap-1.5 rounded-full border border-[var(--shop-primary)]/20 bg-card/90 px-2.5 py-1 text-[10px] font-semibold text-muted-foreground shadow-sm">
-            <span className="relative flex size-2">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-[var(--shop-primary)] opacity-50" />
-              <span className="relative inline-flex size-2 rounded-full bg-[var(--shop-primary)]" />
-            </span>
-            {t("catalog.banner.auto")}
-          </span>
-        )}
-      </div>
-
-      <div className="rounded-[1.65rem] bg-gradient-to-br from-[var(--shop-primary)]/55 via-[var(--shop-primary)]/15 to-accent p-[2px] shadow-[0_16px_38px_-20px_var(--shop-primary)]">
-        <div className="relative overflow-hidden rounded-[calc(1.65rem-2px)] bg-card p-1">
-          <div
-            ref={ref}
-            onScroll={onScroll}
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}
-            className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto"
-            style={{ scrollSnapStop: "always" }}
-          >
-            {banners.map((b) => (
-              <div key={b.id} className="w-full shrink-0 snap-center px-1.5 first:pl-0 last:pr-0">
-                {b.href ? (
-                  <a href={b.href} target="_blank" rel="noopener noreferrer">
+        <div className="no-scrollbar flex gap-4 overflow-x-auto pb-1">
+          {banners.map((banner, index) => {
+            const label = t("catalog.banner.item", { index: index + 1 });
+            return (
+              <button
+                key={banner.id}
+                type="button"
+                onClick={() => openStory(index)}
+                aria-label={t("catalog.banner.openStory", { index: index + 1 })}
+                className="flex w-[76px] shrink-0 flex-col items-center gap-1.5 text-center"
+              >
+                <span className="rounded-full bg-gradient-to-tr from-amber-400 via-pink-500 to-violet-600 p-[3px] shadow-sm">
+                  <span className="block rounded-full bg-background p-[2px]">
                     <img
-                      src={optimizedImageUrl(b.image_url, IMAGE_WIDTHS.card) ?? b.image_url}
-                      alt={t("catalog.banner.highlights")}
+                      src={optimizedImageUrl(banner.image_url, IMAGE_WIDTHS.thumb) ?? banner.image_url}
+                      alt={label}
                       loading="lazy"
                       decoding="async"
-                      onError={imageFallback(b.image_url)}
-                      className="h-48 w-full rounded-[1.4rem] object-cover sm:h-56"
-                      style={{ objectPosition: b.object_position ?? "center" }}
+                      onError={imageFallback(banner.image_url)}
+                      className="size-[68px] rounded-full object-cover"
+                      style={{ objectPosition: banner.object_position ?? "center" }}
                     />
-                  </a>
-                ) : (
-                  <img
-                    src={optimizedImageUrl(b.image_url, IMAGE_WIDTHS.card) ?? b.image_url}
-                    alt={t("catalog.banner.highlights")}
-                    loading="lazy"
-                    decoding="async"
-                    onError={imageFallback(b.image_url)}
-                    className="h-48 w-full rounded-[1.4rem] object-cover sm:h-56"
-                    style={{ objectPosition: b.object_position ?? "center" }}
-                  />
-                )}
-              </div>
-            ))}
-          </div>
-
-          {banners.length > 1 && (
-            <>
-              <button
-                onClick={() => scrollToIdx(activeIdx > 0 ? activeIdx - 1 : banners.length - 1)}
-                className="absolute left-3 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full border border-white/30 bg-black/35 text-white shadow-lg backdrop-blur-md transition hover:bg-black/55 max-sm:hidden"
-                aria-label={t("catalog.banner.previous")}
-              >
-                <ChevronLeft className="size-4" />
+                  </span>
+                </span>
+                <span className="w-full truncate text-xs text-foreground">{label}</span>
               </button>
-              <button
-                onClick={() => scrollToIdx(activeIdx < banners.length - 1 ? activeIdx + 1 : 0)}
-                className="absolute right-3 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full border border-white/30 bg-black/35 text-white shadow-lg backdrop-blur-md transition hover:bg-black/55 max-sm:hidden"
-                aria-label={t("catalog.banner.next")}
-              >
-                <ChevronLeft className="size-4 rotate-180" />
-              </button>
-            </>
-          )}
+            );
+          })}
         </div>
-      </div>
+      </section>
 
-      {indicators && banners.length > 1 && (
-        <div className="mt-3 flex justify-center gap-2" aria-label={t("catalog.banner.position")}>
-          {banners.map((b, i) => (
-            <button
-              key={b.id}
-              onClick={() => scrollToIdx(i)}
-              className={`h-2 rounded-full transition-all duration-300 ${
-                i === activeIdx ? "w-6" : "w-2 opacity-50"
-              }`}
-              style={{
-                backgroundColor: i === activeIdx ? "var(--shop-primary)" : "var(--color-border)",
-              }}
-              aria-label={t("catalog.banner.goTo", { index: i + 1 })}
+      {activeBanner && activeIdx !== null && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={t("catalog.banner.openStory", { index: activeIdx + 1 })}
+          className="fixed inset-0 z-[100] bg-black/95 text-white"
+          onClick={() => setActiveIdx(null)}
+        >
+          <div
+            className="relative mx-auto flex h-[100dvh] w-full max-w-md flex-col overflow-hidden bg-black"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <img
+              src={optimizedImageUrl(activeBanner.image_url, IMAGE_WIDTHS.detail) ?? activeBanner.image_url}
+              alt={t("catalog.banner.item", { index: activeIdx + 1 })}
+              loading="eager"
+              decoding="async"
+              onError={imageFallback(activeBanner.image_url)}
+              className="absolute inset-0 size-full object-contain"
+              style={{ objectPosition: activeBanner.object_position ?? "center" }}
             />
-          ))}
+            <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/55" />
+            <div className="absolute inset-x-0 top-0 z-10 p-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+              <div className="mb-3 flex gap-1">
+                {banners.map((banner, index) => (
+                  <span key={banner.id} className="h-0.5 flex-1 overflow-hidden rounded-full bg-white/35">
+                    <span
+                      className="block h-full bg-white"
+                      style={{
+                        width:
+                          index < activeIdx
+                            ? "100%"
+                            : index === activeIdx
+                              ? `${progress}%`
+                              : "0%",
+                      }}
+                    />
+                  </span>
+                ))}
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-semibold">
+                  {t("catalog.banner.item", { index: activeIdx + 1 })}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setActiveIdx(null)}
+                  aria-label={t("common.close")}
+                  className="grid size-10 place-items-center rounded-full bg-black/35"
+                >
+                  <X className="size-5" />
+                </button>
+              </div>
+            </div>
+            {activeIdx > 0 && (
+              <button
+                type="button"
+                onClick={showPrevious}
+                aria-label={t("catalog.banner.previous")}
+                className="absolute inset-y-16 left-0 z-10 w-1/3"
+              />
+            )}
+            <button
+              type="button"
+              onClick={showNext}
+              aria-label={t("catalog.banner.next")}
+              className="absolute inset-y-16 right-0 z-10 w-1/3"
+            />
+            {activeBanner.href && (
+              <a
+                href={activeBanner.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(event) => event.stopPropagation()}
+                className="absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-10 -translate-x-1/2 rounded-full border border-white/75 bg-black/55 px-5 py-2.5 text-sm font-semibold backdrop-blur"
+              >
+                {t("catalog.banner.openLink")}
+              </a>
+            )}
+          </div>
         </div>
       )}
-    </section>
+    </>
   );
 }
 
@@ -4664,11 +4678,10 @@ function WelcomePage({
       </header>
 
       {banners.length > 0 && (
-        <BannerCarousel
+        <InstagramHighlights
           banners={banners}
           autoplay={bannerAutoplay}
           interval={bannerInterval}
-          indicators={bannerIndicators}
         />
       )}
 
