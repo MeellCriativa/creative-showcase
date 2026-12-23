@@ -17,7 +17,10 @@ test("banner uploader offers separate camera and gallery inputs", () => {
   assert.match(uploader, /forms\.uploader\.takePhoto/);
   assert.match(uploader, /forms\.uploader\.chooseFromGallery/);
   assert.match(customize, /cameraAndGallery/);
-  assert.match(customize, /StorefrontHighlightsManager catalogId=\{catalog\.id\} userId=\{user\.id\}/);
+  assert.match(
+    customize,
+    /StorefrontHighlightsManager catalogId=\{catalog\.id\} userId=\{user\.id\}/,
+  );
   assert.match(highlights, /getUserMedia/);
   assert.match(highlights, /accept="image\/\*"/);
   assert.match(highlights, /capture="environment"/);
@@ -50,13 +53,17 @@ test("banners remain separate from Instagram-style highlights and stories", () =
   assert.match(customizeMessages, /Choose from gallery/);
 });
 
-test("coupon shortcut in the panel opens product coupon management", () => {
+test("coupon shortcut in the panel opens the dedicated coupon manager", () => {
   const dashboard = read("src/routes/painel.index.tsx");
   const route = read("src/routes/painel.cupons.tsx");
   const products = read("src/routes/painel.produtos.tsx");
 
   assert.match(dashboard, /to="\/painel\/cupons"/);
   assert.match(dashboard, /panel\.coupons\.shortcut/);
-  assert.match(route, /redirect\(\{ to: "\/painel\/produtos" \}\)/);
+  assert.match(route, /createFileRoute\("\/painel\/cupons"\)/);
+  assert.doesNotMatch(route, /throw redirect/);
+  assert.match(route, /coupon_active: draft\.active/);
+  assert.match(route, /coupon_code: code/);
+  assert.match(route, /panel\.coupons\.productHint/);
   assert.match(products, /coupon_active/);
 });

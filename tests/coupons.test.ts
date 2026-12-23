@@ -31,8 +31,14 @@ const paymentHandler = readFileSync(
   "utf8",
 );
 const checkout = readFileSync(new URL("../src/routes/c.$slug.tsx", import.meta.url), "utf8");
-const productEditor = readFileSync(new URL("../src/routes/painel.produtos.tsx", import.meta.url), "utf8");
-const couponRoute = readFileSync(new URL("../src/routes/painel.cupons.tsx", import.meta.url), "utf8");
+const productEditor = readFileSync(
+  new URL("../src/routes/painel.produtos.tsx", import.meta.url),
+  "utf8",
+);
+const couponRoute = readFileSync(
+  new URL("../src/routes/painel.cupons.tsx", import.meta.url),
+  "utf8",
+);
 const panelHome = readFileSync(new URL("../src/routes/painel.index.tsx", import.meta.url), "utf8");
 
 test("discount allocation makes provider item totals exactly equal discounted merchandise", () => {
@@ -82,10 +88,7 @@ test("server percentage calculation rounds in minor units and clamps to official
 });
 
 test("product coupon migration bounds code and percent and requires complete active coupons", () => {
-  assert.match(
-    productMigration,
-    /coupon_active boolean NOT NULL DEFAULT false/,
-  );
+  assert.match(productMigration, /coupon_active boolean NOT NULL DEFAULT false/);
   assert.match(productMigration, /coupon_code ~ '\^\[A-Z0-9_-\]\{3,32\}\$'/);
   assert.match(productMigration, /coupon_discount_percent BETWEEN 1 AND 90/);
   assert.match(productMigration, /products_active_coupon_complete/);
@@ -168,14 +171,14 @@ test("product coupon applies only to matching active items and supports per-prod
     discountMinor: 3000,
     eligibleItemIndexes: [0, 1],
   });
-  assert.deepEqual(
-    quoteProductCoupon(products, [pricedItems[2]!], "PROMO", "BRL"),
-    { ok: false, code: "invalid_coupon" },
-  );
-  assert.deepEqual(
-    quoteProductCoupon(products, pricedItems, "WRONG", "BRL"),
-    { ok: false, code: "invalid_coupon" },
-  );
+  assert.deepEqual(quoteProductCoupon(products, [pricedItems[2]!], "PROMO", "BRL"), {
+    ok: false,
+    code: "invalid_coupon",
+  });
+  assert.deepEqual(quoteProductCoupon(products, pricedItems, "WRONG", "BRL"), {
+    ok: false,
+    code: "invalid_coupon",
+  });
 });
 
 test("a product coupon restricted to one plan discounts only the matching price option", () => {
@@ -212,12 +215,7 @@ test("a product coupon restricted to one plan discounts only the matching price 
   assert.equal(lifetimeCart.ok, true);
   assert.equal(lifetimeCart.ok && lifetimeCart.items[0]?.price_option_id, "lifetime");
   assert.deepEqual(
-    quoteProductCoupon(
-      [planProduct],
-      annualCart.ok ? annualCart.items : [],
-      "PLANO20",
-      "BRL",
-    ),
+    quoteProductCoupon([planProduct], annualCart.ok ? annualCart.items : [], "PLANO20", "BRL"),
     {
       ok: true,
       code: "PLANO20",
@@ -227,12 +225,7 @@ test("a product coupon restricted to one plan discounts only the matching price 
     },
   );
   assert.deepEqual(
-    quoteProductCoupon(
-      [planProduct],
-      lifetimeCart.ok ? lifetimeCart.items : [],
-      "PLANO20",
-      "BRL",
-    ),
+    quoteProductCoupon([planProduct], lifetimeCart.ok ? lifetimeCart.items : [], "PLANO20", "BRL"),
     { ok: false, code: "invalid_coupon" },
   );
 });
@@ -260,16 +253,29 @@ test("server validates product coupon fields against official product rows at pr
   assert.doesNotMatch(orderHandler, /if \(!quote\.id\)/);
   assert.match(productEditor, /coupon_active: draft\.coupon_active/);
   assert.match(productEditor, /coupon_discount_percent: couponPercent/);
-  assert.match(productEditor, /coupon_price_option_id: draft\.coupon_active \? couponPriceOptionId : null/);
+  assert.match(
+    productEditor,
+    /coupon_price_option_id: draft\.coupon_active \? couponPriceOptionId : null/,
+  );
   assert.match(productEditor, /couponScopeLabel/);
   assert.match(checkout, /activeCouponPercent\(product, activePriceOption\?\.id \?\? null\)/);
   assert.match(checkout, /catalog\.coupons\.title/);
-  assert.match(checkout, /activeCouponPercent\(product, product\.coupon_price_option_id \?\? null\)/);
+  assert.match(
+    checkout,
+    /activeCouponPercent\(product, product\.coupon_price_option_id \?\? null\)/,
+  );
 });
 
-test("coupon management lives in the product editor and has a dashboard shortcut", () => {
+test("coupon management is available directly from the coupons page", () => {
   assert.match(productEditor, /couponTitle/);
-  assert.match(couponRoute, /redirect\(\{ to: "\/painel\/produtos" \}\)/);
+  assert.match(couponRoute, /createFileRoute\("\/painel\/cupons"\)/);
+  assert.doesNotMatch(couponRoute, /throw redirect/);
+  assert.match(
+    couponRoute,
+    /coupon_active,coupon_code,coupon_discount_percent,coupon_price_option_id/,
+  );
+  assert.match(couponRoute, /update\(\{\s*coupon_active: draft\.active,[\s\S]*coupon_code: code/);
+  assert.match(couponRoute, /productHasCoupon/);
   assert.match(panelHome, /to="\/painel\/cupons"/);
   assert.match(panelHome, /panel\.coupons\.shortcut/);
 });
