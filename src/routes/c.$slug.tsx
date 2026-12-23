@@ -835,7 +835,7 @@ function PublicCatalog() {
         if (handledDeepLink.current === key) return;
         handledDeepLink.current = key;
         setDirectCheckoutError(true);
-        setEntered(true);
+        setEntryOverride(true);
       }
       return;
     }
@@ -846,7 +846,7 @@ function PublicCatalog() {
     if (directCheckout) {
       if (!isValidDirectCheckoutTarget(product ?? null, priceOptionId)) {
         setDirectCheckoutError(true);
-        setEntered(true);
+        setEntryOverride(true);
         return;
       }
       const priceOption = priceOptionId
@@ -887,13 +887,13 @@ function PublicCatalog() {
       setDirectCheckoutError(false);
       setDeepLink(null);
       setSelected(null);
-      setEntered(true);
+      setEntryOverride(true);
       setCartOpen(true);
       return;
     }
     if (!product) return;
     setDeepLink({ productId, priceOptionId });
-    setEntered(true);
+    setEntryOverride(true);
     setSelected(product);
   }, [cart, data, t]);
 
@@ -1125,7 +1125,7 @@ function PublicCatalog() {
     setDirectCheckoutActive(true);
     setDirectCheckoutError(false);
     setSelected(null);
-    setEntered(true);
+    setEntryOverride(true);
     setCartOpen(true);
   }, []);
 
@@ -1660,7 +1660,6 @@ function PublicCatalog() {
 
   const entered =
     entryOverride ?? (loadedCatalog.storefront_start_page === "products");
-  const setEntered = (v: boolean) => setEntryOverride(v);
 
   if (!entered) {
     return (
@@ -1682,10 +1681,10 @@ function PublicCatalog() {
           theme={theme}
           logoSizeClass={logoSizeClass}
           logoJustify={logoJustify}
-          onEnter={() => setEntered(true)}
+          onEnter={() => setEntryOverride(true)}
           onOpenProduct={(product) => {
             setSelected(product);
-            setEntered(true);
+            setEntryOverride(true);
           }}
         />
         {pixReminderCard}
@@ -2334,7 +2333,7 @@ function PublicCatalog() {
       <nav className="fixed bottom-0 left-1/2 z-40 w-full max-w-[30rem] -translate-x-1/2 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
         <div className="flex flex-col items-center justify-center py-3">
           <button
-            onClick={() => setEntered(false)}
+            onClick={() => setEntryOverride(false)}
             className="flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
           >
             <LayoutGrid className="size-4" />

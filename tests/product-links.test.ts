@@ -122,6 +122,11 @@ test("checkout abre produto/valor, preserva carrinho e evita pedido até o cliqu
   assert.match(checkout, /directCheckoutOnPurchase=\{loadedCatalog\.slug === "meell-criativa"\}/);
   assert.match(checkout, /onBuyNow=\{buyNow\}/);
   assert.match(checkout, /onBuyNow\(item\)/);
+  assert.match(
+    checkout,
+    /const buyNow = useCallback\(\(item: CartItem\) => \{[\s\S]*?setEntryOverride\(true\);[\s\S]*?\}, \[\]\);/,
+  );
+  assert.doesNotMatch(checkout, /setEntered/);
   assert.match(checkout, /catalog\.product\.buyNowWithPrice/);
   assert.match(checkout, /isValidDirectCheckoutTarget\(product/);
   assert.match(checkout, /price_option_id: i\.priceOptionId \?\? null/);
