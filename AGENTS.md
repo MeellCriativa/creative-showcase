@@ -34,6 +34,8 @@
 - **Melhor Envio tokens**: `status` now validates/refreshes the token; any call (incl. public `quote`) auto-refreshes if within the 45d refresh window. If a store is fully idle >45d both tokens die â†’ owner must reconnect OAuth in `/painel/envio` (panel shows "ConexÃ£o expirada"). On refresh failure the account is auto-marked `connected=false`.
 - **PRODUÃ‡ÃƒO â€” pedidos nÃ£o eram gravados (18/11)**: a polÃ­tica RLS `orders_anon_insert` foi removida (execuÃ§Ã£o parcial da migration `20261115090000`) e a Edge Function `payments` nunca foi publicada â†’ checkout caÃ­a em erro/WhatsApp sem gravar pedido. O checkout agora detecta backend ausente (`isPaymentsBackendUnavailable`) e grava direto em `orders` (`insertOrderDirectly`). **Falta rodar** `supabase/fixes/20261118_restore_orders_anon_insert.sql` no SQL Editor para a polÃ­tica voltar (sem ela o insert anÃ´nimo falha com `new row violates row-level security policy`).
 
+- **VITRINE PÚBLICA `meell-criativa` — preservar PERMANENTEMENTE (decisão do usuário, 23/12/2026)**: manter as categorias reordenáveis pelo usuário em `/painel/categorias` (`categories.position`), a primeira categoria salva selecionada/destacada ao abrir o catálogo, a barra de rolagem horizontal visível entre categorias, os botões funcionais **"Siga no Instagram"** e **"Falar no WhatsApp"**, as seções de formas de pagamento, **"Como funciona"** e **"Sobre a loja"**, e espaçamento inferior que mantenha o conteúdo acima da navegação fixa, inclusive em celulares com safe area. Não remover nem substituir esses elementos em alterações futuras; preserve também os links de checkout direto do Plano Vitalício.
+
 ## Work State
 
 ### Completed
