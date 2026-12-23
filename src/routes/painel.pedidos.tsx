@@ -1,7 +1,15 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2, MessageCircle } from "lucide-react";
+import {
+  CalendarDays,
+  CheckCircle2,
+  Clock3,
+  Loader2,
+  MessageCircle,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -278,14 +286,32 @@ function PedidosPage() {
         </div>
       )}
 
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatCard label={t("orders.stats.today")} value={String(todayCount)} caption={todaySales} />
-        <StatCard label={t("orders.stats.pending")} value={String(pendingCount)} />
-        <StatCard label={t("orders.stats.finished")} value={String(finishedCount)} />
+      <div className="mt-6 grid grid-cols-2 gap-3">
+        <StatCard
+          label={t("orders.stats.today")}
+          value={String(todayCount)}
+          caption={todaySales}
+          icon={CalendarDays}
+          tone="brand"
+        />
+        <StatCard
+          label={t("orders.stats.pending")}
+          value={String(pendingCount)}
+          icon={Clock3}
+          tone="pending"
+        />
+        <StatCard
+          label={t("orders.stats.finished")}
+          value={String(finishedCount)}
+          icon={CheckCircle2}
+          tone="finished"
+        />
         {revenueEntries.length === 0 ? (
           <StatCard
             label={t("orders.stats.total", { currency: storeCurrency })}
             value={formatMoney(0, storeCurrency)}
+            icon={Wallet}
+            tone="revenue"
           />
         ) : (
           revenueEntries.map(([code, value]) => (
@@ -293,6 +319,8 @@ function PedidosPage() {
               key={code}
               label={t("orders.stats.total", { currency: code })}
               value={formatMoney(value, code)}
+              icon={Wallet}
+              tone="revenue"
             />
           ))
         )}
@@ -351,13 +379,59 @@ function PedidosPage() {
   );
 }
 
-function StatCard({ label, value, caption }: { label: string; value: string; caption?: string }) {
+function StatCard({
+  label,
+  value,
+  caption,
+  icon,
+  tone = "brand",
+}: {
+  label: string;
+  value: string;
+  caption?: string;
+  icon: LucideIcon;
+  tone?: "brand" | "pending" | "finished" | "revenue";
+}) {
+  const cardTones = {
+    brand:
+      "border-primary/20 bg-gradient-to-br from-primary/10 via-accent/60 to-card dark:border-primary/30",
+    pending:
+      "border-amber-200/80 bg-gradient-to-br from-amber-50 via-background to-card dark:border-amber-900/60 dark:from-amber-950/30",
+    finished:
+      "border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-background to-card dark:border-emerald-900/60 dark:from-emerald-950/30",
+    revenue:
+      "border-fuchsia-200/80 bg-gradient-to-br from-fuchsia-50 via-primary/5 to-card dark:border-fuchsia-900/60 dark:from-fuchsia-950/30",
+  };
+  const iconTones = {
+    brand: "bg-primary/12 text-primary",
+    pending: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
+    finished: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
+    revenue: "bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-900/40 dark:text-fuchsia-300",
+  };
+  const Icon = icon;
+
   return (
-    <div className="rounded-2xl border border-border bg-card p-4">
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="mt-1 text-xl font-bold text-foreground">{value}</p>
-      {caption && <p className="mt-0.5 truncate text-xs font-medium text-muted-foreground">{caption}</p>}
-    </div>
+    <article
+      className={`min-w-0 rounded-2xl border p-4 shadow-sm transition-shadow hover:shadow-md sm:p-5 ${cardTones[tone]}`}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <p className="min-w-0 pt-1 text-xs font-semibold text-muted-foreground sm:text-sm">
+          {label}
+        </p>
+        <span
+          aria-hidden="true"
+          className={`grid size-9 shrink-0 place-items-center rounded-xl ${iconTones[tone]}`}
+        >
+          <Icon className="size-[18px]" />
+        </span>
+      </div>
+      <p className="mt-3 break-words text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-3xl">
+        {value}
+      </p>
+      {caption && (
+        <p className="mt-1 truncate text-xs font-semibold text-muted-foreground">{caption}</p>
+      )}
+    </article>
   );
 }
 
@@ -388,9 +462,9 @@ function OrderCard({
   const formattedTime = formatDateTime(dt, { hour: "2-digit", minute: "2-digit" });
   const [meBusy, setMeBusy] = useState<string | null>(null);
   const [deliveryBusy, setDeliveryBusy] = useState<string | null>(null);
-  const [orderActionBusy, setOrderActionBusy] = useState<
-    "confirm" | "discard" | "payment" | null
-  >(null);
+  const [orderActionBusy, setOrderActionBusy] = useState<"confirm" | "discard" | "payment" | null>(
+    null,
+  );
   const [testBusy, setTestBusy] = useState(false);
   const cardQueryClient = useQueryClient();
 
