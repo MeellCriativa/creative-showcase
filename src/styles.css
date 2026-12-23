@@ -162,6 +162,28 @@
   }
 }
 
+.category-filter-scroll {
+  scrollbar-width: thin;
+  scrollbar-color:
+    color-mix(in srgb, var(--shop-primary) 72%, transparent)
+    color-mix(in srgb, var(--shop-primary) 12%, transparent);
+  -webkit-overflow-scrolling: touch;
+}
+
+.category-filter-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+
+.category-filter-scroll::-webkit-scrollbar-track {
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--shop-primary) 12%, transparent);
+}
+
+.category-filter-scroll::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--shop-primary) 72%, transparent);
+}
+
 @utility input-base {
   width: 100%;
   border-radius: 1rem;

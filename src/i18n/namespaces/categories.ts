@@ -5,6 +5,7 @@ export const categories = defineNamespace({
   ptBR: {
     title: "Categorias",
     subtitle: "Organize seus produtos em grupos, como “Agendas” ou “Papelaria”.",
+    orderHint: "Use as setas para definir a ordem. A primeira categoria ficará selecionada ao abrir a vitrine.",
     namePlaceholder: "Nome da categoria",
     add: "Adicionar categoria",
     empty: "Nenhuma categoria ainda.",
@@ -20,6 +21,7 @@ export const categories = defineNamespace({
   en: {
     title: "Categories",
     subtitle: "Group your products, such as “Planners” or “Stationery”.",
+    orderHint: "Use the arrows to set the order. The first category is selected when the storefront opens.",
     namePlaceholder: "Category name",
     add: "Add category",
     empty: "No categories yet.",
@@ -35,6 +37,7 @@ export const categories = defineNamespace({
   es: {
     title: "Categorías",
     subtitle: "Organiza tus productos en grupos, como “Agendas” o “Papelería”.",
+    orderHint: "Usa las flechas para definir el orden. La primera categoría se selecciona al abrir la tienda.",
     namePlaceholder: "Nombre de la categoría",
     add: "Agregar categoría",
     empty: "Todavía no hay categorías.",

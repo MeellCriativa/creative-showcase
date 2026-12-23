@@ -549,7 +549,7 @@ function PublicCatalog() {
   useEffect(() => {
     tRef.current = t;
   }, [t]);
-  const [filter, setFilter] = useState<string>("all");
+  const [filter, setFilter] = useState<string | null>(null);
   const [selected, setSelected] = useState<Product | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -673,6 +673,7 @@ function PublicCatalog() {
   });
 
   const catalog = data?.catalog;
+  const activeFilter = filter ?? data?.categories[0]?.id ?? "all";
 
   /** Moeda da loja (lojas antigas = BRL): usada em cálculos, pedidos e cobrança. */
   const currency = resolveStoreCurrency(catalog?.currency);
@@ -1003,18 +1004,18 @@ function PublicCatalog() {
   const products = useMemo(() => {
     const all = data?.products ?? [];
     // `filter` guarda o id interno do filtro (ou o id da categoria), nunca o texto.
-    if (filter === "all") return all;
-    if (filter === "new") return all.filter((p) => p.is_new);
-    if (filter === "bestsellers") return all.filter((p) => p.is_bestseller);
-    if (filter === "sales") {
+    if (activeFilter === "all") return all;
+    if (activeFilter === "new") return all.filter((p) => p.is_new);
+    if (activeFilter === "bestsellers") return all.filter((p) => p.is_bestseller);
+    if (activeFilter === "sales") {
       return all.filter(
         (product) =>
           (product.sale_price != null && product.sale_price > 0) ||
           activeCouponPercent(product, product.coupon_price_option_id ?? null) !== null,
       );
     }
-    return all.filter((p) => p.category_id === filter);
-  }, [data, filter]);
+    return all.filter((p) => p.category_id === activeFilter);
+  }, [data, activeFilter]);
 
   /**
    * Soma SEMPRE em unidades mínimas (centavos) para evitar artefatos de ponto
@@ -1637,7 +1638,10 @@ function PublicCatalog() {
   }
 
   return (
-    <div className="app-shell" style={{ ...theme, backgroundColor: bgColor }}>
+    <div
+      className="app-shell pb-[calc(8rem+env(safe-area-inset-bottom))]"
+      style={{ ...theme, backgroundColor: bgColor }}
+    >
       {pixReminderCard}
       {/* Seletor de idioma: barra fixa no topo direito, sobre a capa e sem
           bloquear cliques (o wrapper não captura eventos). */}
@@ -1788,6 +1792,39 @@ function PublicCatalog() {
         </div>
       </header>
 
+      {!directCheckoutActive && !directCheckoutError && (
+        <div className="mt-4 space-y-2 px-5">
+          {loadedCatalog.instagram_url && (
+            <a
+              href={loadedCatalog.instagram_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-shimmer btn-elevated flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#f09433] via-[#e6683c] to-[#bc1888] py-3.5 font-semibold text-white transition-transform hover:scale-[1.02]"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="size-5">
+                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z" />
+              </svg>
+              {t("catalog.welcome.followInstagram")}
+            </a>
+          )}
+          {loadedCatalog.whatsapp && (
+            <a
+              href={whatsappLink(
+                loadedCatalog.whatsapp,
+                t("catalog.whatsapp.helloStore", { store: loadedCatalog.store_name }),
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-shimmer btn-elevated flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 font-semibold text-white transition-transform hover:scale-[1.02]"
+              style={{ background: whatsappColor }}
+            >
+              <MessageCircle className="size-5" aria-hidden="true" />
+              {t("catalog.whatsapp.contactStore")}
+            </a>
+          )}
+        </div>
+      )}
+
       {directCheckoutError && (
         <p
           role="alert"
@@ -1882,13 +1919,13 @@ function PublicCatalog() {
 
       <nav
         hidden={directCheckoutActive || directCheckoutError}
-        className="no-scrollbar mt-5 flex gap-2 overflow-x-auto px-5"
+        className="category-filter-scroll mt-5 flex gap-2 overflow-x-auto px-5 pb-2"
       >
         {[
-          ...FILTERS.map((f) => ({ id: f.id, label: t(f.key) })),
           ...categories.map((c) => ({ id: c.id, label: c.name })),
+          ...FILTERS.map((f) => ({ id: f.id, label: t(f.key) })),
         ].map(({ id, label }) => {
-          const active = filter === id;
+          const active = activeFilter === id;
           return (
             <button
               key={id}
@@ -2107,6 +2144,15 @@ function PublicCatalog() {
         </section>
       )}
 
+      {!directCheckoutActive && !directCheckoutError && (
+        <StorefrontDetails
+          catalog={loadedCatalog}
+          primary={loadedCatalog.primary_color ?? "#8b5cf6"}
+          accent={accent}
+          bgColor={bgColor}
+        />
+      )}
+
       {count > 0 && !directCheckoutActive && (
         <button
           key={cartBump}
@@ -2199,7 +2245,7 @@ function PublicCatalog() {
         />
       )}
 
-      <nav className="fixed bottom-0 left-1/2 z-40 w-full max-w-[30rem] -translate-x-1/2 border-t border-border bg-card/95 backdrop-blur">
+      <nav className="fixed bottom-0 left-1/2 z-40 w-full max-w-[30rem] -translate-x-1/2 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
         <div className="flex flex-col items-center justify-center py-3">
           <button
             onClick={() => setEntered(false)}
@@ -4177,6 +4223,133 @@ function CartSheet({
   );
 }
 
+function StorefrontDetails({
+  catalog,
+  primary,
+  accent,
+  bgColor,
+}: {
+  catalog: Catalog;
+  primary: string;
+  accent: string;
+  bgColor: string;
+}) {
+  const { t } = useI18n();
+  const hasOwnerInfo =
+    catalog.owner_photo_url || catalog.owner_name || catalog.owner_bio || catalog.owner_hours;
+
+  return (
+    <div className="mt-8 space-y-8 px-5">
+      <section>
+        <h2
+          className="text-center text-lg font-bold"
+          style={{ fontFamily: getFontFamily(catalog.store_font ?? "moderna"), color: primary }}
+        >
+          {t("catalog.welcome.howItWorks")}
+        </h2>
+        <div className="mt-4 space-y-3">
+          {[
+            {
+              number: "1",
+              title: t("catalog.welcome.step1Title"),
+              description: t("catalog.welcome.step1Text"),
+            },
+            {
+              number: "2",
+              title: t("catalog.welcome.step2Title"),
+              description: t("catalog.welcome.step2Text"),
+            },
+          ].map((step) => (
+            <div
+              key={step.number}
+              className="flex items-start gap-4 rounded-2xl border p-4"
+              style={{
+                borderColor: `${primary}20`,
+                backgroundColor: bgColor === "#FFFFFF" || !bgColor ? `${primary}06` : accent,
+              }}
+            >
+              <div
+                className="flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white"
+                style={{ background: primary }}
+              >
+                {step.number}
+              </div>
+              <div>
+                <p className="font-semibold text-foreground">{step.title}</p>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                  {step.description}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {hasOwnerInfo && (
+        <section>
+          <h2
+            className="text-center text-lg font-bold"
+            style={{ fontFamily: getFontFamily(catalog.store_font ?? "moderna"), color: primary }}
+          >
+            {t("catalog.welcome.about")}
+          </h2>
+          <div
+            className="mt-4 flex flex-col items-center gap-4 rounded-2xl border p-5 text-center"
+            style={{
+              borderColor: `${primary}20`,
+              backgroundColor: bgColor === "#FFFFFF" || !bgColor ? `${primary}06` : accent,
+            }}
+          >
+            {catalog.owner_photo_url && (
+              <img
+                src={
+                  optimizedImageUrl(catalog.owner_photo_url, IMAGE_WIDTHS.thumb) ??
+                  catalog.owner_photo_url
+                }
+                alt={catalog.owner_name ?? t("catalog.welcome.ownerPhotoAlt")}
+                loading="lazy"
+                decoding="async"
+                onError={imageFallback(catalog.owner_photo_url)}
+                className="size-20 rounded-full border-3 object-cover"
+                style={{ borderColor: primary }}
+              />
+            )}
+            {catalog.owner_name && (
+              <p className="text-base font-bold" style={{ color: primary }}>
+                {catalog.owner_name}
+              </p>
+            )}
+            {catalog.owner_bio && (
+              <p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
+                {catalog.owner_bio}
+              </p>
+            )}
+            {catalog.owner_hours && (
+              <div
+                className="mt-1 flex items-center gap-2 rounded-xl px-4 py-2 text-sm text-muted-foreground"
+                style={{ background: `${primary}0A` }}
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  className="size-4 shrink-0"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+                {catalog.owner_hours}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
+
 /* ─── Welcome Page ──────────────────────────────────────────────── */
 
 function WelcomePage({
@@ -4208,7 +4381,10 @@ function WelcomePage({
     catalog.owner_photo_url || catalog.owner_name || catalog.owner_bio || catalog.owner_hours;
 
   return (
-    <div className="app-shell pb-20" style={{ ...theme, backgroundColor: bgColor }}>
+    <div
+      className="app-shell pb-[calc(8rem+env(safe-area-inset-bottom))]"
+      style={{ ...theme, backgroundColor: bgColor }}
+    >
       {/* Seletor de idioma: disponível já na capa, antes de entrar no catálogo. */}
       <div className="pointer-events-none fixed inset-x-0 top-0 z-40 flex justify-end px-4 pt-3">
         <div className="pointer-events-auto">
@@ -4455,7 +4631,9 @@ function WelcomePage({
               </p>
             )}
             {catalog.owner_bio && (
-              <p className="text-sm leading-relaxed text-muted-foreground">{catalog.owner_bio}</p>
+              <p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
+                {catalog.owner_bio}
+              </p>
             )}
             {catalog.owner_hours && (
               <div
@@ -4493,7 +4671,7 @@ function WelcomePage({
         />
       )}
 
-      <nav className="fixed bottom-0 left-1/2 z-40 w-full max-w-[30rem] -translate-x-1/2 border-t border-border bg-card/95 backdrop-blur">
+      <nav className="fixed bottom-0 left-1/2 z-40 w-full max-w-[30rem] -translate-x-1/2 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
         <div className="flex flex-col items-center justify-center py-3">
           <Link
             to="/"

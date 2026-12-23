@@ -69,6 +69,7 @@ function CategoriasPage() {
     <div className="px-5 pb-10 pt-10">
       <h1 className="text-2xl font-bold text-foreground">{t("categories.title")}</h1>
       <p className="mt-1 text-sm text-muted-foreground">{t("categories.subtitle")}</p>
+      <p className="mt-1 text-xs text-muted-foreground">{t("categories.orderHint")}</p>
 
       <form onSubmit={addCategory} className="mt-6 flex gap-2">
         <input
