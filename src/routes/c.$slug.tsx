@@ -513,9 +513,9 @@ function PublicCatalog() {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartBump, setCartBump] = useState(0);
   // Quem volta do checkout não deve ver a capa de boas-vindas de novo.
-  const [entered, setEntered] = useState(() => {
-    if (typeof window === "undefined") return false;
-    return new URLSearchParams(window.location.search).get("payment") === "return";
+  const [entryOverride, setEntryOverride] = useState<boolean | null>(() => {
+    if (typeof window === "undefined") return null;
+    return new URLSearchParams(window.location.search).get("payment") === "return" ? true : null;
   });
   const [paymentReturn, setPaymentReturn] = useState<PaymentReturnState | null>(null);
   /** Contador de 5 minutos do Mercado Pago, persistido no sessionStorage. */
@@ -1436,6 +1436,10 @@ function PublicCatalog() {
       onNewOrder={() => setCartOpen(true)}
     />
   ) : null;
+
+  const entered =
+    entryOverride ?? (loadedCatalog.storefront_start_page === "products");
+  const setEntered = (v: boolean) => setEntryOverride(v);
 
   if (!entered) {
     return (
