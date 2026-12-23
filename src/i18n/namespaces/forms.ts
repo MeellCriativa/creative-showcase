@@ -5,6 +5,8 @@ export const forms = defineNamespace({
   ptBR: {
     uploader: {
       addLabel: "Adicionar foto",
+      takePhoto: "Tirar foto",
+      chooseFromGallery: "Escolher da galeria",
       uploadedAlt: "Imagem enviada",
       remove: "Remover imagem",
       downloadFailed: "Não foi possível baixar a imagem. Tente novamente.",
@@ -26,6 +28,8 @@ export const forms = defineNamespace({
   en: {
     uploader: {
       addLabel: "Add photo",
+      takePhoto: "Take photo",
+      chooseFromGallery: "Choose from gallery",
       uploadedAlt: "Uploaded image",
       remove: "Remove image",
       downloadFailed: "Could not download the image. Please try again.",
@@ -47,6 +51,8 @@ export const forms = defineNamespace({
   es: {
     uploader: {
       addLabel: "Agregar foto",
+      takePhoto: "Tomar foto",
+      chooseFromGallery: "Elegir de la galería",
       uploadedAlt: "Imagen subida",
       remove: "Quitar imagen",
       downloadFailed: "No se pudo descargar la imagen. Inténtalo de nuevo.",

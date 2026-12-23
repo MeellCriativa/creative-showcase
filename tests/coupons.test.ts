@@ -267,10 +267,11 @@ test("server validates product coupon fields against official product rows at pr
   assert.match(checkout, /activeCouponPercent\(product, product\.coupon_price_option_id \?\? null\)/);
 });
 
-test("coupon management lives in the product editor instead of a standalone panel page", () => {
+test("coupon management lives in the product editor and has a dashboard shortcut", () => {
   assert.match(productEditor, /couponTitle/);
   assert.match(couponRoute, /redirect\(\{ to: "\/painel\/produtos" \}\)/);
-  assert.doesNotMatch(panelHome, /to="\/painel\/cupons"/);
+  assert.match(panelHome, /to="\/painel\/cupons"/);
+  assert.match(panelHome, /panel\.coupons\.shortcut/);
 });
 
 test("checkout never falls back to an unvalidated coupon or creates a direct order with it", () => {

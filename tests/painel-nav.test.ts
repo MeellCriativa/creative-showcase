@@ -24,6 +24,13 @@ test("Atalhos do início mantêm a mesma ordem", () => {
   assert.ok(orders > products && orders < categories);
 });
 
+test("Atalho de cupons fica disponível no início do painel", () => {
+  const source = read("src/routes/painel.index.tsx");
+  assert.match(source, /to="\/painel\/cupons"/);
+  assert.match(source, /panel\.coupons\.shortcut/);
+  assert.match(source, /panel\.coupons\.shortcutText/);
+});
+
 test("Recursos permanentes do painel continuam presentes", () => {
   const source = read("src/routes/painel.index.tsx");
   assert.match(source, /panel\.dashboard\.editStoreLink/);

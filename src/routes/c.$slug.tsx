@@ -1625,6 +1625,14 @@ function PublicCatalog() {
       <>
         <WelcomePage
           catalog={loadedCatalog}
+          banners={
+            loadedCatalog.banner_enabled && banners.length > 0
+              ? banners
+              : []
+          }
+          bannerAutoplay={loadedCatalog.banner_autoplay ?? true}
+          bannerInterval={loadedCatalog.banner_interval ?? 4}
+          bannerIndicators={loadedCatalog.banner_indicators ?? true}
           isOwner={!!isOwner}
           forceEditable={waEditMode}
           theme={theme}
@@ -2343,76 +2351,100 @@ function BannerCarousel({
   if (banners.length === 0) return null;
 
   return (
-    <div
-      className="relative px-5 mt-4"
+    <section
+      aria-labelledby="storefront-highlights-title"
+      className="relative mt-6 px-5"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <div className="relative overflow-hidden rounded-2xl">
-        <div
-          ref={ref}
-          onScroll={onScroll}
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
-          className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto"
-          style={{ scrollSnapStop: "always" }}
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h2
+          id="storefront-highlights-title"
+          className="text-lg font-bold tracking-tight text-foreground"
+          style={{ fontFamily: getFontFamily("moderna") }}
         >
-          {banners.map((b) => (
-            <div key={b.id} className="w-full shrink-0 snap-center px-1.5 first:pl-0 last:pr-0">
-              {b.href ? (
-                <a href={b.href} target="_blank" rel="noopener noreferrer">
-                  <img
-                    src={optimizedImageUrl(b.image_url, IMAGE_WIDTHS.card) ?? b.image_url}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    onError={imageFallback(b.image_url)}
-                    className="h-48 w-full rounded-2xl object-cover"
-                    style={{ objectPosition: b.object_position ?? "center" }}
-                  />
-                </a>
-              ) : (
-                <img
-                  src={optimizedImageUrl(b.image_url, IMAGE_WIDTHS.card) ?? b.image_url}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  onError={imageFallback(b.image_url)}
-                  className="h-48 w-full rounded-2xl object-cover"
-                  style={{ objectPosition: b.object_position ?? "center" }}
-                />
-              )}
-            </div>
-          ))}
-        </div>
-
-        {banners.length > 1 && (
-          <>
-            <button
-              onClick={() => scrollToIdx(activeIdx > 0 ? activeIdx - 1 : banners.length - 1)}
-              className="absolute left-2 top-1/2 -translate-y-1/2 grid size-8 place-items-center rounded-full bg-black/30 text-white backdrop-blur-sm transition hover:bg-black/50 max-sm:hidden"
-              aria-label={t("catalog.banner.previous")}
-            >
-              <ChevronLeft className="size-4" />
-            </button>
-            <button
-              onClick={() => scrollToIdx(activeIdx < banners.length - 1 ? activeIdx + 1 : 0)}
-              className="absolute right-2 top-1/2 -translate-y-1/2 grid size-8 place-items-center rounded-full bg-black/30 text-white backdrop-blur-sm transition hover:bg-black/50 max-sm:hidden"
-              aria-label={t("catalog.banner.next")}
-            >
-              <ChevronLeft className="size-4 rotate-180" />
-            </button>
-          </>
+          {t("catalog.banner.highlights")}
+        </h2>
+        {banners.length > 1 && autoplay && (
+          <span className="flex items-center gap-1.5 rounded-full border border-[var(--shop-primary)]/20 bg-card/90 px-2.5 py-1 text-[10px] font-semibold text-muted-foreground shadow-sm">
+            <span className="relative flex size-2">
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-[var(--shop-primary)] opacity-50" />
+              <span className="relative inline-flex size-2 rounded-full bg-[var(--shop-primary)]" />
+            </span>
+            {t("catalog.banner.auto")}
+          </span>
         )}
       </div>
 
+      <div className="rounded-[1.65rem] bg-gradient-to-br from-[var(--shop-primary)]/55 via-[var(--shop-primary)]/15 to-accent p-[2px] shadow-[0_16px_38px_-20px_var(--shop-primary)]">
+        <div className="relative overflow-hidden rounded-[calc(1.65rem-2px)] bg-card p-1">
+          <div
+            ref={ref}
+            onScroll={onScroll}
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+            className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto"
+            style={{ scrollSnapStop: "always" }}
+          >
+            {banners.map((b) => (
+              <div key={b.id} className="w-full shrink-0 snap-center px-1.5 first:pl-0 last:pr-0">
+                {b.href ? (
+                  <a href={b.href} target="_blank" rel="noopener noreferrer">
+                    <img
+                      src={optimizedImageUrl(b.image_url, IMAGE_WIDTHS.card) ?? b.image_url}
+                      alt={t("catalog.banner.highlights")}
+                      loading="lazy"
+                      decoding="async"
+                      onError={imageFallback(b.image_url)}
+                      className="h-48 w-full rounded-[1.4rem] object-cover sm:h-56"
+                      style={{ objectPosition: b.object_position ?? "center" }}
+                    />
+                  </a>
+                ) : (
+                  <img
+                    src={optimizedImageUrl(b.image_url, IMAGE_WIDTHS.card) ?? b.image_url}
+                    alt={t("catalog.banner.highlights")}
+                    loading="lazy"
+                    decoding="async"
+                    onError={imageFallback(b.image_url)}
+                    className="h-48 w-full rounded-[1.4rem] object-cover sm:h-56"
+                    style={{ objectPosition: b.object_position ?? "center" }}
+                  />
+                )}
+              </div>
+            ))}
+          </div>
+
+          {banners.length > 1 && (
+            <>
+              <button
+                onClick={() => scrollToIdx(activeIdx > 0 ? activeIdx - 1 : banners.length - 1)}
+                className="absolute left-3 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full border border-white/30 bg-black/35 text-white shadow-lg backdrop-blur-md transition hover:bg-black/55 max-sm:hidden"
+                aria-label={t("catalog.banner.previous")}
+              >
+                <ChevronLeft className="size-4" />
+              </button>
+              <button
+                onClick={() => scrollToIdx(activeIdx < banners.length - 1 ? activeIdx + 1 : 0)}
+                className="absolute right-3 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full border border-white/30 bg-black/35 text-white shadow-lg backdrop-blur-md transition hover:bg-black/55 max-sm:hidden"
+                aria-label={t("catalog.banner.next")}
+              >
+                <ChevronLeft className="size-4 rotate-180" />
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+
       {indicators && banners.length > 1 && (
-        <div className="mt-3 flex justify-center gap-2">
+        <div className="mt-3 flex justify-center gap-2" aria-label={t("catalog.banner.position")}>
           {banners.map((b, i) => (
             <button
               key={b.id}
               onClick={() => scrollToIdx(i)}
-              className="inline-block size-2 rounded-full transition-colors"
+              className={`h-2 rounded-full transition-all duration-300 ${
+                i === activeIdx ? "w-6" : "w-2 opacity-50"
+              }`}
               style={{
                 backgroundColor: i === activeIdx ? "var(--shop-primary)" : "var(--color-border)",
               }}
@@ -2421,7 +2453,7 @@ function BannerCarousel({
           ))}
         </div>
       )}
-    </div>
+    </section>
   );
 }
 
@@ -4354,6 +4386,10 @@ function StorefrontDetails({
 
 function WelcomePage({
   catalog,
+  banners,
+  bannerAutoplay,
+  bannerInterval,
+  bannerIndicators,
   isOwner,
   forceEditable = false,
   theme,
@@ -4362,6 +4398,10 @@ function WelcomePage({
   onEnter,
 }: {
   catalog: Catalog;
+  banners: Banner[];
+  bannerAutoplay: boolean;
+  bannerInterval: number;
+  bannerIndicators: boolean;
   isOwner: boolean;
   forceEditable?: boolean;
   theme: React.CSSProperties;
@@ -4455,6 +4495,15 @@ function WelcomePage({
           </div>
         </div>
       </header>
+
+      {banners.length > 0 && (
+        <BannerCarousel
+          banners={banners}
+          autoplay={bannerAutoplay}
+          interval={bannerInterval}
+          indicators={bannerIndicators}
+        />
+      )}
 
       {/* ── Entrar button (primeiro) ── */}
       <div className="mt-6 px-5">

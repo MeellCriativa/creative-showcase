@@ -870,8 +870,12 @@ function PersonalizarPage() {
               max={1}
               shape="wide"
               label={t("customize.uploads.banner")}
+              cameraAndGallery
               downloadable
             />
+            <p className="-mt-2 text-xs leading-relaxed text-muted-foreground">
+              {t("customize.banner.uploadHint")}
+            </p>
 
             <div className="space-y-3 rounded-xl border border-border p-4">
               <p className="text-xs font-semibold text-foreground">

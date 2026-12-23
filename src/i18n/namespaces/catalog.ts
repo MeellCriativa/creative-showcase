@@ -70,6 +70,9 @@ export const catalog = defineNamespace({
       stockChanged: "A quantidade disponível mudou. Atualize o carrinho e tente novamente.",
     },
     banner: {
+      highlights: "Destaques",
+      auto: "automático",
+      position: "Posição dos destaques",
       previous: "Banner anterior",
       next: "Próximo banner",
       goTo: "Banner {{index}}",
@@ -353,6 +356,9 @@ export const catalog = defineNamespace({
       stockChanged: "The available quantity changed. Update your cart and try again.",
     },
     banner: {
+      highlights: "Highlights",
+      auto: "auto",
+      position: "Highlights position",
       previous: "Previous banner",
       next: "Next banner",
       goTo: "Banner {{index}}",
@@ -632,6 +638,9 @@ export const catalog = defineNamespace({
       stockChanged: "La cantidad disponible cambió. Actualiza el carrito e inténtalo de nuevo.",
     },
     banner: {
+      highlights: "Destacados",
+      auto: "automático",
+      position: "Posición de destacados",
       previous: "Banner anterior",
       next: "Banner siguiente",
       goTo: "Banner {{index}}",
