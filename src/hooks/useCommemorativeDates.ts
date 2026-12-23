@@ -12,12 +12,12 @@ export function useCommemorativeDates(catalogId?: string) {
     enabled: !!catalogId,
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("catalog_date_reminders" as any)
+        .from("catalog_date_reminders")
         .select("id,title,event_date,repeat_yearly,remind_days_before")
         .eq("catalog_id", catalogId!)
         .order("event_date", { ascending: true });
       if (error) throw error;
-      return ((data ?? []) as unknown) as CustomCommemorativeDate[];
+      return data ?? [];
     },
   });
 

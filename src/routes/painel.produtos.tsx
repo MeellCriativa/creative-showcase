@@ -703,13 +703,13 @@ function ProductEditor({
       const savedProduct = draft.id
         ? await supabase
             .from("products")
-            .update(payload as any)
+            .update(payload)
             .eq("id", draft.id)
             .select("id")
             .single()
         : await supabase
             .from("products")
-            .insert({ ...payload, position: nextPosition } as any)
+            .insert({ ...payload, position: nextPosition })
             .select("id")
             .single();
       const { data: saved, error } = savedProduct;
@@ -792,7 +792,6 @@ function ProductEditor({
                 value={draft.images}
                 onChange={(v) => set("images", v)}
                 max={30}
-                purpose="product"
                 label={t("products.editor.photo")}
               />
             </div>
@@ -1416,34 +1415,7 @@ function ProductEditor({
             <div className="mt-3 space-y-3">
               {draft.variations.map((group, index) => (
                 <div key={index} className="space-y-2 rounded-xl bg-muted/60 p-3">
-        
-          <div className="rounded-2xl border border-border bg-background p-4">
-            <label className="flex items-start gap-3">
-              <input
-                type="checkbox"
-                checked={draft.coupon_active}
-                onChange={(e) => set("coupon_active", e.target.checked)}
-                className="mt-1 size-4 accent-primary"
-              />
-              <span>
-                <span className="block text-sm font-semibold text-foreground">Cupom de desconto</span>
-                <span className="mt-1 block text-xs text-muted-foreground">Ative um cupom para este produto.</span>
-              </span>
-            </label>
-            {draft.coupon_active && (
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                <label className="grid gap-1.5">
-                  <span className="text-xs font-medium text-muted-foreground">Código do cupom</span>
-                  <input className="field-input" value={draft.coupon_code} onChange={(e) => set("coupon_code", e.target.value.toUpperCase())} placeholder="EX: PROMO10" />
-                </label>
-                <label className="grid gap-1.5">
-                  <span className="text-xs font-medium text-muted-foreground">Desconto (%)</span>
-                  <input className="field-input" inputMode="decimal" value={draft.coupon_discount_percent} onChange={(e) => set("coupon_discount_percent", e.target.value)} placeholder="10" />
-                </label>
-              </div>
-            )}
-          </div>
-          <div className="flex gap-2">
+                  <div className="flex gap-2">
                     <input
                       placeholder={t("products.editor.variationTypePlaceholder")}
                       value={group.name}

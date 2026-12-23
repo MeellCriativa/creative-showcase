@@ -13,7 +13,6 @@ import { commemorativeDates } from "./namespaces/commemorativeDates.ts";
 import { checkoutEditor } from "./namespaces/checkoutEditor.ts";
 import { categories } from "./namespaces/categories.ts";
 import { common } from "./namespaces/common.ts";
-import { commemorativeDates } from "./namespaces/commemorativeDates.ts";
 import { converter } from "./namespaces/converter.ts";
 import { customize } from "./namespaces/customize.ts";
 import { forms } from "./namespaces/forms.ts";
@@ -35,7 +34,6 @@ export const messages = {
   dates: commemorativeDates.ptBR,
   home: home.ptBR,
   auth: auth.ptBR,
-  dates: commemorativeDates.ptBR,
   panel: panel.ptBR,
   products: products.ptBR,
   categories: categories.ptBR,
@@ -72,7 +70,6 @@ export const messagesByLocale: Record<Locale, Messages> = {
     stats: stats.en,
     customize: customize.en,
     catalog: catalog.en,
-    dates: commemorativeDates.en,
     checkoutEditor: checkoutEditor.en,
     payments: payments.en,
     shipping: shipping.en,
@@ -95,7 +92,6 @@ export const messagesByLocale: Record<Locale, Messages> = {
     stats: stats.es,
     customize: customize.es,
     catalog: catalog.es,
-    dates: commemorativeDates.es,
     checkoutEditor: checkoutEditor.es,
     payments: payments.es,
     shipping: shipping.es,

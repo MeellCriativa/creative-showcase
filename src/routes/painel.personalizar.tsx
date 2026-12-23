@@ -268,7 +268,7 @@ function PersonalizarPage() {
 
     const { error: catalogError } = await supabase
       .from("catalogs")
-      .update(payload as any)
+      .update(payload)
       .eq("id", catalog!.id);
 
     if (catalogError) {
@@ -537,7 +537,6 @@ function PersonalizarPage() {
           onChange={setLogo}
           max={1}
           shape="circle"
-          purpose="logo"
           label={t("customize.uploads.logo")}
           downloadable
         />
@@ -550,7 +549,6 @@ function PersonalizarPage() {
           onChange={setCover}
           max={1}
           shape="wide"
-          purpose="cover"
           label={t("customize.uploads.cover")}
           downloadable
         />
@@ -563,7 +561,6 @@ function PersonalizarPage() {
           onChange={setShareImage}
           max={1}
           shape="wide"
-          purpose="share"
           label={t("customize.uploads.shareImage")}
           downloadable
         />
@@ -872,7 +869,6 @@ function PersonalizarPage() {
               onChange={(urls) => urls.forEach(addBanner)}
               max={1}
               shape="wide"
-              purpose="banner"
               label={t("customize.uploads.banner")}
               downloadable
             />
@@ -1051,7 +1047,6 @@ function PersonalizarPage() {
               onChange={setOwnerPhotoUrl}
               max={1}
               shape="circle"
-              purpose="profile"
               label={t("customize.about.photoLabel")}
               downloadable
             />

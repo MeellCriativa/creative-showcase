@@ -134,13 +134,13 @@ function CommemorativeDatesPage() {
     try {
       const result = editingId
         ? await supabase
-            .from("catalog_date_reminders" as any)
+            .from("catalog_date_reminders")
             .update(payload)
             .eq("id", editingId)
             .eq("catalog_id", catalog.id)
             .select("id")
         : await supabase
-            .from("catalog_date_reminders" as any)
+            .from("catalog_date_reminders")
             .insert({ ...payload, catalog_id: catalog.id })
             .select("id");
       if (result.error) throw result.error;
@@ -161,7 +161,7 @@ function CommemorativeDatesPage() {
   async function deleteDate(reminder: CustomCommemorativeDate) {
     if (!catalog || !window.confirm(t("dates.deleteConfirm"))) return;
     const { data, error: deleteError } = await supabase
-      .from("catalog_date_reminders" as any)
+      .from("catalog_date_reminders")
       .delete()
       .eq("id", reminder.id)
       .eq("catalog_id", catalog.id)

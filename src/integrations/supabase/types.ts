@@ -190,6 +190,7 @@ export type Database = {
           banner_indicators: boolean
           banner_interval: number
           cart_style: string
+          category_filter_order: Json | null
           cover_url: string | null
           created_at: string
           currency: string
@@ -220,6 +221,7 @@ export type Database = {
           share_image_url: string | null
           shipping_origin_zip: string | null
           slug: string
+          storefront_start_page: string
           store_description: string | null
           store_font: string
           store_name: string
@@ -239,6 +241,7 @@ export type Database = {
           banner_indicators?: boolean
           banner_interval?: number
           cart_style?: string
+          category_filter_order?: Json | null
           cover_url?: string | null
           created_at?: string
           currency?: string
@@ -269,6 +272,7 @@ export type Database = {
           share_image_url?: string | null
           shipping_origin_zip?: string | null
           slug: string
+          storefront_start_page?: string
           store_description?: string | null
           store_font?: string
           store_name: string
@@ -288,6 +292,7 @@ export type Database = {
           banner_indicators?: boolean
           banner_interval?: number
           cart_style?: string
+          category_filter_order?: Json | null
           cover_url?: string | null
           created_at?: string
           currency?: string
@@ -318,6 +323,7 @@ export type Database = {
           share_image_url?: string | null
           shipping_origin_zip?: string | null
           slug?: string
+          storefront_start_page?: string
           store_description?: string | null
           store_font?: string
           store_name?: string
@@ -2056,6 +2062,7 @@ export type Database = {
           banner_indicators: boolean | null
           banner_interval: number | null
           cart_style: string | null
+          category_filter_order: Json | null
           cover_url: string | null
           created_at: string | null
           currency: string | null
@@ -2074,6 +2081,7 @@ export type Database = {
           share_image_url: string | null
           shipping_origin_zip: string | null
           slug: string | null
+          storefront_start_page: string | null
           store_description: string | null
           store_font: string | null
           store_name: string | null
@@ -2092,6 +2100,7 @@ export type Database = {
           banner_indicators?: boolean | null
           banner_interval?: number | null
           cart_style?: string | null
+          category_filter_order?: Json | null
           cover_url?: string | null
           created_at?: string | null
           currency?: string | null
@@ -2110,6 +2119,7 @@ export type Database = {
           share_image_url?: string | null
           shipping_origin_zip?: string | null
           slug?: string | null
+          storefront_start_page?: string | null
           store_description?: string | null
           store_font?: string | null
           store_name?: string | null
@@ -2128,6 +2138,7 @@ export type Database = {
           banner_indicators?: boolean | null
           banner_interval?: number | null
           cart_style?: string | null
+          category_filter_order?: Json | null
           cover_url?: string | null
           created_at?: string | null
           currency?: string | null
@@ -2146,6 +2157,7 @@ export type Database = {
           share_image_url?: string | null
           shipping_origin_zip?: string | null
           slug?: string | null
+          storefront_start_page?: string | null
           store_description?: string | null
           store_font?: string | null
           store_name?: string | null

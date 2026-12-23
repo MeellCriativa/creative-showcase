@@ -700,6 +700,7 @@ function PainelHome() {
           badge={commemorativeEvents.filter((event) => event.reminderDue).length}
           badgeLabel={t("dates.reminderBadge")}
         />
+        <ShortcutLink
           to="/painel/categorias"
           icon={Store}
           title={t("panel.nav.categories")}
@@ -735,19 +736,6 @@ function PainelHome() {
             {t("common.save")}
           </button>
         </div>
-
-        <Link
-          to={"/painel/datas-comemorativas" as any}
-          className="surface-card group flex items-center gap-4 p-5 transition-colors hover:bg-accent/30"
-        >
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-            <CalendarDays className="size-5" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="font-semibold text-foreground">Datas comemorativas</p>
-            <p className="mt-0.5 text-sm text-muted-foreground">Veja próximas datas e receba lembrete na véspera.</p>
-          </div>
-        </Link>
 
         <ShortcutLink
           to="/painel/conversor"
