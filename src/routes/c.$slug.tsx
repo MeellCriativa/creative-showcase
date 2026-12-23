@@ -22,6 +22,8 @@ import { CurrencyPicker } from "@/components/CurrencyPicker";
 import { DraggableWhatsappButton } from "@/components/DraggableWhatsappButton";
 import { InventoryStatusBadge } from "@/components/InventoryStatusBadge";
 import { PublicLegalFooter } from "@/components/PublicLegalFooter";
+import { StorefrontBannerCarousel } from "@/components/StorefrontBannerCarousel";
+import { StorefrontHighlights } from "@/components/StorefrontHighlights";
 import { writeToClipboard } from "@/lib/clipboard";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -46,6 +48,7 @@ import {
   formatCep,
   isValidCep,
   type Banner,
+  type CatalogHighlight,
   normalizeVariationGroups,
   type Catalog,
   type Category,
@@ -670,14 +673,24 @@ function PublicCatalog() {
         { data: products },
         { data: banners },
         inventoryResult,
+        highlightsResult,
       ] = await Promise.all([
         supabase.from("categories").select("*").eq("catalog_id", catalogId).order("position"),
         fetchProducts(),
         supabase.from("banners").select("*").eq("catalog_id", catalogId).order("position"),
         supabase.rpc("get_public_product_inventory", { p_catalog_id: catalogId }),
+        supabase
+          .from("catalog_highlights")
+          .select("id,catalog_id,title,image_url,image_urls,product_id,position,is_active,created_at")
+          .eq("catalog_id", catalogId)
+          .eq("is_active", true)
+          .order("position"),
       ]);
       if (inventoryResult.error) {
         console.warn("[catalog] estoque público indisponível:", inventoryResult.error.message);
+      }
+      if (highlightsResult.error) {
+        console.warn("[catalog] destaques públicos indisponíveis:", highlightsResult.error.message);
       }
       const inventoryByProduct = new Map(
         ((inventoryResult.data ?? []) as PublicProductInventory[]).map((row) => [
@@ -693,6 +706,7 @@ function PublicCatalog() {
           inventory: inventoryByProduct.get(product.id) ?? null,
         })),
         banners: (banners ?? []) as Banner[],
+        highlights: (highlightsResult.data ?? []) as unknown as CatalogHighlight[],
       };
     },
     retry: 1,
@@ -700,6 +714,7 @@ function PublicCatalog() {
   });
 
   const catalog = data?.catalog;
+  const highlights = data?.highlights ?? [];
   const activeFilter = filter ?? data?.categories[0]?.id ?? "all";
 
   /** Moeda da loja (lojas antigas = BRL): usada em cálculos, pedidos e cobrança. */
@@ -1660,12 +1675,18 @@ function PublicCatalog() {
           bannerAutoplay={loadedCatalog.banner_autoplay ?? true}
           bannerInterval={loadedCatalog.banner_interval ?? 4}
           bannerIndicators={loadedCatalog.banner_indicators ?? true}
+          highlights={highlights}
+          products={data?.products ?? []}
           isOwner={!!isOwner}
           forceEditable={waEditMode}
           theme={theme}
           logoSizeClass={logoSizeClass}
           logoJustify={logoJustify}
           onEnter={() => setEntered(true)}
+          onOpenProduct={(product) => {
+            setSelected(product);
+            setEntered(true);
+          }}
         />
         {pixReminderCard}
       </>
@@ -1881,10 +1902,20 @@ function PublicCatalog() {
         !directCheckoutError &&
         loadedCatalog.banner_enabled &&
         banners.length > 0 && (
-        <InstagramHighlights
+        <StorefrontBannerCarousel
           banners={banners}
           autoplay={loadedCatalog.banner_autoplay ?? true}
           interval={loadedCatalog.banner_interval ?? 4}
+          indicators={loadedCatalog.banner_indicators ?? true}
+        />
+      )}
+
+      {!directCheckoutActive && !directCheckoutError && (
+        <StorefrontHighlights
+          highlights={highlights}
+          products={data?.products ?? []}
+          primary={primary}
+          onOpenProduct={setSelected}
         />
       )}
 
@@ -2313,209 +2344,6 @@ function PublicCatalog() {
         </div>
       </nav>
     </div>
-  );
-}
-
-function InstagramHighlights({
-  banners,
-  autoplay,
-  interval,
-}: {
-  banners: Banner[];
-  autoplay: boolean;
-  interval: number;
-}) {
-  const { t } = useI18n();
-  const [activeIdx, setActiveIdx] = useState<number | null>(null);
-  const [progress, setProgress] = useState(0);
-  const duration = Math.max(2, interval) * 1000;
-  const activeBanner = activeIdx === null ? null : banners[activeIdx] ?? null;
-
-  useEffect(() => {
-    if (activeIdx === null || !autoplay) return;
-    let startedAt = Date.now();
-    const id = window.setInterval(() => {
-      const nextProgress = Math.min(100, ((Date.now() - startedAt) / duration) * 100);
-      if (nextProgress >= 100) {
-        startedAt = Date.now();
-        setProgress(0);
-        setActiveIdx((current) =>
-          current === null || current >= banners.length - 1 ? null : current + 1,
-        );
-      } else {
-        setProgress(nextProgress);
-      }
-    }, 50);
-    return () => window.clearInterval(id);
-  }, [activeIdx, autoplay, banners.length, duration]);
-
-  useEffect(() => {
-    if (activeIdx === null) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setActiveIdx(null);
-      if (event.key === "ArrowRight") {
-        setActiveIdx((current) =>
-          current === null || current >= banners.length - 1 ? null : current + 1,
-        );
-        setProgress(0);
-      }
-      if (event.key === "ArrowLeft") {
-        setActiveIdx((current) => (current === null ? null : Math.max(0, current - 1)));
-        setProgress(0);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, [activeIdx, banners.length]);
-
-  function openStory(index: number) {
-    setProgress(0);
-    setActiveIdx(index);
-  }
-
-  function showPrevious() {
-    setProgress(0);
-    setActiveIdx((current) => (current === null ? null : Math.max(0, current - 1)));
-  }
-
-  function showNext() {
-    setProgress(0);
-    setActiveIdx((current) =>
-      current === null || current >= banners.length - 1 ? null : current + 1,
-    );
-  }
-
-  if (banners.length === 0) return null;
-
-  return (
-    <>
-      <section aria-labelledby="storefront-highlights-title" className="mt-5 px-5">
-        <h2
-          id="storefront-highlights-title"
-          className="mb-3 text-base font-bold tracking-tight text-foreground"
-          style={{ fontFamily: getFontFamily("moderna") }}
-        >
-          {t("catalog.banner.highlights")}
-        </h2>
-        <div className="no-scrollbar flex gap-4 overflow-x-auto pb-1">
-          {banners.map((banner, index) => {
-            const label = t("catalog.banner.item", { index: index + 1 });
-            return (
-              <button
-                key={banner.id}
-                type="button"
-                onClick={() => openStory(index)}
-                aria-label={t("catalog.banner.openStory", { index: index + 1 })}
-                className="flex w-[76px] shrink-0 flex-col items-center gap-1.5 text-center"
-              >
-                <span className="rounded-full bg-gradient-to-tr from-amber-400 via-pink-500 to-violet-600 p-[3px] shadow-sm">
-                  <span className="block rounded-full bg-background p-[2px]">
-                    <img
-                      src={optimizedImageUrl(banner.image_url, IMAGE_WIDTHS.thumb) ?? banner.image_url}
-                      alt={label}
-                      loading="lazy"
-                      decoding="async"
-                      onError={imageFallback(banner.image_url)}
-                      className="size-[68px] rounded-full object-cover"
-                      style={{ objectPosition: banner.object_position ?? "center" }}
-                    />
-                  </span>
-                </span>
-                <span className="w-full truncate text-xs text-foreground">{label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {activeBanner && activeIdx !== null && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={t("catalog.banner.openStory", { index: activeIdx + 1 })}
-          className="fixed inset-0 z-[100] bg-black/95 text-white"
-          onClick={() => setActiveIdx(null)}
-        >
-          <div
-            className="relative mx-auto flex h-[100dvh] w-full max-w-md flex-col overflow-hidden bg-black"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <img
-              src={optimizedImageUrl(activeBanner.image_url, IMAGE_WIDTHS.detail) ?? activeBanner.image_url}
-              alt={t("catalog.banner.item", { index: activeIdx + 1 })}
-              loading="eager"
-              decoding="async"
-              onError={imageFallback(activeBanner.image_url)}
-              className="absolute inset-0 size-full object-contain"
-              style={{ objectPosition: activeBanner.object_position ?? "center" }}
-            />
-            <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/55" />
-            <div className="absolute inset-x-0 top-0 z-10 p-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
-              <div className="mb-3 flex gap-1">
-                {banners.map((banner, index) => (
-                  <span key={banner.id} className="h-0.5 flex-1 overflow-hidden rounded-full bg-white/35">
-                    <span
-                      className="block h-full bg-white"
-                      style={{
-                        width:
-                          index < activeIdx
-                            ? "100%"
-                            : index === activeIdx
-                              ? `${progress}%`
-                              : "0%",
-                      }}
-                    />
-                  </span>
-                ))}
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold">
-                  {t("catalog.banner.item", { index: activeIdx + 1 })}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setActiveIdx(null)}
-                  aria-label={t("common.close")}
-                  className="grid size-10 place-items-center rounded-full bg-black/35"
-                >
-                  <X className="size-5" />
-                </button>
-              </div>
-            </div>
-            {activeIdx > 0 && (
-              <button
-                type="button"
-                onClick={showPrevious}
-                aria-label={t("catalog.banner.previous")}
-                className="absolute inset-y-16 left-0 z-10 w-1/3"
-              />
-            )}
-            <button
-              type="button"
-              onClick={showNext}
-              aria-label={t("catalog.banner.next")}
-              className="absolute inset-y-16 right-0 z-10 w-1/3"
-            />
-            {activeBanner.href && (
-              <a
-                href={activeBanner.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(event) => event.stopPropagation()}
-                className="absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-10 -translate-x-1/2 rounded-full border border-white/75 bg-black/55 px-5 py-2.5 text-sm font-semibold backdrop-blur"
-              >
-                {t("catalog.banner.openLink")}
-              </a>
-            )}
-          </div>
-        </div>
-      )}
-    </>
   );
 }
 
@@ -4571,24 +4399,30 @@ function WelcomePage({
   bannerAutoplay,
   bannerInterval,
   bannerIndicators,
+  highlights,
+  products,
   isOwner,
   forceEditable = false,
   theme,
   logoSizeClass,
   logoJustify,
   onEnter,
+  onOpenProduct,
 }: {
   catalog: Catalog;
   banners: Banner[];
   bannerAutoplay: boolean;
   bannerInterval: number;
   bannerIndicators: boolean;
+  highlights: CatalogHighlight[];
+  products: Product[];
   isOwner: boolean;
   forceEditable?: boolean;
   theme: React.CSSProperties;
   logoSizeClass: string;
   logoJustify: string;
   onEnter: () => void;
+  onOpenProduct: (product: Product) => void;
 }) {
   const { t } = useI18n();
   const primary = catalog.primary_color ?? "#8b5cf6";
@@ -4678,12 +4512,23 @@ function WelcomePage({
       </header>
 
       {banners.length > 0 && (
-        <InstagramHighlights
+        <StorefrontBannerCarousel
           banners={banners}
           autoplay={bannerAutoplay}
           interval={bannerInterval}
+          indicators={bannerIndicators}
         />
       )}
+
+      <StorefrontHighlights
+        highlights={highlights}
+        products={products}
+        primary={primary}
+        onOpenProduct={(product) => {
+          onEnter();
+          onOpenProduct(product);
+        }}
+      />
 
       {/* ── Entrar button (primeiro) ── */}
       <div className="mt-6 px-5">

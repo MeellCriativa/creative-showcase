@@ -85,7 +85,8 @@ test("state é rejeitado se adulterado, expirado, de outro ambiente ou sem assin
     assert.equal(await readOAuthState(state, "sandbox", NOW + ME_STATE_TTL_MS + 1), null);
 
     const [payload, signature] = state.split(".");
-    const tampered = `${payload}.${signature === "a" ? "b" : "a"}${signature!.slice(1)}`;
+    const tamperedSignature = `${signature?.[0] === "a" ? "b" : "a"}${signature?.slice(1) ?? ""}`;
+    const tampered = `${payload}.${tamperedSignature}`;
     assert.equal(await readOAuthState(tampered, "sandbox", NOW), null);
     assert.equal(await readOAuthState(CATALOG, "sandbox", NOW), null);
     assert.equal(await readOAuthState(null, "sandbox", NOW), null);

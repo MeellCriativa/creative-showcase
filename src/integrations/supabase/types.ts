@@ -72,6 +72,57 @@ export type Database = {
           },
         ]
       }
+      catalog_highlights: {
+        Row: {
+          catalog_id: string
+          created_at: string
+          id: string
+          image_url: string
+          image_urls: Json
+          is_active: boolean
+          position: number
+          product_id: string | null
+          title: string
+        }
+        Insert: {
+          catalog_id: string
+          created_at?: string
+          id?: string
+          image_url: string
+          image_urls?: Json
+          is_active?: boolean
+          position?: number
+          product_id?: string | null
+          title: string
+        }
+        Update: {
+          catalog_id?: string
+          created_at?: string
+          id?: string
+          image_url?: string
+          image_urls?: Json
+          is_active?: boolean
+          position?: number
+          product_id?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "catalog_highlights_catalog_id_fkey"
+            columns: ["catalog_id"]
+            isOneToOne: false
+            referencedRelation: "catalogs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "catalog_highlights_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       catalog_coupons: {
         Row: {
           active: boolean

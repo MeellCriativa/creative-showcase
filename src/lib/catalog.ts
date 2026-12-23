@@ -207,6 +207,18 @@ export type Banner = {
   device?: "desktop" | "mobile";
 };
 
+export type CatalogHighlight = {
+  id: string;
+  catalog_id: string;
+  title: string;
+  image_url: string;
+  image_urls?: string[];
+  product_id: string | null;
+  position: number;
+  is_active: boolean;
+  created_at: string;
+};
+
 export type Order = {
   id: string;
   catalog_id: string;

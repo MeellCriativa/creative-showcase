@@ -9,6 +9,7 @@ const read = (path: string) => readFileSync(`${root}${path}`, "utf8");
 test("banner uploader offers separate camera and gallery inputs", () => {
   const uploader = read("src/components/ImageUploader.tsx");
   const customize = read("src/routes/painel.personalizar.tsx");
+  const highlights = read("src/components/StorefrontHighlights.tsx");
 
   assert.match(uploader, /cameraAndGallery\?: boolean/);
   assert.match(uploader, /capture="environment"/);
@@ -16,27 +17,37 @@ test("banner uploader offers separate camera and gallery inputs", () => {
   assert.match(uploader, /forms\.uploader\.takePhoto/);
   assert.match(uploader, /forms\.uploader\.chooseFromGallery/);
   assert.match(customize, /cameraAndGallery/);
+  assert.match(customize, /StorefrontHighlightsManager catalogId=\{catalog\.id\} userId=\{user\.id\}/);
+  assert.match(highlights, /getUserMedia/);
+  assert.match(highlights, /accept="image\/\*"/);
+  assert.match(highlights, /capture="environment"/);
+  assert.match(highlights, /Choose from gallery|choosePhoto/);
+  assert.match(highlights, /image_urls: imageUrls/);
 });
 
-test("public highlights use Instagram-style circles and open autoplaying stories", () => {
+test("banners remain separate from Instagram-style highlights and stories", () => {
   const catalog = read("src/routes/c.$slug.tsx");
+  const bannerCarousel = read("src/components/StorefrontBannerCarousel.tsx");
+  const highlights = read("src/components/StorefrontHighlights.tsx");
   const messages = read("src/i18n/namespaces/catalog.ts");
   const customizeMessages = read("src/i18n/namespaces/customize.ts");
 
-  assert.match(catalog, /catalog\.banner\.highlights/);
-  assert.match(catalog, /function InstagramHighlights/);
-  assert.match(catalog, /rounded-full bg-gradient-to-tr from-amber-400 via-pink-500 to-violet-600/);
-  assert.match(catalog, /role="dialog"/);
-  assert.match(catalog, /if \(activeIdx === null \|\| !autoplay\) return/);
-  assert.match(catalog, /setInterval\(\(\) => \{/);
-  assert.match(catalog, /activeBanner\.href/);
-  assert.match(catalog, /banners\.map\(\(banner, index\)/);
-  assert.doesNotMatch(catalog, /className="h-48 w-full rounded-/);
+  assert.match(catalog, /\.from\("catalog_highlights"\)/);
+  assert.match(catalog, /\.eq\("is_active", true\)/);
+  assert.match(catalog, /<StorefrontBannerCarousel/);
+  assert.match(catalog, /<StorefrontHighlights/);
+  assert.match(catalog, /banner_enabled/);
+  assert.match(bannerCarousel, /h-44 w-full rounded-2xl object-cover/);
+  assert.match(bannerCarousel, /banner\.href/);
+  assert.match(highlights, /rounded-full border-2 border-background object-cover/);
+  assert.match(highlights, /role="dialog"/);
+  assert.match(highlights, /onComplete/);
+  assert.match(highlights, /setInterval\(\(\) => \{/);
   assert.match(catalog, /<WelcomePage\s+catalog=\{loadedCatalog\}\s+banners=/);
-  assert.match(catalog, /banners\.length > 0 && \(\s*<InstagramHighlights/s);
-  assert.match(messages, /highlights: "Destaques"/);
-  assert.match(messages, /openStory: "Abrir destaque \{\{index\}\}"/);
-  assert.match(customizeMessages, /Adicione fotos da câmera ou da galeria/);
+  assert.match(catalog, /<StorefrontHighlights\s+highlights=\{highlights\}/);
+  assert.match(messages, /title: "Destaques"/);
+  assert.match(customizeMessages, /title: "Destaques da vitrine"/);
+  assert.match(customizeMessages, /Choose from gallery/);
 });
 
 test("coupon shortcut in the panel opens product coupon management", () => {

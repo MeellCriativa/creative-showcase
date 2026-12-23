@@ -15,6 +15,7 @@ import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { ImageUploader } from "@/components/ImageUploader";
+import { StorefrontHighlightsManager } from "@/components/StorefrontHighlights";
 import { CurrencyPicker } from "@/components/CurrencyPicker";
 import { CartIcon, CART_STYLES } from "@/components/CartIcons";
 import { EyedropperColorInput } from "@/components/EyedropperColorInput";
@@ -442,7 +443,7 @@ function PersonalizarPage() {
 
         {bannerEnabled && banners.length > 0 && (
           <div className="border-t border-border px-4 py-2">
-            <BannerPreviewCarousel banners={banners} />
+            <BannerPreviewCarousel banners={banners} color={primary} />
           </div>
         )}
       </div>
@@ -927,6 +928,10 @@ function PersonalizarPage() {
       </Field>
 
       {/* ── Descrição da Loja ── */}
+      {user?.id && catalog?.id && (
+        <StorefrontHighlightsManager catalogId={catalog.id} userId={user.id} />
+      )}
+
       <Field
         label={t("customize.fields.storeDescription")}
         hint={t("customize.hints.storeDescription")}
@@ -1217,37 +1222,107 @@ function BannerPositionEditor({
 
 function BannerPreviewCarousel({
   banners,
+  color,
 }: {
   banners: { id: string; image_url: string; object_position?: string }[];
+  color?: string;
 }) {
   const { t } = useI18n();
+  const ref = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(0);
+
+  function scrollTo(nextIndex: number) {
+    const list = ref.current;
+    const slide = list?.children[nextIndex] as HTMLElement | undefined;
+    if (!list || !slide) return;
+    list.scrollTo({ left: slide.offsetLeft, behavior: "smooth" });
+    setIndex(nextIndex);
+  }
+
+  useEffect(() => {
+    if (banners.length < 2) return;
+    const timer = window.setInterval(() => {
+      scrollTo((index + 1) % banners.length);
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [banners.length, index]);
+
+  function onScroll() {
+    const list = ref.current;
+    if (!list) return;
+    let closest = 0;
+    let distance = Infinity;
+    Array.from(list.children).forEach((child, childIndex) => {
+      const currentDistance = Math.abs(list.scrollLeft - (child as HTMLElement).offsetLeft);
+      if (currentDistance < distance) {
+        distance = currentDistance;
+        closest = childIndex;
+      }
+    });
+    setIndex(closest);
+  }
 
   if (banners.length === 0) return null;
 
   return (
     <section aria-label={t("customize.fields.banner")} className="min-w-0">
       <p className="mb-2 text-xs font-semibold text-foreground">{t("customize.fields.banner")}</p>
-      <div className="no-scrollbar flex gap-3 overflow-x-auto pb-1">
-        {banners.map((banner, index) => (
-          <div key={banner.id} className="flex w-[64px] shrink-0 flex-col items-center gap-1">
-            <span className="rounded-full bg-gradient-to-tr from-amber-400 via-pink-500 to-violet-600 p-[2px]">
-              <span className="block rounded-full bg-background p-[2px]">
+      <div className="relative overflow-hidden rounded-xl">
+        <div
+          ref={ref}
+          onScroll={onScroll}
+          className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto"
+        >
+          {banners.map((banner) => (
+            <div key={banner.id} className="w-full shrink-0 snap-center">
               <img
-                src={optimizedImageUrl(banner.image_url, IMAGE_WIDTHS.thumb) ?? banner.image_url}
-                alt={t("customize.banner.indexLabel", { index: index + 1 })}
+                src={optimizedImageUrl(banner.image_url, IMAGE_WIDTHS.card) ?? banner.image_url}
+                alt={t("customize.banner.imageAlt")}
                 loading="lazy"
                 onError={imageFallback(banner.image_url)}
-                className="size-14 rounded-full object-cover"
+                className="h-24 w-full rounded-xl object-cover"
                 style={{ objectPosition: banner.object_position ?? "center" }}
               />
-              </span>
-            </span>
-            <span className="text-[10px] text-muted-foreground">
-              {t("catalog.banner.item", { index: index + 1 })}
-            </span>
-          </div>
-        ))}
+            </div>
+          ))}
+        </div>
+        {banners.length > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={() => scrollTo((index - 1 + banners.length) % banners.length)}
+              aria-label={t("common.previous")}
+              className="absolute left-1 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded-full bg-black/30 text-white backdrop-blur-sm sm:hidden"
+            >
+              <ChevronLeft className="size-3" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollTo((index + 1) % banners.length)}
+              aria-label={t("common.next")}
+              className="absolute right-1 top-1/2 grid size-6 -translate-y-1/2 rotate-180 place-items-center rounded-full bg-black/30 text-white backdrop-blur-sm sm:hidden"
+            >
+              <ChevronLeft className="size-3" />
+            </button>
+          </>
+        )}
       </div>
+      {banners.length > 1 && (
+        <div className="mt-2 flex justify-center gap-1.5">
+          {banners.map((banner, childIndex) => (
+            <button
+              key={banner.id}
+              type="button"
+              onClick={() => scrollTo(childIndex)}
+              className="inline-block size-1.5 rounded-full transition-colors"
+              style={{
+                backgroundColor: childIndex === index ? (color ?? "#8b5cf6") : "#d1d5db",
+              }}
+              aria-label={t("customize.banner.indexLabel", { index: childIndex + 1 })}
+            />
+          ))}
+        </div>
+      )}
     </section>
   );
 }
