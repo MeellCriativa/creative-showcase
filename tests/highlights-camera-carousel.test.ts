@@ -27,6 +27,8 @@ test("public highlights are titled, visually framed and autoplay when enabled", 
   assert.match(catalog, /bg-gradient-to-br from-\[var\(--shop-primary\)\]\/55/);
   assert.match(catalog, /if \(!autoplay \|\| paused \|\| banners\.length <= 1\) return/);
   assert.match(catalog, /setInterval\(\(\) => \{/);
+  assert.match(catalog, /<WelcomePage\s+catalog=\{loadedCatalog\}\s+banners=/);
+  assert.match(catalog, /banners\.length > 0 && \(\s*<BannerCarousel/s);
   assert.match(messages, /highlights: "Destaques"/);
   assert.match(customizeMessages, /Adicione fotos da câmera ou da galeria/);
 });
