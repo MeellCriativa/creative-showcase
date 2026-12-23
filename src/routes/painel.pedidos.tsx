@@ -55,6 +55,8 @@ type OrderRow = {
   note: string | null;
   total: number;
   subtotal: number | null;
+  coupon_code?: string | null;
+  discount_amount?: number | null;
   delivery_method: string | null;
   shipping_zip: string | null;
   customer_street: string | null;
@@ -967,6 +969,14 @@ function OrderCard({
           {t("orders.dateAt", { date: formattedDate, time: formattedTime })}
         </p>
       </div>
+      {order.coupon_code && Number(order.discount_amount ?? 0) > 0 && (
+        <p className="mt-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+          {t("orders.couponApplied", {
+            code: order.coupon_code,
+            value: money(Number(order.discount_amount)),
+          })}
+        </p>
+      )}
 
       {order.note && (
         <p className="mt-2 rounded-xl bg-accent/50 px-3 py-2 text-xs text-muted-foreground">

@@ -7,6 +7,8 @@ import { sendSellerOrderPush } from "./seller_push.ts";
 import { buildBrevoEmailPayload } from "./digital_delivery_pure.ts";
 import {
   buildSellerOrderEmail,
+  isAgendaCreatorPlanOrder,
+  isSellerPaymentConfirmed,
   isRecentOrder,
   type SellerOrderEmailInput,
 } from "./seller_notifications_pure.ts";
@@ -40,6 +42,7 @@ type OrderRow = {
   total: number;
   currency: string | null;
   payment_method: string | null;
+  payment_status: string | null;
   created_at: string;
   items: unknown;
 };
@@ -73,7 +76,7 @@ export async function notifySellerNewOrder(orderId: string): Promise<void> {
 
     const { data: order, error: orderError } = await db
       .from("orders")
-      .select("id,catalog_id,customer_name,customer_phone,customer_email,total,currency,payment_method,created_at,items")
+      .select("id,catalog_id,customer_name,customer_phone,customer_email,total,currency,payment_method,payment_status,created_at,items")
       .eq("id", orderId)
       .maybeSingle();
     if (orderError || !order) {
@@ -85,6 +88,13 @@ export async function notifySellerNewOrder(orderId: string): Promise<void> {
       return;
     }
     const row = order as OrderRow;
+    if (
+      isAgendaCreatorPlanOrder(row.items) &&
+      !isSellerPaymentConfirmed(row.payment_status)
+    ) {
+      log("plano Agenda Creator aguardando pagamento confirmado", orderId);
+      return;
+    }
     if (!isRecentOrder(row.created_at)) {
       log("pedido antigo; ignorado", orderId);
       await db

@@ -148,10 +148,50 @@ test("opção de valor inexistente é rejeitada", () => {
   assert.equal(resolved.ok === false && resolved.code, "invalid_variation");
 });
 
+test("checkout valida o ID da opção de preço no catálogo oficial", () => {
+  const p = product({
+    price_options: [
+      { id: "annual-id", label: "Anual", price: 100 },
+      { id: "lifetime-id", label: "Vitalício", price: 150 },
+    ],
+  });
+  const annual = resolveUnitPrice(p, null, "annual-id");
+  assert.equal(annual.ok, true);
+  assert.equal(annual.ok && annual.unitPrice, 100);
+  assert.equal(annual.ok && annual.canonicalVariation, "Valor: Anual");
+
+  const invalid = resolveUnitPrice(p, null, "forged-id");
+  assert.equal(invalid.ok, false);
+  assert.equal(invalid.ok === false && invalid.code, "invalid_variation");
+
+  const mismatch = resolveUnitPrice(p, "Valor: Anual", "lifetime-id");
+  assert.equal(mismatch.ok, false);
+  assert.equal(mismatch.ok === false && mismatch.code, "invalid_variation");
+
+  const cart = priceCart(
+    [p],
+    [{ product_id: p.id, quantity: 1, price_option_id: "lifetime-id" }],
+    "BRL",
+  );
+  assert.equal(cart.ok, true);
+  assert.equal(cart.ok && cart.subtotal, 150);
+
+  const forgedCart = priceCart(
+    [p],
+    [{ product_id: p.id, quantity: 1, price_option_id: "forged-id" }],
+    "BRL",
+  );
+  assert.equal(forgedCart.ok, false);
+  assert.equal(forgedCart.ok === false && forgedCart.code, "invalid_variation");
+});
+
 test("produto sem opções de valor rejeita variação de valor", () => {
   const resolved = resolveUnitPrice(product(), "Valor: 50");
   assert.equal(resolved.ok, false);
   assert.equal(resolved.ok === false && resolved.code, "invalid_variation");
+  const forgedOption = resolveUnitPrice(product(), null, "forged-id");
+  assert.equal(forgedOption.ok, false);
+  assert.equal(forgedOption.ok === false && forgedOption.code, "invalid_variation");
 });
 
 test("produto sem opções e sem variação usa o preço do banco", () => {

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -34,7 +34,10 @@ import { formatMoney, getCurrencySymbol, resolveStoreCurrency } from "@/lib/curr
 import { normalizeDecimalInput, parseDecimalInput } from "@/lib/decimalInput";
 import { isValidExternalUrl } from "@/lib/checkoutConfig";
 import { IMAGE_WIDTHS, imageFallback, optimizedImageUrl } from "@/lib/imageUrls";
-import { buildProductCheckoutUrl } from "@/lib/productLinks";
+import {
+  AGENDA_CREATOR_PRODUCT_ID,
+  buildProductCheckoutUrl,
+} from "@/lib/productLinks";
 import { SITE_URL } from "@/lib/site";
 import {
   saveProductInventorySettings,
@@ -63,6 +66,7 @@ type Draft = {
   coupon_code: string;
   coupon_discount_percent: string;
   coupon_price_option_id: string;
+  checkout_link_overrides: Record<string, string>;
   category_id: string;
   images: string[];
   variations: VariationGroup[];
@@ -103,6 +107,7 @@ const emptyDraft: Draft = {
   coupon_code: "",
   coupon_discount_percent: "",
   coupon_price_option_id: "",
+  checkout_link_overrides: {},
   category_id: "",
   images: [],
   variations: [],
@@ -205,6 +210,7 @@ function ProdutosPage() {
       coupon_code: (product as any).coupon_code ?? "",
       coupon_discount_percent: (product as any).coupon_discount_percent != null ? String((product as any).coupon_discount_percent) : "",
       coupon_price_option_id: (product as any).coupon_price_option_id ?? "",
+      checkout_link_overrides: product.checkout_link_overrides ?? {},
       category_id: product.category_id ?? "",
       images: product.images ?? [],
       variations: normalizeVariationGroups(product.variations ?? []),
@@ -481,8 +487,14 @@ function ProductEditor({
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) =>
     setDraft({ ...draft, [key]: value });
   const [copiedLink, setCopiedLink] = useState<string | null>(null);
+  const [checkoutLinksDirty, setCheckoutLinksDirty] = useState(false);
+  const checkoutLinkInputs = useRef<Record<string, HTMLInputElement | null>>({});
   /** Texto bruto dos valores das opções: preserva a vírgula enquanto o usuário digita. */
   const [priceOptionInputs, setPriceOptionInputs] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    setCheckoutLinksDirty(false);
+  }, [draft.id, catalogSlug]);
 
   /** Link direto do produto (ou de uma opção de valor), já salvo no catálogo. */
   const checkoutLink = (priceOptionId?: string) =>
@@ -492,8 +504,28 @@ function ProductEditor({
           catalogSlug,
           draft.id,
           priceOptionId,
+          catalogSlug === "meell-criativa" &&
+            draft.id === AGENDA_CREATOR_PRODUCT_ID &&
+            !!priceOptionId,
         )
       : "";
+
+  const editableCheckoutLink = (key: string, priceOptionId?: string) =>
+    draft.checkout_link_overrides[key] ?? checkoutLink(priceOptionId);
+
+  const updateCheckoutLink = (key: string, value: string) => {
+    const overrides = { ...draft.checkout_link_overrides };
+    if (value.trim()) overrides[key] = value;
+    else delete overrides[key];
+    setDraft({ ...draft, checkout_link_overrides: overrides });
+    setCheckoutLinksDirty(true);
+  };
+
+  const focusCheckoutLink = (key: string) => {
+    const input = checkoutLinkInputs.current[key];
+    input?.focus();
+    input?.select();
+  };
 
   async function copyCheckoutLink(url: string, key: string) {
     if (!url) return;
@@ -580,49 +612,62 @@ function ProductEditor({
       }
       externalUrl = candidate;
     }
+    const savedPriceOptions = draft.price_options
+      .map((o) => {
+        const raw = priceOptionInputs[o.id];
+        const price = raw == null ? o.price : parseDecimalInput(raw);
+        return { ...o, price: Number.isNaN(price) ? 0 : price };
+      })
+      .filter((o) => o.label.trim() && o.price > 0);
+    const savedOptionIds = new Set(savedPriceOptions.map((option) => option.id));
+    const checkoutLinkOverrides = Object.fromEntries(
+      Object.entries(draft.checkout_link_overrides).filter(([key]) => {
+        if (key === "product") return true;
+        return key.startsWith("value:") && savedOptionIds.has(key.slice("value:".length));
+      }),
+    );
+    if (Object.values(checkoutLinkOverrides).some((url) => !isValidExternalUrl(url))) {
+      toast.error(t("products.errors.checkoutLinkInvalid"));
+      return;
+    }
     setSaving(true);
     try {
       const payload = {
-      catalog_id: catalogId,
-      name: draft.name.trim(),
-      description: draft.description.trim() || null,
-      price: Number(draft.price.replace(",", ".")) || 0,
-      sale_price: draft.sale_price ? Number(draft.sale_price.replace(",", ".")) : null,
-      price_options: draft.price_options
-        .map((o) => {
-          const raw = priceOptionInputs[o.id];
-          const price = raw == null ? o.price : parseDecimalInput(raw);
-          return { ...o, price: Number.isNaN(price) ? 0 : price };
-        })
-        .filter((o) => o.label.trim() && o.price > 0),
-      category_id: draft.category_id || null,
-      images: draft.images,
-      variations: normalizeVariationGroups(draft.variations),
-      available: draft.available,
-      is_new: draft.is_new,
-      is_bestseller: draft.is_bestseller,
-      product_type: isPhysical ? "fisico" : "digital",
-      additional_info: draft.additional_info.trim() || null,
-      digital_delivery_mode: isPhysical ? "file" : isLinkMode ? "link" : "file",
-      digital_external_url: externalUrl,
-      digital_file_path: isPhysical || isLinkMode ? null : draft.digital_file_path,
-      digital_file_name: isPhysical || isLinkMode ? null : draft.digital_file_name,
-      digital_file_mime: isPhysical || isLinkMode ? null : draft.digital_file_mime,
-      digital_file_size: isPhysical || isLinkMode ? null : draft.digital_file_size,
-      digital_file_checksum: isPhysical || isLinkMode ? null : draft.digital_file_checksum,
-      digital_instructions: isPhysical ? null : draft.digital_instructions.trim() || null,
-      digital_link_ttl_minutes: isPhysical
-        ? null
-        : Math.min(10080, Math.max(5, Number(draft.digital_link_ttl_minutes) || 1440)),
-      digital_max_downloads: isPhysical
-        ? null
-        : Math.min(100, Math.max(1, Number(draft.digital_max_downloads) || 5)),
-      weight_grams:
-        isPhysical && draft.weight_grams ? Number(draft.weight_grams.replace(",", ".")) : null,
-      length_cm: isPhysical && draft.length_cm ? Number(draft.length_cm.replace(",", ".")) : null,
-      width_cm: isPhysical && draft.width_cm ? Number(draft.width_cm.replace(",", ".")) : null,
-      height_cm: isPhysical && draft.height_cm ? Number(draft.height_cm.replace(",", ".")) : null,
-    };
+        catalog_id: catalogId,
+        name: draft.name.trim(),
+        description: draft.description.trim() || null,
+        price: Number(draft.price.replace(",", ".")) || 0,
+        sale_price: draft.sale_price ? Number(draft.sale_price.replace(",", ".")) : null,
+        price_options: savedPriceOptions,
+        category_id: draft.category_id || null,
+        images: draft.images,
+        variations: normalizeVariationGroups(draft.variations),
+        available: draft.available,
+        is_new: draft.is_new,
+        is_bestseller: draft.is_bestseller,
+        product_type: isPhysical ? "fisico" : "digital",
+        additional_info: draft.additional_info.trim() || null,
+        digital_delivery_mode: isPhysical ? "file" : isLinkMode ? "link" : "file",
+        digital_external_url: externalUrl,
+        digital_file_path: isPhysical || isLinkMode ? null : draft.digital_file_path,
+        digital_file_name: isPhysical || isLinkMode ? null : draft.digital_file_name,
+        digital_file_mime: isPhysical || isLinkMode ? null : draft.digital_file_mime,
+        digital_file_size: isPhysical || isLinkMode ? null : draft.digital_file_size,
+        digital_file_checksum: isPhysical || isLinkMode ? null : draft.digital_file_checksum,
+        digital_instructions: isPhysical ? null : draft.digital_instructions.trim() || null,
+        digital_link_ttl_minutes: isPhysical
+          ? null
+          : Math.min(10080, Math.max(5, Number(draft.digital_link_ttl_minutes) || 1440)),
+        digital_max_downloads: isPhysical
+          ? null
+          : Math.min(100, Math.max(1, Number(draft.digital_max_downloads) || 5)),
+        weight_grams:
+          isPhysical && draft.weight_grams ? Number(draft.weight_grams.replace(",", ".")) : null,
+        length_cm: isPhysical && draft.length_cm ? Number(draft.length_cm.replace(",", ".")) : null,
+        width_cm: isPhysical && draft.width_cm ? Number(draft.width_cm.replace(",", ".")) : null,
+        height_cm: isPhysical && draft.height_cm ? Number(draft.height_cm.replace(",", ".")) : null,
+        ...(checkoutLinksDirty ? { checkout_link_overrides: checkoutLinkOverrides } : {}),
+      };
       const savedProduct = draft.id
         ? await supabase
             .from("products")
@@ -638,6 +683,13 @@ function ProductEditor({
       const { data: saved, error } = savedProduct;
       if (error) {
         console.error("[produtos] falha ao salvar:", error);
+        if (
+          /checkout_link_overrides/i.test(error.message) &&
+          /42703|schema cache|does not exist/i.test(error.message)
+        ) {
+          toast.error(t("products.errors.checkoutLinkMigrationRequired"));
+          return;
+        }
         toast.error(t("products.errors.saveFailed"));
         return;
       }
@@ -804,7 +856,12 @@ function ProductEditor({
                     aria-label={t("products.editor.copyValueLink")}
                     title={t("products.editor.copyValueLink")}
                     disabled={!draft.id}
-                    onClick={() => void copyCheckoutLink(checkoutLink(opt.id), opt.id)}
+                    onClick={() =>
+                      void copyCheckoutLink(
+                        editableCheckoutLink(`value:${opt.id}`, opt.id),
+                        opt.id,
+                      )
+                    }
                     className="grid size-9 shrink-0 place-items-center rounded-xl border border-border text-muted-foreground disabled:opacity-40"
                   >
                     {copiedLink === opt.id ? (
@@ -855,57 +912,102 @@ function ProductEditor({
                 {t("products.editor.saveToGenerateLink")}
               </p>
             ) : (
-              <div className="mt-3 space-y-2">
-                <div className="flex items-center gap-2">
-                  <span className="w-24 shrink-0 truncate text-xs font-medium text-foreground">
+              <div className="mt-3 space-y-3">
+                <div className="space-y-1.5">
+                  <span className="block truncate text-xs font-medium text-foreground">
                     {t("products.editor.productLinkLabel")}
                   </span>
-                  <input
-                    readOnly
-                    aria-label={t("products.editor.copyProductLink")}
-                    value={checkoutLink()}
-                    onFocus={(e) => e.currentTarget.select()}
-                    className="input-base min-w-0 flex-1 py-2 text-xs"
-                  />
-                  <button
-                    type="button"
-                    aria-label={t("products.editor.copyProductLink")}
-                    title={t("products.editor.copyProductLink")}
-                    onClick={() => void copyCheckoutLink(checkoutLink(), "product")}
-                    className="grid size-9 shrink-0 place-items-center rounded-xl border border-border text-muted-foreground"
-                  >
-                    {copiedLink === "product" ? (
-                      <Check className="size-4 text-green-600" />
-                    ) : (
-                      <Copy className="size-4" />
-                    )}
-                  </button>
-                </div>
-                {draft.price_options.map((opt) => (
-                  <div key={opt.id} className="flex items-center gap-2">
-                    <span className="w-24 shrink-0 truncate text-xs font-medium text-foreground">
-                      {opt.label.trim() || "—"}
-                    </span>
+                  <div className="flex items-center gap-2">
                     <input
-                      readOnly
-                      aria-label={t("products.editor.copyValueLink")}
-                      value={checkoutLink(opt.id)}
+                      ref={(input) => {
+                        checkoutLinkInputs.current["product"] = input;
+                      }}
+                      type="text"
+                      inputMode="url"
+                      autoComplete="off"
+                      autoCapitalize="off"
+                      spellCheck={false}
+                      aria-label={t("products.editor.copyProductLink")}
+                      value={editableCheckoutLink("product")}
+                      onChange={(e) => updateCheckoutLink("product", e.target.value)}
                       onFocus={(e) => e.currentTarget.select()}
-                      className="input-base min-w-0 flex-1 py-2 text-xs"
+                      className="input-base min-w-0 flex-1 cursor-text py-2 text-xs"
                     />
                     <button
                       type="button"
-                      aria-label={t("products.editor.copyValueLink")}
-                      title={t("products.editor.copyValueLink")}
-                      onClick={() => void copyCheckoutLink(checkoutLink(opt.id), opt.id)}
+                      aria-label={t("products.editor.editCheckoutLink")}
+                      title={t("products.editor.editCheckoutLink")}
+                      onClick={() => focusCheckoutLink("product")}
                       className="grid size-9 shrink-0 place-items-center rounded-xl border border-border text-muted-foreground"
                     >
-                      {copiedLink === opt.id ? (
+                      <Pencil className="size-4" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={t("products.editor.copyProductLink")}
+                      title={t("products.editor.copyProductLink")}
+                      onClick={() =>
+                        void copyCheckoutLink(editableCheckoutLink("product"), "product")
+                      }
+                      className="grid size-9 shrink-0 place-items-center rounded-xl border border-border text-muted-foreground"
+                    >
+                      {copiedLink === "product" ? (
                         <Check className="size-4 text-green-600" />
                       ) : (
                         <Copy className="size-4" />
                       )}
                     </button>
+                  </div>
+                </div>
+                {draft.price_options.map((opt) => (
+                  <div key={opt.id} className="space-y-1.5">
+                    <span className="block truncate text-xs font-medium text-foreground">
+                      {opt.label.trim() || "—"}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <input
+                        ref={(input) => {
+                          checkoutLinkInputs.current[`value:${opt.id}`] = input;
+                        }}
+                        type="text"
+                        inputMode="url"
+                        autoComplete="off"
+                        autoCapitalize="off"
+                        spellCheck={false}
+                        aria-label={t("products.editor.copyValueLink")}
+                        value={editableCheckoutLink(`value:${opt.id}`, opt.id)}
+                        onChange={(e) => updateCheckoutLink(`value:${opt.id}`, e.target.value)}
+                        onFocus={(e) => e.currentTarget.select()}
+                        className="input-base min-w-0 flex-1 cursor-text py-2 text-xs"
+                      />
+                      <button
+                        type="button"
+                        aria-label={t("products.editor.editCheckoutLink")}
+                        title={t("products.editor.editCheckoutLink")}
+                        onClick={() => focusCheckoutLink(`value:${opt.id}`)}
+                        className="grid size-9 shrink-0 place-items-center rounded-xl border border-border text-muted-foreground"
+                      >
+                        <Pencil className="size-4" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={t("products.editor.copyValueLink")}
+                        title={t("products.editor.copyValueLink")}
+                        onClick={() =>
+                          void copyCheckoutLink(
+                            editableCheckoutLink(`value:${opt.id}`, opt.id),
+                            opt.id,
+                          )
+                        }
+                        className="grid size-9 shrink-0 place-items-center rounded-xl border border-border text-muted-foreground"
+                      >
+                        {copiedLink === opt.id ? (
+                          <Check className="size-4 text-green-600" />
+                        ) : (
+                          <Copy className="size-4" />
+                        )}
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>

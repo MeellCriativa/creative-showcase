@@ -21,6 +21,9 @@ export type PixOrderResult = {
   checkout_token: string;
   currency: string;
   subtotal: number;
+  discount_amount: number;
+  coupon_code: string | null;
+  coupon_percent: number | null;
   total: number;
   shipping_cost: number;
   items: Array<Record<string, unknown>>;
@@ -70,6 +73,7 @@ export function createPixOrder(input: {
   shippingService?: string | null;
   affiliateRef?: string | null;
   affiliateClickId?: string | null;
+  couponCode?: string | null;
   address?: Record<string, string | null> | null;
 }) {
   return callPix<PixOrderResult>("create_order", {
@@ -84,6 +88,7 @@ export function createPixOrder(input: {
     shipping_service: input.shippingService ?? null,
     ...(input.affiliateRef ? { affiliate_ref: input.affiliateRef } : {}),
     ...(input.affiliateClickId ? { affiliate_click_id: input.affiliateClickId } : {}),
+    ...(input.couponCode ? { coupon_code: input.couponCode } : {}),
     address: input.address ?? null,
   });
 }

@@ -20,6 +20,7 @@ import { Route as CSlugRouteImport } from './routes/c.$slug'
 import { Route as PainelIndexRouteImport } from './routes/painel.index'
 import { Route as PainelCategoriasRouteImport } from './routes/painel.categorias'
 import { Route as PainelConversorRouteImport } from './routes/painel.conversor'
+import { Route as PainelCuponsRouteImport } from './routes/painel.cupons'
 import { Route as PainelEnvioRouteImport } from './routes/painel.envio'
 import { Route as PainelEstatisticasRouteImport } from './routes/painel.estatisticas'
 import { Route as PainelEstoqueRouteImport } from './routes/painel.estoque'
@@ -85,6 +86,11 @@ const PainelCategoriasRoute = PainelCategoriasRouteImport.update({
 const PainelConversorRoute = PainelConversorRouteImport.update({
   id: '/conversor',
   path: '/conversor',
+  getParentRoute: () => PainelRoute,
+} as any)
+const PainelCuponsRoute = PainelCuponsRouteImport.update({
+  id: '/cupons',
+  path: '/cupons',
   getParentRoute: () => PainelRoute,
 } as any)
 const PainelEnvioRoute = PainelEnvioRouteImport.update({
@@ -154,6 +160,7 @@ export interface FileRoutesByFullPath {
   '/c/$slug': typeof CSlugRoute
   '/painel/categorias': typeof PainelCategoriasRoute
   '/painel/conversor': typeof PainelConversorRoute
+  '/painel/cupons': typeof PainelCuponsRoute
   '/painel/envio': typeof PainelEnvioRoute
   '/painel/estatisticas': typeof PainelEstatisticasRoute
   '/painel/estoque': typeof PainelEstoqueRoute
@@ -177,6 +184,7 @@ export interface FileRoutesByTo {
   '/c/$slug': typeof CSlugRoute
   '/painel/categorias': typeof PainelCategoriasRoute
   '/painel/conversor': typeof PainelConversorRoute
+  '/painel/cupons': typeof PainelCuponsRoute
   '/painel/envio': typeof PainelEnvioRoute
   '/painel/estatisticas': typeof PainelEstatisticasRoute
   '/painel/estoque': typeof PainelEstoqueRoute
@@ -202,6 +210,7 @@ export interface FileRoutesById {
   '/c/$slug': typeof CSlugRoute
   '/painel/categorias': typeof PainelCategoriasRoute
   '/painel/conversor': typeof PainelConversorRoute
+  '/painel/cupons': typeof PainelCuponsRoute
   '/painel/envio': typeof PainelEnvioRoute
   '/painel/estatisticas': typeof PainelEstatisticasRoute
   '/painel/estoque': typeof PainelEstoqueRoute
@@ -228,6 +237,7 @@ export interface FileRouteTypes {
     | '/c/$slug'
     | '/painel/categorias'
     | '/painel/conversor'
+    | '/painel/cupons'
     | '/painel/envio'
     | '/painel/estatisticas'
     | '/painel/estoque'
@@ -251,6 +261,7 @@ export interface FileRouteTypes {
     | '/c/$slug'
     | '/painel/categorias'
     | '/painel/conversor'
+    | '/painel/cupons'
     | '/painel/envio'
     | '/painel/estatisticas'
     | '/painel/estoque'
@@ -275,6 +286,7 @@ export interface FileRouteTypes {
     | '/c/$slug'
     | '/painel/categorias'
     | '/painel/conversor'
+    | '/painel/cupons'
     | '/painel/envio'
     | '/painel/estatisticas'
     | '/painel/estoque'
@@ -380,6 +392,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PainelConversorRouteImport
       parentRoute: typeof PainelRoute
     }
+    '/painel/cupons': {
+      id: '/painel/cupons'
+      path: '/cupons'
+      fullPath: '/painel/cupons'
+      preLoaderRoute: typeof PainelCuponsRouteImport
+      parentRoute: typeof PainelRoute
+    }
     '/painel/envio': {
       id: '/painel/envio'
       path: '/envio'
@@ -463,6 +482,7 @@ declare module '@tanstack/react-router' {
 interface PainelRouteChildren {
   PainelCategoriasRoute: typeof PainelCategoriasRoute
   PainelConversorRoute: typeof PainelConversorRoute
+  PainelCuponsRoute: typeof PainelCuponsRoute
   PainelEnvioRoute: typeof PainelEnvioRoute
   PainelEstatisticasRoute: typeof PainelEstatisticasRoute
   PainelEstoqueRoute: typeof PainelEstoqueRoute
@@ -479,6 +499,7 @@ interface PainelRouteChildren {
 const PainelRouteChildren: PainelRouteChildren = {
   PainelCategoriasRoute: PainelCategoriasRoute,
   PainelConversorRoute: PainelConversorRoute,
+  PainelCuponsRoute: PainelCuponsRoute,
   PainelEnvioRoute: PainelEnvioRoute,
   PainelEstatisticasRoute: PainelEstatisticasRoute,
   PainelEstoqueRoute: PainelEstoqueRoute,

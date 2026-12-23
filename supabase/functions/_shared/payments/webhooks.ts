@@ -32,6 +32,7 @@ import {
 } from "./db.ts";
 import { maskEmail } from "./crypto.ts";
 import { deliverDigitalOrder } from "../digital_delivery.ts";
+import { notifySellerNewOrder } from "../seller_notifications.ts";
 import { loadCredentials } from "./connections.ts";
 import { getProvider, providerEnvironment } from "./index.ts";
 import {
@@ -337,6 +338,13 @@ export async function applyOfficialSnapshot(input: {
       captured,
       regressed: merged.regressed,
     };
+  }
+
+  // Os dois planos do Agenda Creator só geram aviso depois da confirmação
+  // financeira oficial. Para os demais produtos, o envio antecipado existente
+  // permanece idempotente por reserva.
+  if (merged.status === "approved" || merged.status === "captured") {
+    await notifySellerNewOrder(input.transaction.order_id);
   }
 
   // Entrega digital: só acontece depois da confirmação oficial acima.

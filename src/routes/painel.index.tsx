@@ -23,6 +23,7 @@ import {
   Save,
   Share2,
   Store,
+  Tag,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -607,6 +608,12 @@ function PainelHome() {
           text={t("panel.dashboard.ordersText")}
           badge={unreadOrders}
           badgeLabel={t("orders.notification.newBadge")}
+        />
+        <ShortcutLink
+          to="/painel/cupons"
+          icon={Tag}
+          title={t("panel.coupons.shortcut")}
+          text={t("panel.coupons.shortcutText")}
         />
         <ShortcutLink
           to="/painel/categorias"

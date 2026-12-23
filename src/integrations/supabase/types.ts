@@ -72,6 +72,44 @@ export type Database = {
           },
         ]
       }
+      catalog_coupons: {
+        Row: {
+          active: boolean
+          catalog_id: string
+          code: string
+          created_at: string
+          discount_percent: number
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          catalog_id: string
+          code: string
+          created_at?: string
+          discount_percent: number
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          catalog_id?: string
+          code?: string
+          created_at?: string
+          discount_percent?: number
+          id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "catalog_coupons_catalog_id_fkey"
+            columns: ["catalog_id"]
+            isOneToOne: false
+            referencedRelation: "catalogs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       catalog_visits: {
         Row: {
           catalog_id: string
@@ -946,6 +984,8 @@ export type Database = {
           catalog_id: string
           created_at: string
           currency: string | null
+          coupon_code: string | null
+          coupon_id: string | null
           customer_city: string | null
           customer_complement: string | null
           customer_district: string | null
@@ -957,6 +997,7 @@ export type Database = {
           customer_state: string | null
           customer_street: string | null
           delivery_method: string | null
+          discount_amount: number
           affiliate_click_id: string | null
           affiliate_ref: string | null
           id: string
@@ -991,6 +1032,8 @@ export type Database = {
           catalog_id: string
           created_at?: string
           currency?: string | null
+          coupon_code?: string | null
+          coupon_id?: string | null
           customer_city?: string | null
           customer_complement?: string | null
           customer_district?: string | null
@@ -1002,6 +1045,7 @@ export type Database = {
           customer_state?: string | null
           customer_street?: string | null
           delivery_method?: string | null
+          discount_amount?: number
           affiliate_click_id?: string | null
           affiliate_ref?: string | null
           id?: string
@@ -1036,6 +1080,8 @@ export type Database = {
           catalog_id?: string
           created_at?: string
           currency?: string | null
+          coupon_code?: string | null
+          coupon_id?: string | null
           customer_city?: string | null
           customer_complement?: string | null
           customer_district?: string | null
@@ -1047,6 +1093,7 @@ export type Database = {
           customer_state?: string | null
           customer_street?: string | null
           delivery_method?: string | null
+          discount_amount?: number
           affiliate_click_id?: string | null
           affiliate_ref?: string | null
           id?: string
@@ -1083,6 +1130,13 @@ export type Database = {
             columns: ["catalog_id"]
             isOneToOne: false
             referencedRelation: "catalogs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_coupon_id_fkey"
+            columns: ["coupon_id"]
+            isOneToOne: false
+            referencedRelation: "catalog_coupons"
             referencedColumns: ["id"]
           },
           {
@@ -1690,6 +1744,7 @@ export type Database = {
           category_id: string | null
           checkout_desktop_config: Json
           checkout_enabled: boolean
+          checkout_link_overrides: Json
           checkout_mobile_config: Json
           created_at: string
           description: string | null
@@ -1727,6 +1782,7 @@ export type Database = {
           category_id?: string | null
           checkout_desktop_config?: Json
           checkout_enabled?: boolean
+          checkout_link_overrides?: Json
           checkout_mobile_config?: Json
           created_at?: string
           description?: string | null
@@ -1764,6 +1820,7 @@ export type Database = {
           category_id?: string | null
           checkout_desktop_config?: Json
           checkout_enabled?: boolean
+          checkout_link_overrides?: Json
           checkout_mobile_config?: Json
           created_at?: string
           description?: string | null

@@ -1,5 +1,23 @@
 /** Helpers puros das notificações de novo pedido (sem Deno, sem rede). */
 
+/** O produto que contém os planos anual e vitalício do Agenda Creator Pro. */
+export const AGENDA_CREATOR_PLAN_PRODUCT_ID = "687ad9e5-6fca-431d-ba4d-aa3bfac6771b";
+
+/** Status financeiros que comprovam que o pagamento foi feito. */
+export function isSellerPaymentConfirmed(status: unknown): boolean {
+  return status === "approved" || status === "captured";
+}
+
+/** Só os dois planos deste produto aguardam confirmação antes do aviso ao vendedor. */
+export function isAgendaCreatorPlanOrder(items: unknown): boolean {
+  if (!Array.isArray(items)) return false;
+  return items.some((raw) => {
+    if (!raw || typeof raw !== "object") return false;
+    const item = raw as Record<string, unknown>;
+    return String(item.product_id ?? item.productId ?? "") === AGENDA_CREATOR_PLAN_PRODUCT_ID;
+  });
+}
+
 export type SellerOrderEmailInput = {
   storeName: string;
   customerName: string;

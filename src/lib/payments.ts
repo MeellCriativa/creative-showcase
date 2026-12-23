@@ -155,6 +155,8 @@ export type CreateOrderItem = {
   product_id: string;
   quantity: number;
   variation?: string | null;
+  /** Opção de preço validada contra o catálogo oficial pelo servidor. */
+  price_option_id?: string | null;
 };
 
 export type CreateOrderResult = {
@@ -163,6 +165,9 @@ export type CreateOrderResult = {
   currency: string;
   subtotal: number;
   shipping_cost: number;
+  discount_amount: number;
+  coupon_code: string | null;
+  coupon_percent: number | null;
   total: number;
   items: Array<Record<string, unknown>>;
   store: { id: string; slug: string; storeName: string; whatsapp: string | null };
@@ -181,6 +186,7 @@ export function createSecureOrder(input: {
   shippingService?: string | null;
   affiliateRef?: string | null;
   affiliateClickId?: string | null;
+  couponCode?: string | null;
   address?: Record<string, string | null> | null;
 }) {
   return call<CreateOrderResult>("create_order", {
@@ -197,7 +203,28 @@ export function createSecureOrder(input: {
       shipping_service: input.shippingService ?? null,
       ...(input.affiliateRef ? { affiliate_ref: input.affiliateRef } : {}),
       ...(input.affiliateClickId ? { affiliate_click_id: input.affiliateClickId } : {}),
+      ...(input.couponCode ? { coupon_code: input.couponCode } : {}),
       address: input.address ?? null,
+    },
+  });
+}
+
+export function validateCoupon(input: {
+  catalogId: string;
+  couponCode: string;
+  items: CreateOrderItem[];
+}) {
+  return call<{
+    coupon_code: string;
+    discount_percent: number;
+    discount_amount: number;
+    subtotal: number;
+  }>("validate_coupon", {
+    auth: false,
+    body: {
+      catalog_id: input.catalogId,
+      coupon_code: input.couponCode,
+      items: input.items,
     },
   });
 }

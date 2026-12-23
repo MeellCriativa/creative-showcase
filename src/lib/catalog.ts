@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { DEFAULT_CURRENCY, formatMoney, resolveStoreCurrency } from "@/lib/currency";
 import { onlyDigits } from "./whatsapp";
+import type { PublicProductInventory } from "./inventory";
 
 export { onlyDigits, normalizeWhatsappNumber, whatsappLink } from "./whatsapp";
 
@@ -153,6 +154,7 @@ export type Product = {
   price: number;
   sale_price: number | null;
   price_options: PriceOption[];
+  checkout_link_overrides?: Record<string, string> | null;
   coupon_active?: boolean;
   coupon_code?: string | null;
   coupon_discount_percent?: number | null;
@@ -184,6 +186,7 @@ export type Product = {
   checkout_enabled?: boolean | null;
   checkout_desktop_config?: Record<string, unknown> | null;
   checkout_mobile_config?: Record<string, unknown> | null;
+  inventory?: PublicProductInventory | null;
 };
 
 export type ProductType = "fisico" | "digital";
@@ -209,6 +212,9 @@ export type Order = {
   note: string | null;
   total: number;
   subtotal: number | null;
+  coupon_code?: string | null;
+  coupon_id?: string | null;
+  discount_amount?: number | null;
   delivery_method: string | null;
   shipping_zip: string | null;
   customer_street: string | null;

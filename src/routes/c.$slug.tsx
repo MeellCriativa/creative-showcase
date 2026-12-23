@@ -74,7 +74,11 @@ import {
   optimizedImageUrl,
   publicImageUrl,
 } from "@/lib/imageUrls";
-import { parseProductCheckoutParams } from "@/lib/productLinks";
+import {
+  AGENDA_CREATOR_PRODUCT_ID,
+  isValidDirectCheckoutTarget,
+  parseProductCheckoutParams,
+} from "@/lib/productLinks";
 import {
   parseAffiliateAttribution,
   readStoredAffiliateAttribution,
@@ -91,6 +95,7 @@ import {
   isVisiblePaymentProvider,
   listPaymentMethods,
   PROVIDER_LABELS,
+  validateCoupon,
   type PaymentProviderKey,
   type PublicPaymentMethod,
 } from "@/lib/payments";
@@ -201,6 +206,7 @@ type CartItem = {
   length_cm?: number | null;
   width_cm?: number | null;
   height_cm?: number | null;
+  priceOptionId?: string | null;
 };
 
 /**
@@ -215,6 +221,8 @@ const FILTERS: { id: string; key: MessageKey }[] = [
   { id: "bestsellers", key: "catalog.filters.bestsellers" },
   { id: "sales", key: "catalog.filters.sales" },
 ];
+
+const AGENDA_CREATOR_SALES_URL = "https://agendacreator.lovable.app/agenda-creator-pro";
 
 /** Rótulos do sistema das formas de entrega (o valor gravado no banco não muda). */
 const DELIVERY_LABEL_KEYS: Record<string, MessageKey> = {
@@ -544,6 +552,8 @@ function PublicCatalog() {
     productId: string;
     priceOptionId: string | null;
   } | null>(null);
+  const [directCheckoutActive, setDirectCheckoutActive] = useState(false);
+  const [directCheckoutError, setDirectCheckoutError] = useState(false);
   const handledDeepLink = useRef<string | null>(null);
   /** Moeda escolhida pelo comprador; `null` = usar a moeda da loja. */
   const [displayCurrency, setDisplayCurrency] = useState<string | null>(null);
@@ -735,20 +745,80 @@ function PublicCatalog() {
     };
   }, [catalog]);
 
-  /** Link direto: entra na loja já com o produto e o valor escolhidos. */
+  /** Link antigo abre a ficha; checkout=1 adiciona e abre o carrinho. */
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const { productId, priceOptionId } = parseProductCheckoutParams(window.location.search);
-    if (!productId || !data?.products?.length) return;
-    const key = `${productId}|${priceOptionId ?? ""}`;
+    const { productId, priceOptionId, directCheckout } = parseProductCheckoutParams(
+      window.location.search,
+    );
+    if (!data) return;
+    if (!productId) {
+      if (directCheckout) {
+        const key = "direct-checkout|missing-product";
+        if (handledDeepLink.current === key) return;
+        handledDeepLink.current = key;
+        setDirectCheckoutError(true);
+        setEntered(true);
+      }
+      return;
+    }
+    const key = `${directCheckout ? "checkout" : "product"}|${productId}|${priceOptionId ?? ""}`;
     if (handledDeepLink.current === key) return;
     const product = data.products.find((item) => item.id === productId);
-    if (!product) return;
     handledDeepLink.current = key;
+    if (directCheckout) {
+      if (!isValidDirectCheckoutTarget(product ?? null, priceOptionId)) {
+        setDirectCheckoutError(true);
+        setEntered(true);
+        return;
+      }
+      const priceOption = priceOptionId
+        ? (product!.price_options.find((option) => option.id === priceOptionId) ?? null)
+        : null;
+      const variation = priceOption
+        ? t("catalog.product.priceOptionPrefix", { label: priceOption.label })
+        : "";
+      const item: CartItem = {
+        key: `${product!.id}-${priceOption?.id ?? ""}-`,
+        productId: product!.id,
+        name: product!.name,
+        unitPrice: priceOption ? Number(priceOption.price) : finalPrice(product!),
+        quantity: 1,
+        ...(variation ? { variation } : {}),
+        ...(priceOption ? { priceOptionId: priceOption.id } : {}),
+        image: product!.images?.[0],
+        product_type: product!.product_type ?? null,
+        weight_grams: product!.weight_grams,
+        length_cm: product!.length_cm,
+        width_cm: product!.width_cm,
+        height_cm: product!.height_cm,
+      };
+      const alreadyInCart = cart.some((existing) => existing.key === item.key);
+      if (!alreadyInCart) {
+        setCart((current) =>
+          current.some((existing) => existing.key === item.key) ? current : [...current, item],
+        );
+        toast.success(
+          cart.length > 0
+            ? t("catalog.toast.directCheckoutAddedWithExisting")
+            : t("catalog.toast.addedToCart"),
+        );
+      } else {
+        toast.info(t("catalog.toast.directCheckoutAlreadyInCart"));
+      }
+      setDirectCheckoutActive(true);
+      setDirectCheckoutError(false);
+      setDeepLink(null);
+      setSelected(null);
+      setEntered(true);
+      setCartOpen(true);
+      return;
+    }
+    if (!product) return;
     setDeepLink({ productId, priceOptionId });
     setEntered(true);
     setSelected(product);
-  }, [data?.products]);
+  }, [cart, data, t]);
 
   /**
    * Confirmação no retorno do comprador (auditoria M6).
@@ -955,6 +1025,27 @@ function PublicCatalog() {
     [t],
   );
 
+  const buyNow = useCallback((item: CartItem) => {
+    setCart((prev) => {
+      const existing = prev.find((current) => current.key === item.key);
+      if (existing) {
+        return prev.map((current) =>
+          current.key === item.key
+            ? { ...current, quantity: Math.max(current.quantity, item.quantity) }
+            : current,
+        );
+      }
+      return [...prev, item];
+    });
+    setCartBump((b) => b + 1);
+    setCartShippingCost(0);
+    setDirectCheckoutActive(true);
+    setDirectCheckoutError(false);
+    setSelected(null);
+    setEntered(true);
+    setCartOpen(true);
+  }, []);
+
   const changeQty = useCallback((key: string, delta: number) => {
     setCart((prev) =>
       prev
@@ -980,6 +1071,7 @@ function PublicCatalog() {
         quote?: ShippingQuote | null;
         shippingCost: number;
       },
+      couponCode: string | null,
       payment: { provider: PaymentProviderKey | "pix_manual" } | null,
     ): Promise<boolean | PixOrderResult> => {
       if (!catalog) return false;
@@ -1014,7 +1106,12 @@ function PublicCatalog() {
       const localShippingCost = Math.max(0, Number(shipping.shippingCost ?? 0));
 
       /** Mensagem do WhatsApp montada localmente (também usada no fallback). */
-      const buildMessage = (subtotalValue: number, totalValue: number, shippingValue: number) =>
+      const buildMessage = (
+        subtotalValue: number,
+        totalValue: number,
+        shippingValue: number,
+        coupon?: { code: string; discount: number } | null,
+      ) =>
         buildWhatsappMessage(
           {
             storeName: catalog.store_name,
@@ -1052,7 +1149,14 @@ function PublicCatalog() {
                   }
                 : {}),
             },
-            note: customerLine,
+            note: [
+              customerLine,
+              coupon
+                ? `${t("catalog.cart.couponDiscount", { code: coupon.code })}: −${money(coupon.discount)}`
+                : null,
+            ]
+              .filter(Boolean)
+              .join("\n"),
           },
           {
             intro: t("catalog.whatsapp.message.intro"),
@@ -1115,6 +1219,7 @@ function PublicCatalog() {
             quantity: i.quantity,
             unitPrice: i.unitPrice,
             variation: i.variation,
+            price_option_id: i.priceOptionId ?? null,
             product_type: i.product_type ?? null,
             weight_grams: i.weight_grams ?? null,
             length_cm: i.length_cm ?? null,
@@ -1187,6 +1292,7 @@ function PublicCatalog() {
             product_id: i.productId,
             quantity: i.quantity,
             variation: i.variation ?? null,
+            price_option_id: i.priceOptionId ?? null,
           })),
           deliveryMethod: shipping.deliveryMethod || null,
           shippingZip: shipping.shippingZip ? shipping.shippingZip.replace(/\D/g, "") : null,
@@ -1203,6 +1309,7 @@ function PublicCatalog() {
             : null,
           affiliateRef: orderAffiliateAttribution?.ref ?? null,
           affiliateClickId: orderAffiliateAttribution?.clickId ?? null,
+          couponCode,
         });
         if (!pixOrder.success || !pixOrder.order_id) {
           toast.error(String(pixOrder.error || t("catalog.pix.invalid")), { duration: 9000 });
@@ -1222,6 +1329,7 @@ function PublicCatalog() {
           product_id: i.productId,
           quantity: i.quantity,
           variation: i.variation ?? null,
+          price_option_id: i.priceOptionId ?? null,
         })),
         deliveryMethod: shipping.deliveryMethod || null,
         shippingZip: shipping.shippingZip ? shipping.shippingZip.replace(/\D/g, "") : null,
@@ -1238,10 +1346,18 @@ function PublicCatalog() {
           : null,
         affiliateRef: orderAffiliateAttribution?.ref ?? null,
         affiliateClickId: orderAffiliateAttribution?.clickId ?? null,
+        couponCode,
       });
 
       if (!created.success || !created.order_id) {
         const reason = String(created.error || t("catalog.errors.orderNotRegistered"));
+
+        // Sem confirmação server-side não aplicamos nem encaminhamos um
+        // desconto por WhatsApp: o pedido precisa ser recriado após validar.
+        if (couponCode) {
+          toast.error(t("catalog.cart.couponBackendRequired"));
+          return false;
+        }
 
         /**
          * Backend de pagamentos ausente: grava o pedido direto no Supabase
@@ -1351,7 +1467,19 @@ function PublicCatalog() {
         toast.error(t("catalog.errors.paymentUnavailable"), { duration: 9000 });
         return false;
       }
-      openWhatsapp(buildMessage(subtotal, grandTotal, serverShipping));
+      openWhatsapp(
+        buildMessage(
+          subtotal,
+          grandTotal,
+          serverShipping,
+          created.coupon_code
+            ? {
+                code: created.coupon_code,
+                discount: Number(created.discount_amount ?? 0),
+              }
+            : null,
+        ),
+      );
 
       setCart([]);
       setCartOpen(false);
@@ -1600,12 +1728,37 @@ function PublicCatalog() {
             <span className="text-sm text-muted-foreground">{t("catalog.header.cart")}</span>
           </div>
           <p className="mt-1 text-center text-sm text-muted-foreground">
-            {t("catalog.header.orderHint")}
+            {directCheckoutActive &&
+            cart.length > 0 &&
+            cart.every((item) => item.product_type === "digital") &&
+            ((paymentMethods?.length ?? 0) > 0 || !!pixConfig?.available)
+              ? t("catalog.cart.directCheckoutOnlineHint")
+              : t("catalog.header.orderHint")}
           </p>
         </div>
       </header>
 
-      {loadedCatalog.banner_enabled && banners.length > 0 && (
+      {directCheckoutError && (
+        <p
+          role="alert"
+          className="mx-5 mt-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"
+        >
+          {t("catalog.errors.directCheckoutInvalid")}
+          {loadedCatalog.slug === "meell-criativa" && (
+            <a
+              href={AGENDA_CREATOR_SALES_URL}
+              className="mt-2 block font-semibold underline underline-offset-2"
+            >
+              {t("catalog.cart.directCheckoutBackToSales")}
+            </a>
+          )}
+        </p>
+      )}
+
+      {!directCheckoutActive &&
+        !directCheckoutError &&
+        loadedCatalog.banner_enabled &&
+        banners.length > 0 && (
         <BannerCarousel
           banners={banners}
           autoplay={loadedCatalog.banner_autoplay ?? true}
@@ -1614,7 +1767,10 @@ function PublicCatalog() {
         />
       )}
 
-      <nav className="no-scrollbar mt-5 flex gap-2 overflow-x-auto px-5">
+      <nav
+        hidden={directCheckoutActive || directCheckoutError}
+        className="no-scrollbar mt-5 flex gap-2 overflow-x-auto px-5"
+      >
         {[
           ...FILTERS.map((f) => ({ id: f.id, label: t(f.key) })),
           ...categories.map((c) => ({ id: c.id, label: c.name })),
@@ -1644,7 +1800,10 @@ function PublicCatalog() {
         })}
       </nav>
 
-      <section className="mt-5 grid grid-cols-3 gap-2 px-5">
+      <section
+        hidden={directCheckoutActive || directCheckoutError}
+        className="mt-5 grid grid-cols-3 gap-2 px-5"
+      >
         {products.length === 0 && (
           <p className="col-span-2 rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
             {t("catalog.filters.empty")}
@@ -1729,7 +1888,9 @@ function PublicCatalog() {
       </section>
 
       {/* ── Formas de pagamento (catalog view) ── */}
-      {(activePayments.length > 0 || (paymentMethods?.length ?? 0) > 0) && (
+      {!directCheckoutActive &&
+        !directCheckoutError &&
+        (activePayments.length > 0 || (paymentMethods?.length ?? 0) > 0) && (
         <section className="mt-8 px-5">
           <h2
             className="text-lg font-bold text-center"
@@ -1787,7 +1948,7 @@ function PublicCatalog() {
         </section>
       )}
 
-      {count > 0 && (
+      {count > 0 && !directCheckoutActive && (
         <button
           key={cartBump}
           onClick={() => setCartOpen(true)}
@@ -1814,8 +1975,10 @@ function PublicCatalog() {
           initialPriceOptionId={
             deepLink?.productId === selected.id ? deepLink.priceOptionId : null
           }
+          directCheckoutOnPurchase={loadedCatalog.slug === "meell-criativa"}
           onClose={() => setSelected(null)}
           onAdd={addToCart}
+          onBuyNow={buyNow}
         />
       )}
 
@@ -1841,10 +2004,19 @@ function PublicCatalog() {
           paymentMethods={paymentMethods ?? []}
           pixConfig={pixConfig ?? null}
           onlinePaymentAvailable={(paymentMethods?.length ?? 0) > 0 || !!pixConfig?.available}
+          directCheckout={directCheckoutActive}
+          directCheckoutReturnUrl={
+            directCheckoutActive &&
+              loadedCatalog.slug === "meell-criativa" &&
+              cart.some((item) => item.productId === AGENDA_CREATOR_PRODUCT_ID)
+                ? AGENDA_CREATOR_SALES_URL
+                : null
+          }
           onShippingChange={setCartShippingCost}
           onClose={() => {
             setCartShippingCost(0);
             setCartOpen(false);
+            if (directCheckoutActive) setDirectCheckoutActive(false);
           }}
           onChangeQty={changeQty}
           onRemove={removeItem}
@@ -1854,7 +2026,7 @@ function PublicCatalog() {
       )}
 
       {/* Botão flutuante WhatsApp */}
-      {loadedCatalog.whatsapp && (
+      {loadedCatalog.whatsapp && !directCheckoutActive && !directCheckoutError && (
         <DraggableWhatsappButton
           catalogId={loadedCatalog.id}
           isOwner={!!isOwner}
@@ -2052,15 +2224,19 @@ function ProductSheet({
   primary,
   money,
   initialPriceOptionId,
+  directCheckoutOnPurchase,
   onClose,
   onAdd,
+  onBuyNow,
 }: {
   product: Product;
   primary: string;
   money: (value: number) => string;
   initialPriceOptionId?: string | null;
+  directCheckoutOnPurchase: boolean;
   onClose: () => void;
   onAdd: (item: CartItem) => void;
+  onBuyNow: (item: CartItem) => void;
 }) {
   const { t } = useI18n();
   const isMobile = useIsMobile();
@@ -2168,20 +2344,28 @@ function ProductSheet({
     ]
       .filter(Boolean)
       .join(" | ");
-    onAdd({
-      key: `${product.id}-${variation}`,
+    const item: CartItem = {
+      key: `${product.id}-${activePriceOption?.id ?? ""}-${Object.entries(choices)
+        .map(([key, value]) => `${key}:${value}`)
+        .join("|")}`,
       productId: product.id,
       name: product.name,
       unitPrice: price,
       quantity,
       variation: variation || undefined,
+      priceOptionId: activePriceOption?.id ?? null,
       image: images[0],
       product_type: product.product_type ?? null,
       weight_grams: product.weight_grams,
       length_cm: product.length_cm,
       width_cm: product.width_cm,
       height_cm: product.height_cm,
-    });
+    };
+    if (directCheckoutOnPurchase) {
+      onBuyNow(item);
+      return;
+    }
+    onAdd(item);
   }
 
   return (
@@ -2456,6 +2640,8 @@ function ProductSheet({
           >
             {!canPurchaseProduct(product)
               ? t("catalog.product.soldOutTitle")
+              : directCheckoutOnPurchase
+                ? t("catalog.product.buyNowWithPrice", { price: money(price * quantity) })
               : product.checkout_enabled && checkoutConfig.buttonText
                 ? `${checkoutConfig.buttonText} · ${money(price * quantity)}`
                 : t("catalog.product.addWithPrice", { price: money(price * quantity) })}
@@ -2507,6 +2693,8 @@ function CartSheet({
   paymentMethods,
   pixConfig,
   onlinePaymentAvailable,
+  directCheckout,
+  directCheckoutReturnUrl,
   onClose,
   onChangeQty,
   onRemove,
@@ -2531,6 +2719,8 @@ function CartSheet({
   paymentMethods: PublicPaymentMethod[];
   pixConfig: PixPublicConfig | null;
   onlinePaymentAvailable: boolean;
+  directCheckout: boolean;
+  directCheckoutReturnUrl: string | null;
   onClose: () => void;
   onChangeQty: (key: string, delta: number) => void;
   onRemove: (key: string) => void;
@@ -2547,6 +2737,7 @@ function CartSheet({
       quote?: ShippingQuote | null;
       shippingCost: number;
     },
+    couponCode: string | null,
     payment: { provider: PaymentProviderKey | "pix_manual" } | null,
   ) => Promise<boolean | PixOrderResult>;
   onPixReminder: (reminder: PixReminder | null) => void;
@@ -2557,6 +2748,14 @@ function CartSheet({
   const [customerEmail, setCustomerEmail] = useState("");
   const [confirmEmail, setConfirmEmail] = useState("");
   const [observation, setObservation] = useState("");
+  const [couponDraft, setCouponDraft] = useState("");
+  const [couponLoading, setCouponLoading] = useState(false);
+  const [appliedCoupon, setAppliedCoupon] = useState<{
+    code: string;
+    percent: number;
+    amount: number;
+    signature: string;
+  } | null>(null);
   const [deliveryMethod, setDeliveryMethod] = useState<string>("");
   const [cep, setCep] = useState("");
   const [quotes, setQuotes] = useState<ShippingQuote[]>([]);
@@ -2570,7 +2769,7 @@ function CartSheet({
     null,
   );
   const defaultOnlineProvider: PaymentProviderKey | "pix_manual" =
-    paymentMethods[0]?.provider ?? "pix_manual";
+    pixConfig?.available ? "pix_manual" : (paymentMethods[0]?.provider ?? "pix_manual");
   /** Com pagamento online habilitado, o WhatsApp deixa de ser oferecido. */
   const effectiveProvider: PaymentProviderKey | "pix_manual" | null = onlinePaymentAvailable
     ? (paymentProvider ?? defaultOnlineProvider)
@@ -2597,110 +2796,36 @@ function CartSheet({
   const [addressFromCep, setAddressFromCep] = useState(false);
 
   const subtotal = total;
+  const checkoutCartSignature = items
+    .map(
+      (item) =>
+        `${item.productId}:${item.quantity}:${item.priceOptionId ?? ""}:${item.variation ?? ""}`,
+    )
+    .join("|");
+  const currentCoupon =
+    appliedCoupon?.signature === checkoutCartSignature ? appliedCoupon : null;
   const selected = quotes.find((q) => q.serviceId === selectedQuote) ?? null;
   const shippingCost = deliveryMethod === "melhor_envio" ? (selected?.price ?? 0) : 0;
   const grandTotal = fromMinorUnits(
-    toMinorUnits(subtotal, currency) + toMinorUnits(shippingCost, currency),
+    toMinorUnits(subtotal, currency) +
+      toMinorUnits(shippingCost, currency) -
+      toMinorUnits(currentCoupon?.amount ?? 0, currency),
     currency,
   );
-  const whatsappPaymentHelpUrl = useMemo(() => {
-    if (!whatsappPhone || items.length === 0) return null;
-
-    const buyerDetails = [
-      customerName.trim()
-        ? `${t("catalog.whatsapp.customerLabel")}: ${customerName.trim()}`
-        : "",
-      customerPhone.trim()
-        ? `${t("catalog.whatsapp.phoneLabel")}: ${customerPhone.trim()}`
-        : "",
-      observation.trim()
-        ? `${t("catalog.whatsapp.noteLabel")}: ${observation.trim()}`
-        : "",
-      deliveryMethod === "melhor_envio" && !selected
-        ? t("catalog.cart.whatsappShippingPending")
-        : "",
-    ]
-      .filter(Boolean)
-      .join("\n");
-
-    const message = buildWhatsappMessage(
-      {
-        storeName,
-        currency,
-        items: items.map((item) => ({
-          name: item.name,
-          quantity: item.quantity,
-          unitPrice: item.unitPrice,
-          variation: item.variation,
-        })),
-        subtotal,
-        total: grandTotal,
-        shipping: {
-          ...(deliveryMethod ? { deliveryMethod } : {}),
-          ...(selected?.name ? { serviceName: selected.name } : {}),
-          ...(deliveryMethod === "melhor_envio" && selected ? { cost: shippingCost } : {}),
-          ...(selected?.delivery_text ? { etaText: selected.delivery_text } : {}),
-          ...(address.street || address.city
-            ? {
-                address: {
-                  street: address.street,
-                  number: address.number,
-                  complement: address.complement,
-                  district: address.district,
-                  city: address.city,
-                  state: address.state,
-                  ...(cep ? { zip: cep.replace(/\D/g, "") } : {}),
-                  ...(customerName.trim() ? { recipient: customerName.trim() } : {}),
-                },
-              }
-            : {}),
-        },
-        ...(buyerDetails ? { note: buyerDetails } : {}),
-      },
-      {
-        intro: t("catalog.whatsapp.paymentHelpIntro", { store: storeName }),
-        product: t("catalog.whatsapp.message.product"),
-        variation: t("catalog.whatsapp.message.variation"),
-        quantity: t("catalog.whatsapp.message.quantity"),
-        unitPrice: t("catalog.whatsapp.message.unitPrice"),
-        subtotal: t("catalog.whatsapp.message.subtotal"),
-        shippingDelivery: t("catalog.whatsapp.message.shippingDelivery"),
-        service: t("catalog.whatsapp.message.service"),
-        shippingCost: t("catalog.whatsapp.message.shippingCost"),
-        estimatedDelivery: t("catalog.whatsapp.message.estimatedDelivery"),
-        address: t("catalog.whatsapp.message.address"),
-        zip: t("catalog.whatsapp.message.zip"),
-        pickup: t("catalog.whatsapp.message.pickup"),
-        localDeliveryEta: t("catalog.whatsapp.message.localDeliveryEta"),
-        localDelivery: t("catalog.whatsapp.message.localDelivery"),
-        orderTotal: t("catalog.whatsapp.message.orderTotal"),
-        shippingIncluded: t("catalog.whatsapp.message.shippingIncluded"),
-        closing: t("catalog.whatsapp.paymentHelpClosing"),
-      },
-    );
-    return whatsappLink(whatsappPhone, message);
-  }, [
-    address,
-    cep,
-    currency,
-    customerName,
-    customerPhone,
-    deliveryMethod,
-    grandTotal,
-    items,
-    observation,
-    selected,
-    shippingCost,
-    storeName,
-    subtotal,
-    t,
-    whatsappPhone,
-  ]);
-
   const hasMelhorEnvio = deliveryMethods.includes("melhor_envio");
   const hasDigital = items.some((i) => i.product_type === "digital");
   /** Carrinho só com produtos digitais: o link pode ser enviado por e-mail. */
   const allDigital = items.length > 0 && items.every((i) => i.product_type === "digital");
+  const whatsappPaymentHelpUrl = useMemo(() => {
+    if (!whatsappPhone || items.length === 0) return null;
+    const cartSummary = items
+      .map((item) => `• ${item.name}${item.variation ? ` — ${item.variation}` : ""}`)
+      .join("\n");
+    return whatsappLink(
+      whatsappPhone,
+      `${t("catalog.whatsapp.paymentHelpIntro", { store: storeName })}\n\n${cartSummary}`,
+    );
+  }, [items, storeName, t, whatsappPhone]);
   /** A entrega por e-mail entra sozinha nas opções, sem configuração da loja. */
   const availableDeliveryMethods = useMemo(
     () =>
@@ -2738,15 +2863,16 @@ function CartSheet({
 
   useEffect(() => {
     if (deliveryMethod) return;
-    // Com Melhor Envio disponível, CEP e frete aparecem na hora — inclusive
-    // em lojas que vendem só itens digitais e oferecem envio de material.
-    if (hasMelhorEnvio) {
-      setDeliveryMethod("melhor_envio");
-      return;
-    }
-    // Carrinho digital: o padrão é receber o produto por e-mail.
+    // Para carrinho só digital, e-mail é a opção inicial mesmo se a loja
+    // também oferece envio físico. CEP/endereço só aparecem após escolha manual.
     if (allDigital) {
       setDeliveryMethod(DIGITAL_DELIVERY_METHOD.key);
+      return;
+    }
+    // Com Melhor Envio disponível, CEP e frete aparecem na hora — inclusive
+    // em carrinhos físicos ou mistos.
+    if (hasMelhorEnvio) {
+      setDeliveryMethod("melhor_envio");
       return;
     }
     if (availableDeliveryMethods.length === 1) setDeliveryMethod(availableDeliveryMethods[0]!);
@@ -2930,6 +3056,63 @@ function CartSheet({
     }
   }
 
+  function selectDeliveryMethod(method: string) {
+    setDeliveryMethod(method);
+    if (method !== DIGITAL_DELIVERY_METHOD.key) return;
+    // Se o comprador escolheu envio físico e voltou para e-mail, descartamos
+    // CEP/endereço ocultos e não os enviamos junto do pedido digital.
+    setCep("");
+    setQuotes([]);
+    setSelectedQuote("");
+    setQuoteMsg("");
+    setCoverageMsg("");
+    setAddressFromCep(false);
+    setAddress({
+      street: "",
+      number: "",
+      complement: "",
+      district: "",
+      city: "",
+      state: "",
+    });
+    quoteSignatureRef.current = "";
+  }
+
+  async function applyCoupon() {
+    const code = couponDraft.trim().toUpperCase();
+    if (!code || couponLoading || items.length === 0) return;
+    setCouponLoading(true);
+    try {
+      const result = await validateCoupon({
+        catalogId,
+        couponCode: code,
+        items: items.map((item) => ({
+          product_id: item.productId,
+          quantity: item.quantity,
+          variation: item.variation ?? null,
+          price_option_id: item.priceOptionId ?? null,
+        })),
+      });
+      if (!result.success) {
+        setAppliedCoupon(null);
+        toast.error(result.error || t("catalog.cart.couponInvalid"));
+        return;
+      }
+      setAppliedCoupon({
+        code: String(result.coupon_code),
+        percent: Number(result.discount_percent),
+        amount: Number(result.discount_amount),
+        signature: checkoutCartSignature,
+      });
+      setCouponDraft(String(result.coupon_code));
+    } catch {
+      setAppliedCoupon(null);
+      toast.error(t("catalog.cart.couponInvalid"));
+    } finally {
+      setCouponLoading(false);
+    }
+  }
+
   async function submit(shipping: {
     deliveryMethod: string;
     shippingZip?: string;
@@ -2946,6 +3129,7 @@ function CartSheet({
         customerEmail,
         observation,
         shipping,
+        currentCoupon?.code ?? null,
         effectiveProvider ? { provider: effectiveProvider } : null,
       );
       if (result && typeof result === "object" && result.pix) {
@@ -2986,7 +3170,11 @@ function CartSheet({
     }
     const phoneDigits = customerPhone.replace(/\D/g, "");
     if (phoneDigits.length < 10 || phoneDigits.length > 13) {
-      toast.error(t("catalog.errors.phoneRequired"));
+      toast.error(
+        directCheckout && allDigital
+          ? t("catalog.errors.directCheckoutPhoneRequired")
+          : t("catalog.errors.phoneRequired"),
+      );
       return;
     }
     if (
@@ -3019,13 +3207,15 @@ function CartSheet({
         return;
       }
     }
-    void submit({
-      deliveryMethod,
-      ...(cep ? { shippingZip: cep } : {}),
-      address,
-      quote: selected,
-      shippingCost,
-    });
+      const needsAddress =
+        deliveryMethod === "melhor_envio" || deliveryMethod === "local_delivery";
+      void submit({
+        deliveryMethod,
+        ...(deliveryMethod === "melhor_envio" && cep ? { shippingZip: cep } : {}),
+        ...(needsAddress ? { address } : {}),
+        quote: deliveryMethod === "melhor_envio" ? selected : null,
+        shippingCost: deliveryMethod === "melhor_envio" ? shippingCost : 0,
+      });
   }
 
   function closePix() {
@@ -3050,7 +3240,20 @@ function CartSheet({
     <div className="fixed inset-0 z-50 flex justify-center bg-foreground/40 md:items-center md:p-6">
       <div className="relative flex h-full w-full max-w-[30rem] flex-col rounded-t-3xl bg-background shadow-xl md:h-auto md:max-h-[calc(100dvh-3rem)] md:max-w-[34rem] md:rounded-2xl">
         <header className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border px-5 py-4">
-          <h2 className="truncate text-lg font-bold text-foreground">{t("catalog.cart.title")}</h2>
+          <div className="min-w-0">
+            <h2 className="truncate text-lg font-bold text-foreground">
+              {t("catalog.cart.title")}
+            </h2>
+            {directCheckoutReturnUrl && (
+              <a
+                href={directCheckoutReturnUrl}
+                className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground underline underline-offset-2 transition-colors hover:text-foreground"
+              >
+                <ChevronLeft className="size-3.5" />
+                {t("catalog.cart.directCheckoutBackToSales")}
+              </a>
+            )}
+          </div>
           <button
             onClick={onClose}
             aria-label={t("common.close")}
@@ -3069,6 +3272,12 @@ function CartSheet({
                   ? `${t("catalog.pix.holder")}: ${pixOrder.pix.holderName}`
                   : ""}
               </p>
+              {pixOrder.coupon_code && Number(pixOrder.discount_amount ?? 0) > 0 && (
+                <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+                  {t("catalog.cart.couponDiscount", { code: pixOrder.coupon_code })}: −
+                  {money(Number(pixOrder.discount_amount))}
+                </p>
+              )}
 
               {pixExpiresAt && !pixApproved && !pixDeclared && (
                 <div
@@ -3216,6 +3425,11 @@ function CartSheet({
         )}
 
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-5 pt-4 pb-4">
+          {directCheckout && allDigital && onlinePaymentAvailable && (
+            <p className="rounded-xl border border-[var(--shop-primary)]/25 bg-[var(--shop-accent)]/50 px-3 py-2.5 text-sm leading-relaxed text-foreground">
+              {t("catalog.cart.directCheckoutOnlineHint")}
+            </p>
+          )}
           <div className="space-y-2">
             {items.length === 0 && (
               <p className="py-10 text-center text-sm text-muted-foreground">
@@ -3280,6 +3494,52 @@ function CartSheet({
 
           {items.length > 0 && (
             <div className="space-y-3 rounded-2xl border border-border p-4">
+              <div className="space-y-2 rounded-xl border border-[var(--shop-primary)]/25 bg-[var(--shop-accent)]/30 p-3">
+                <label
+                  htmlFor="checkout-coupon-code"
+                  className="block text-sm font-semibold text-foreground"
+                >
+                  {t("catalog.cart.couponLabel")}
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    id="checkout-coupon-code"
+                    value={couponDraft}
+                    onChange={(event) => {
+                      setCouponDraft(event.target.value.toUpperCase());
+                      setAppliedCoupon(null);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault();
+                        void applyCoupon();
+                      }
+                    }}
+                    autoComplete="off"
+                    maxLength={32}
+                    placeholder={t("catalog.cart.couponPlaceholder")}
+                    className="min-w-0 flex-1 rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground outline-none focus:border-[var(--shop-primary)]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => void applyCoupon()}
+                    disabled={couponLoading || !couponDraft.trim()}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                    style={{ background: primary }}
+                  >
+                    {couponLoading && <Loader2 className="size-4 animate-spin" />}
+                    {t("catalog.cart.couponApply")}
+                  </button>
+                </div>
+                {currentCoupon && (
+                  <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                    {t("catalog.cart.couponApplied", {
+                      code: currentCoupon.code,
+                      percent: currentCoupon.percent,
+                    })}
+                  </p>
+                )}
+              </div>
               {availableDeliveryMethods.length > 1 && (
                 <div>
                   <label className="mb-2 block text-sm font-semibold text-foreground">
@@ -3292,7 +3552,7 @@ function CartSheet({
                         <button
                           key={m}
                           type="button"
-                          onClick={() => setDeliveryMethod(m)}
+                          onClick={() => selectDeliveryMethod(m)}
                           className={`flex items-center gap-3 rounded-xl border px-3 py-2 text-sm font-medium transition-colors ${
                             deliveryMethod === m
                               ? "border-[var(--shop-primary)] bg-[var(--shop-accent)] text-foreground"
@@ -3497,7 +3757,10 @@ function CartSheet({
               </div>
               <div>
                 <label className="mb-1 block text-sm font-semibold text-foreground">
-                  {t("catalog.cart.phoneLabel")} <span className="text-destructive">*</span>
+                  {directCheckout && allDigital
+                    ? t("catalog.cart.directCheckoutPhoneLabel")
+                    : t("catalog.cart.phoneLabel")}{" "}
+                  <span className="text-destructive">*</span>
                 </label>
                 <input
                   type="tel"
@@ -3508,6 +3771,11 @@ function CartSheet({
                   placeholder={t("catalog.cart.phonePlaceholder")}
                   className="w-full rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground outline-none focus:border-[var(--shop-primary)]"
                 />
+                {directCheckout && allDigital && (
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {t("catalog.cart.directCheckoutPhoneHint")}
+                  </p>
+                )}
               </div>
               <div>
                 <label className="mb-1 block text-sm font-semibold text-foreground">
@@ -3603,25 +3871,29 @@ function CartSheet({
                       </button>
                     ))}
                   </div>
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    {t("catalog.cart.paymentNotice")}
+                  </p>
                   {whatsappPaymentHelpUrl && (
-                    <div className="mt-3">
+                    <div className="mt-3 border-t border-border pt-2 text-center">
                       <a
                         href={whatsappPaymentHelpUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-50 px-3 py-2.5 text-center text-sm font-semibold text-emerald-800 transition-colors hover:bg-emerald-100 dark:bg-emerald-950/30 dark:text-emerald-300 dark:hover:bg-emerald-950/50"
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground underline underline-offset-2 transition-colors hover:text-foreground"
                       >
-                        <MessageCircle className="size-4 shrink-0" />
-                        {t("catalog.cart.whatsappPaymentHelp")}
+                        <MessageCircle className="size-3.5 text-emerald-700 dark:text-emerald-400" />
+                        {directCheckout && allDigital
+                          ? t("catalog.cart.directCheckoutWhatsappOptional")
+                          : t("catalog.cart.whatsappPaymentHelp")}
                       </a>
-                      <p className="mt-1 text-center text-xs text-muted-foreground">
-                        {t("catalog.cart.whatsappPaymentHelpHint")}
+                      <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                        {directCheckout && allDigital
+                          ? t("catalog.cart.directCheckoutWhatsappHint")
+                          : t("catalog.cart.whatsappPaymentHelpHint")}
                       </p>
                     </div>
                   )}
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    {t("catalog.cart.paymentNotice")}
-                  </p>
                 </div>
               )}
             </div>
@@ -3661,6 +3933,12 @@ function CartSheet({
             <span>{t("common.subtotal")}</span>
             <span>{money(subtotal)}</span>
           </div>
+          {currentCoupon && (
+            <div className="flex items-center justify-between text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+              <span>{t("catalog.cart.couponDiscount", { code: currentCoupon.code })}</span>
+              <span>−{money(currentCoupon.amount)}</span>
+            </div>
+          )}
           {deliveryMethod === "melhor_envio" && (
             <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>

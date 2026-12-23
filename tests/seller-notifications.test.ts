@@ -6,6 +6,8 @@ import { fileURLToPath } from "node:url";
 import {
   buildSellerOrderEmail,
   formatSellerMoney,
+  isAgendaCreatorPlanOrder,
+  isSellerPaymentConfirmed,
   isRecentOrder,
   shortOrderId,
 } from "../supabase/functions/_shared/seller_notifications_pure.ts";
@@ -64,6 +66,37 @@ test("id curto e janela de tempo evitam reenvios antigos", () => {
   assert.equal(isRecentOrder(new Date(now - 60_000).toISOString(), now), true);
   assert.equal(isRecentOrder(new Date(now - 25 * 60 * 60 * 1000).toISOString(), now), false);
   assert.equal(isRecentOrder(null, now), false);
+});
+
+test("somente os dois planos Agenda Creator aguardam confirmação real para notificar", () => {
+  const agendaProductId = "687ad9e5-6fca-431d-ba4d-aa3bfac6771b";
+  assert.equal(isAgendaCreatorPlanOrder([{ product_id: agendaProductId }]), true);
+  assert.equal(isAgendaCreatorPlanOrder([{ productId: agendaProductId }]), true);
+  assert.equal(isAgendaCreatorPlanOrder([{ product_id: "outro-produto" }]), false);
+  assert.equal(isAgendaCreatorPlanOrder(null), false);
+  assert.equal(isSellerPaymentConfirmed("approved"), true);
+  assert.equal(isSellerPaymentConfirmed("captured"), true);
+  assert.equal(isSellerPaymentConfirmed("pending"), false);
+  assert.equal(isSellerPaymentConfirmed("authorized"), false);
+});
+
+test("notificação dos planos é bloqueada até confirmação e enviada após pagamento", () => {
+  const notify = read("supabase/functions/_shared/seller_notifications.ts");
+  const webhook = read("supabase/functions/_shared/payments/webhooks.ts");
+  const pixManual = read("supabase/functions/pix-manual/index.ts");
+  const sql = read("supabase/migrations/20261219100000_agenda_creator_paid_order_notifications.sql");
+  const productLinks = read("src/lib/productLinks.ts");
+  const productId = "687ad9e5-6fca-431d-ba4d-aa3bfac6771b";
+
+  assert.match(productLinks, new RegExp(productId));
+  assert.match(notify, /isAgendaCreatorPlanOrder\(row\.items\)/);
+  assert.match(notify, /isSellerPaymentConfirmed\(row\.payment_status\)/);
+  assert.match(webhook, /notifySellerNewOrder\(input\.transaction\.order_id\)/);
+  assert.match(pixManual, /notifySellerNewOrder\(orderId\)/);
+  assert.match(sql, /payment_status, ''\) not in \('approved', 'captured'\)/);
+  assert.match(sql, /after update of payment_status on public\.orders/);
+  assert.match(sql, /payment_status.*approved|approved.*payment_status/);
+  assert.match(sql, /n\.read_at is null/);
 });
 
 test("toda criação de pedido dispara a notificação e o painel ouve a tabela", () => {

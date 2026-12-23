@@ -8,7 +8,14 @@
  */
 import { adminClient, createCheckoutSession, type CatalogRow } from "./db.ts";
 import { isValidEmail, normalizeEmail } from "../digital_delivery_pure.ts";
-import { priceCart, computeTotals, type CartItemInput, type OfficialProduct, type PricedItem } from "./pricing.ts";
+import {
+  priceCart,
+  computeTotals,
+  percentageDiscountMinor,
+  type CartItemInput,
+  type OfficialProduct,
+  type PricedItem,
+} from "./pricing.ts";
 import { fromMinorUnits, resolveStoreCurrency, toMinorUnits } from "../../../../src/lib/currency.ts";
 import { notifySellerNewOrder } from "../seller_notifications.ts";
 
@@ -24,6 +31,7 @@ export type SecureOrderInput = {
   shippingService?: string | null;
   affiliateRef?: string | null;
   affiliateClickId?: string | null;
+  couponCode?: string | null;
   /** Modalidade de pagamento usada por fluxos manuais (ex.: Pix manual). */
   paymentMethod?: "pix_manual" | null;
   address?: {
@@ -44,7 +52,10 @@ export type SecureOrderResult =
       currency: string;
       subtotal: number;
       shippingCost: number;
+      discount: number;
       total: number;
+      couponCode: string | null;
+      couponPercent: number | null;
       items: PricedItem[];
       catalog: { id: string; slug: string; storeName: string; whatsapp: string | null };
     }
@@ -55,6 +66,101 @@ const MAX_NOTE = 1000;
 const AFFILIATE_CODE_RE = /^[A-F0-9]{8}$/i;
 const AFFILIATE_CLICK_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+type CouponQuote =
+  | { ok: true; id: string; code: string; percent: number; discountMinor: number; discount: number }
+  | { ok: false; status: number; code: string; error: string };
+
+function normalizeCouponCode(value: unknown): string {
+  return String(value ?? "").trim().toUpperCase();
+}
+
+async function couponQuote(
+  catalogId: string,
+  rawCode: unknown,
+  subtotalMinor: number,
+  currency: string,
+): Promise<CouponQuote> {
+  const code = normalizeCouponCode(rawCode);
+  if (!code) {
+    return { ok: true, id: "", code: "", percent: 0, discountMinor: 0, discount: 0 };
+  }
+  if (!/^[A-Z0-9_-]{3,32}$/.test(code)) {
+    return { ok: false, status: 400, code: "invalid_coupon", error: "Cupom inválido ou indisponível." };
+  }
+  const { data, error } = await adminClient()
+    .from("catalog_coupons")
+    .select("id, code, discount_percent")
+    .eq("catalog_id", catalogId)
+    .eq("active", true)
+    .eq("code", code)
+    .maybeSingle();
+  if (error) {
+    console.error("[orders] coupon lookup", error.message);
+    return { ok: false, status: 503, code: "coupon_unavailable", error: "Não foi possível validar o cupom agora." };
+  }
+  if (!data) {
+    return { ok: false, status: 400, code: "invalid_coupon", error: "Cupom inválido ou indisponível." };
+  }
+  const percent = Math.max(1, Math.min(90, Math.trunc(Number(data.discount_percent))));
+  const discountMinor = percentageDiscountMinor(subtotalMinor, percent);
+  return {
+    ok: true,
+    id: String(data.id),
+    code: String(data.code),
+    percent,
+    discountMinor,
+    discount: fromMinorUnits(discountMinor, currency),
+  };
+}
+
+/** Prévia pública do cupom: produtos e preços são sempre lidos do banco. */
+export async function previewCoupon(input: {
+  catalogId: string;
+  items: CartItemInput[];
+  couponCode: string;
+}) {
+  const admin = adminClient();
+  const { data: catalog } = await admin
+    .from("catalogs")
+    .select("id, currency")
+    .eq("id", input.catalogId)
+    .maybeSingle();
+  if (!catalog) {
+    return { ok: false as const, status: 404, code: "catalog_not_found", error: "Loja não encontrada." };
+  }
+  const currency = resolveStoreCurrency(catalog.currency);
+  const ids = (input.items ?? [])
+    .map((item) => String(item.product_id ?? item.productId ?? "").trim())
+    .filter(Boolean);
+  if (!ids.length) {
+    return { ok: false as const, status: 400, code: "empty_cart", error: "O carrinho está vazio." };
+  }
+  const { data: products, error } = await admin
+    .from("products")
+    .select("id, catalog_id, name, price, sale_price, price_options, variations, available, product_type, weight_grams, length_cm, width_cm, height_cm, images")
+    .eq("catalog_id", input.catalogId)
+    .in("id", Array.from(new Set(ids)));
+  if (error) {
+    return { ok: false as const, status: 503, code: "products_unavailable", error: "Não foi possível validar o carrinho." };
+  }
+  const priced = priceCart((products ?? []) as OfficialProduct[], input.items, currency);
+  if (!priced.ok) {
+    return { ok: false as const, status: 400, code: priced.code, error: priced.error };
+  }
+  const quote = await couponQuote(input.catalogId, input.couponCode, priced.subtotal_minor, currency);
+  if (!quote.ok) return quote;
+  if (!quote.id) {
+    return { ok: false as const, status: 400, code: "invalid_coupon", error: "Informe um cupom válido." };
+  }
+  return {
+    ok: true as const,
+    coupon_code: quote.code,
+    discount_percent: quote.percent,
+    discount_amount: quote.discount,
+    subtotal: priced.subtotal,
+  };
+}
 
 function digits(value: string | null | undefined): string {
   return String(value ?? "").replace(/\D/g, "");
@@ -185,6 +291,9 @@ export async function createSecureOrder(input: SecureOrderInput): Promise<Secure
     return { ok: false, status: 400, code: priced.code, error: priced.error };
   }
 
+  const coupon = await couponQuote(input.catalogId, input.couponCode, priced.subtotal_minor, currency);
+  if (!coupon.ok) return coupon;
+
   // O e-mail é usado para a confirmação da compra em todos os pedidos e,
   // quando há produto digital, também para a entrega.
   const customerEmail = normalizeEmail(String(input.customerEmail ?? ""));
@@ -309,7 +418,7 @@ export async function createSecureOrder(input: SecureOrderInput): Promise<Secure
     currency,
     subtotalMinor: priced.subtotal_minor,
     shippingMinor,
-    discountMinor: 0,
+    discountMinor: coupon.discountMinor,
   });
 
   const address = input.address ?? null;
@@ -331,6 +440,9 @@ export async function createSecureOrder(input: SecureOrderInput): Promise<Secure
     items: priced.items,
     note: cleanText(input.note, MAX_NOTE),
     subtotal: totals.subtotal,
+    coupon_id: coupon.id || null,
+    coupon_code: coupon.code || null,
+    discount_amount: totals.discount,
     total: totals.total,
     status: "novo",
     payment_status: "pending",
@@ -429,7 +541,10 @@ export async function createSecureOrder(input: SecureOrderInput): Promise<Secure
     currency,
     subtotal: totals.subtotal,
     shippingCost: totals.shipping,
+    discount: totals.discount,
     total: totals.total,
+    couponCode: coupon.code || null,
+    couponPercent: coupon.percent || null,
     items: priced.items,
     catalog: {
       id: catalog.id,
