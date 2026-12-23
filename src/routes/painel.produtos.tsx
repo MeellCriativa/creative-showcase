@@ -59,6 +59,10 @@ type Draft = {
   price: string;
   sale_price: string;
   price_options: PriceOption[];
+  coupon_active: boolean;
+  coupon_code: string;
+  coupon_discount_percent: string;
+  coupon_price_option_id: string;
   category_id: string;
   images: string[];
   variations: VariationGroup[];
@@ -95,6 +99,10 @@ const emptyDraft: Draft = {
   price: "",
   sale_price: "",
   price_options: [],
+  coupon_active: false,
+  coupon_code: "",
+  coupon_discount_percent: "",
+  coupon_price_option_id: "",
   category_id: "",
   images: [],
   variations: [],
@@ -193,6 +201,10 @@ function ProdutosPage() {
       price: String(product.price),
       sale_price: product.sale_price != null ? String(product.sale_price) : "",
       price_options: product.price_options ?? [],
+      coupon_active: (product as any).coupon_active ?? false,
+      coupon_code: (product as any).coupon_code ?? "",
+      coupon_discount_percent: (product as any).coupon_discount_percent != null ? String((product as any).coupon_discount_percent) : "",
+      coupon_price_option_id: (product as any).coupon_price_option_id ?? "",
       category_id: product.category_id ?? "",
       images: product.images ?? [],
       variations: normalizeVariationGroups(product.variations ?? []),
@@ -1205,7 +1217,34 @@ function ProductEditor({
             <div className="mt-3 space-y-3">
               {draft.variations.map((group, index) => (
                 <div key={index} className="space-y-2 rounded-xl bg-muted/60 p-3">
-                  <div className="flex gap-2">
+        
+          <div className="rounded-2xl border border-border bg-background p-4">
+            <label className="flex items-start gap-3">
+              <input
+                type="checkbox"
+                checked={draft.coupon_active}
+                onChange={(e) => set("coupon_active", e.target.checked)}
+                className="mt-1 size-4 accent-primary"
+              />
+              <span>
+                <span className="block text-sm font-semibold text-foreground">Cupom de desconto</span>
+                <span className="mt-1 block text-xs text-muted-foreground">Ative um cupom para este produto.</span>
+              </span>
+            </label>
+            {draft.coupon_active && (
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                <label className="grid gap-1.5">
+                  <span className="text-xs font-medium text-muted-foreground">Código do cupom</span>
+                  <input className="field-input" value={draft.coupon_code} onChange={(e) => set("coupon_code", e.target.value.toUpperCase())} placeholder="EX: PROMO10" />
+                </label>
+                <label className="grid gap-1.5">
+                  <span className="text-xs font-medium text-muted-foreground">Desconto (%)</span>
+                  <input className="field-input" inputMode="decimal" value={draft.coupon_discount_percent} onChange={(e) => set("coupon_discount_percent", e.target.value)} placeholder="10" />
+                </label>
+              </div>
+            )}
+          </div>
+          <div className="flex gap-2">
                     <input
                       placeholder={t("products.editor.variationTypePlaceholder")}
                       value={group.name}

@@ -9,6 +9,7 @@ import type { MessagePaths, PluralPaths } from "./types.ts";
 
 import { auth } from "./namespaces/auth.ts";
 import { catalog } from "./namespaces/catalog.ts";
+import { commemorativeDates } from "./namespaces/commemorativeDates.ts";
 import { checkoutEditor } from "./namespaces/checkoutEditor.ts";
 import { categories } from "./namespaces/categories.ts";
 import { common } from "./namespaces/common.ts";
@@ -32,6 +33,7 @@ export const messages = {
   common: common.ptBR,
   home: home.ptBR,
   auth: auth.ptBR,
+  dates: commemorativeDates.ptBR,
   panel: panel.ptBR,
   products: products.ptBR,
   categories: categories.ptBR,
@@ -67,6 +69,7 @@ export const messagesByLocale: Record<Locale, Messages> = {
     stats: stats.en,
     customize: customize.en,
     catalog: catalog.en,
+    dates: commemorativeDates.en,
     checkoutEditor: checkoutEditor.en,
     payments: payments.en,
     shipping: shipping.en,
@@ -88,6 +91,7 @@ export const messagesByLocale: Record<Locale, Messages> = {
     stats: stats.es,
     customize: customize.es,
     catalog: catalog.es,
+    dates: commemorativeDates.es,
     checkoutEditor: checkoutEditor.es,
     payments: payments.es,
     shipping: shipping.es,

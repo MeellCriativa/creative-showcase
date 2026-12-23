@@ -15,6 +15,7 @@ export const customize = defineNamespace({
       storeName: "Nome da loja",
       slug: "Endereço do link",
       whatsapp: "WhatsApp para receber pedidos",
+      storefrontStartPage: "Página inicial do catálogo",
       currency: "Moeda principal da loja",
       logo: "Logotipo",
       cover: "Foto de capa",
@@ -34,6 +35,7 @@ export const customize = defineNamespace({
     },
     hints: {
       whatsapp: "Ex.: 11988887777 (com DDD)",
+      storefrontStartPage: "Escolha o que a cliente vê ao abrir o link da sua loja.",
       currency: "Todos os preços, promoções e pedidos desta loja são exibidos nesta moeda.",
       whatsappColor: "Cor do botão flutuante que aparece no catálogo público",
       shareImage:
@@ -52,6 +54,10 @@ export const customize = defineNamespace({
       ownerBio:
         "Ex: Olá! Eu sou a Ana, criadora da loja. Trabalho com papelaria personalizada e preparo cada pedido com muito carinho.",
       ownerHours: "Ex: Segunda a sexta, das 8h às 18h.",
+    },
+    startPage: {
+      welcome: "Página de entrada (recomendado)",
+      products: "Ir direto para os produtos",
     },
     uploads: {
       logo: "Logo",
@@ -175,8 +181,10 @@ export const customize = defineNamespace({
     fontPreviewName: "Store",
     fields: {
       storeName: "Store name",
+
       slug: "Link address",
       whatsapp: "WhatsApp to receive orders",
+      storefrontStartPage: "Catalog start page",
       currency: "Store main currency",
       logo: "Logo",
       cover: "Cover photo",
@@ -196,6 +204,7 @@ export const customize = defineNamespace({
     },
     hints: {
       whatsapp: "e.g. 11988887777 (with area code)",
+      storefrontStartPage: "Choose what customers see when they open your store link.",
       currency: "All prices, promotions and orders in this store are shown in this currency.",
       whatsappColor: "Color of the floating button shown on the public catalog",
       shareImage:
@@ -214,6 +223,10 @@ export const customize = defineNamespace({
       ownerBio:
         "e.g. Hi! I'm Ana, the store owner. I make custom stationery and prepare every order with care.",
       ownerHours: "e.g. Monday to Friday, 8am to 6pm.",
+    },
+    startPage: {
+      welcome: "Welcome page (recommended)",
+      products: "Open directly to the product catalog",
     },
     uploads: {
       logo: "Logo",
@@ -339,6 +352,7 @@ export const customize = defineNamespace({
       storeName: "Nombre de la tienda",
       slug: "Dirección del enlace",
       whatsapp: "WhatsApp para recibir pedidos",
+      storefrontStartPage: "Página inicial del catálogo",
       currency: "Moneda principal de la tienda",
       logo: "Logotipo",
       cover: "Foto de portada",
@@ -358,6 +372,7 @@ export const customize = defineNamespace({
     },
     hints: {
       whatsapp: "Ej.: 11988887777 (con código de área)",
+      storefrontStartPage: "Elige qué ven tus clientes al abrir el enlace de tu tienda.",
       currency:
         "Todos los precios, promociones y pedidos de esta tienda se muestran en esta moneda.",
       whatsappColor: "Color del botón flotante que aparece en el catálogo público",
@@ -377,6 +392,10 @@ export const customize = defineNamespace({
       ownerBio:
         "Ej.: ¡Hola! Soy Ana, creadora de la tienda. Trabajo con papelería personalizada y preparo cada pedido con mucho cariño.",
       ownerHours: "Ej.: Lunes a viernes, de 8 a 18 h.",
+    },
+    startPage: {
+      welcome: "Página de entrada (recomendado)",
+      products: "Ir directo a los productos",
     },
     uploads: {
       logo: "Logo",

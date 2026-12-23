@@ -82,6 +82,7 @@ export type Catalog = {
   shipping_origin_zip: string | null;
   /** Moeda principal da loja (ISO 4217). Ausente em lojas antigas = BRL. */
   currency?: string | null;
+  storefront_start_page?: "welcome" | "products" | null;
   /** Pix manual (sem provedor automático). */
   pix_mode?: "key" | "qr" | "both" | null;
   pix_key_type?: string | null;
@@ -152,6 +153,10 @@ export type Product = {
   price: number;
   sale_price: number | null;
   price_options: PriceOption[];
+  coupon_active?: boolean;
+  coupon_code?: string | null;
+  coupon_discount_percent?: number | null;
+  coupon_price_option_id?: string | null;
   images: string[];
   variations: VariationGroup[];
   available: boolean;

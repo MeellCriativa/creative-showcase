@@ -128,6 +128,7 @@ function PersonalizarPage() {
   const [ownerBio, setOwnerBio] = useState("");
   const [ownerHours, setOwnerHours] = useState("");
   const [currency, setCurrency] = useState("BRL");
+  const [storefrontStartPage, setStorefrontStartPage] = useState<"welcome" | "products">("welcome");
 
   useEffect(() => {
     if (!catalog) return;
@@ -163,6 +164,7 @@ function PersonalizarPage() {
     setOwnerBio(catalog.owner_bio ?? "");
     setOwnerHours(catalog.owner_hours ?? "");
     setCurrency(resolveStoreCurrency(catalog.currency));
+    setStorefrontStartPage(catalog.storefront_start_page === "products" ? "products" : "welcome");
 
     (async () => {
       const { data } = await supabase
@@ -261,6 +263,7 @@ function PersonalizarPage() {
       owner_bio: ownerBio.trim() || null,
       owner_hours: ownerHours.trim() || null,
       currency: resolveStoreCurrency(currency),
+      storefront_start_page: storefrontStartPage,
     };
 
     const { error: catalogError } = await supabase
@@ -458,6 +461,39 @@ function PersonalizarPage() {
         <input value={slug} onChange={(e) => setSlug(e.target.value)} className="input-base" />
       </Field>
 
+      <Field
+        label={t("customize.fields.storefrontStartPage")}
+        hint={t("customize.hints.storefrontStartPage")}
+      >
+        <div className="grid gap-2 sm:grid-cols-2">
+          {(
+            [
+              { value: "welcome", label: t("customize.startPage.welcome") },
+              { value: "products", label: t("customize.startPage.products") },
+            ] as const
+          ).map((option) => (
+            <label
+              key={option.value}
+              className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors ${
+                storefrontStartPage === option.value
+                  ? "border-primary bg-primary/5"
+                  : "border-border"
+              }`}
+            >
+              <input
+                type="radio"
+                name="storefront-start-page"
+                value={option.value}
+                checked={storefrontStartPage === option.value}
+                onChange={() => setStorefrontStartPage(option.value)}
+                className="mt-0.5 size-4 accent-primary"
+              />
+              <span className="text-sm font-medium text-foreground">{option.label}</span>
+            </label>
+          ))}
+        </div>
+      </Field>
+
       <Field label={t("customize.fields.whatsapp")} hint={t("customize.hints.whatsapp")}>
         <input
           inputMode="numeric"
@@ -501,6 +537,7 @@ function PersonalizarPage() {
           onChange={setLogo}
           max={1}
           shape="circle"
+          purpose="logo"
           label={t("customize.uploads.logo")}
           downloadable
         />
@@ -513,6 +550,7 @@ function PersonalizarPage() {
           onChange={setCover}
           max={1}
           shape="wide"
+          purpose="cover"
           label={t("customize.uploads.cover")}
           downloadable
         />
@@ -525,6 +563,7 @@ function PersonalizarPage() {
           onChange={setShareImage}
           max={1}
           shape="wide"
+          purpose="share"
           label={t("customize.uploads.shareImage")}
           downloadable
         />
@@ -833,6 +872,7 @@ function PersonalizarPage() {
               onChange={(urls) => urls.forEach(addBanner)}
               max={1}
               shape="wide"
+              purpose="banner"
               label={t("customize.uploads.banner")}
               downloadable
             />
@@ -1011,6 +1051,7 @@ function PersonalizarPage() {
               onChange={setOwnerPhotoUrl}
               max={1}
               shape="circle"
+              purpose="profile"
               label={t("customize.about.photoLabel")}
               downloadable
             />
