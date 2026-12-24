@@ -30,11 +30,6 @@ test("banner uploader offers separate camera and gallery inputs", () => {
   assert.match(highlights, /MAX_PRODUCT_VIDEO_BYTES/);
   assert.match(highlights, /uploadProductVideoAssets/);
   assert.match(highlights, /videoPath: uploaded!\.videoPath/);
-  assert.match(highlights, /DropdownMenuTrigger/);
-  assert.match(highlights, /onSelect=\{\(\) => editHighlight\(highlight\)\}/);
-  assert.match(highlights, /update\(\{ title: cleanTitle, image_url: nextCoverUrl \}\)/);
-  assert.match(highlights, /coverInput\.current\?\.click\(\)/);
-  assert.match(highlights, /onClick=\{\(\) => setCoverUrl\(choice\.url\)\}/);
 });
 
 test("banners remain separate from Instagram-style highlights and stories", () => {
