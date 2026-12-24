@@ -353,12 +353,14 @@ export function StorefrontHighlightsManager({
               return (
                 <div key={highlight.id} className="w-[76px] text-center">
                   <div className="relative mx-auto size-16 rounded-full bg-gradient-to-br from-pink-400 via-rose-400 to-purple-400 p-[2px]">
-                    <img
-                      src={optimizedImageUrl(coverImage, IMAGE_WIDTHS.thumb) ?? coverImage}
-                      alt={highlight.title}
-                      onError={imageFallback(coverImage)}
-                      className="size-full rounded-full border-2 border-background object-cover"
-                    />
+                    <span className="absolute inset-[2px] block overflow-hidden rounded-full">
+                      <img
+                        src={optimizedImageUrl(coverImage, IMAGE_WIDTHS.thumb) ?? coverImage}
+                        alt={highlight.title}
+                        onError={imageFallback(coverImage)}
+                        className="block size-full min-h-0 min-w-0 aspect-square rounded-full border-2 border-background object-cover"
+                      />
+                    </span>
                     <button
                       type="button"
                       onClick={() => void removeHighlight(highlight)}
@@ -445,7 +447,7 @@ export function StorefrontHighlightsStrip({
               className="flex w-[68px] shrink-0 flex-col items-center gap-1 text-center"
             >
               <span
-                className="grid size-[66px] place-items-center rounded-full p-[2px]"
+                className="grid size-[66px] place-items-center overflow-hidden rounded-full p-[2px]"
                 style={{
                   background: `linear-gradient(135deg, ${primary}, #f472b6, #fb7185)`,
                 }}
@@ -455,7 +457,7 @@ export function StorefrontHighlightsStrip({
                   alt=""
                   aria-hidden="true"
                   onError={imageFallback(coverImage)}
-                  className="size-full rounded-full border-2 border-background object-cover"
+                  className="block size-full min-h-0 min-w-0 aspect-square rounded-full border-2 border-background object-cover"
                 />
               </span>
               <span className="w-full truncate text-[10px] font-medium text-foreground">
@@ -481,7 +483,7 @@ export function StorefrontHighlights({
   onOpenProduct: (product: Product) => void;
 }) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const activeHighlight = activeIndex === null ? null : highlights[activeIndex] ?? null;
+  const activeHighlight = activeIndex === null ? null : (highlights[activeIndex] ?? null);
   const activeProduct = activeHighlight?.product_id
     ? (products.find((product) => product.id === activeHighlight.product_id) ?? null)
     : null;
@@ -598,19 +600,11 @@ export function StorefrontHighlightViewer({
         <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/60 to-transparent" />
         <div className="absolute inset-x-3 top-3 z-20 flex gap-1" aria-hidden="true">
           {imageUrls.map((url, index) => (
-            <span
-              key={`${url}-${index}`}
-              className="h-1 flex-1 rounded-full bg-white/45"
-            >
+            <span key={`${url}-${index}`} className="h-1 flex-1 rounded-full bg-white/45">
               <span
                 className="block h-full rounded-full bg-white"
                 style={{
-                  width:
-                    index < photoIndex
-                      ? "100%"
-                      : index === photoIndex
-                        ? `${progress}%`
-                        : "0%",
+                  width: index < photoIndex ? "100%" : index === photoIndex ? `${progress}%` : "0%",
                 }}
               />
             </span>

@@ -43,6 +43,8 @@ test("banners remain separate from Instagram-style highlights and stories", () =
   assert.match(bannerCarousel, /h-44 w-full rounded-2xl object-cover/);
   assert.match(bannerCarousel, /banner\.href/);
   assert.match(highlights, /rounded-full border-2 border-background object-cover/);
+  assert.match(highlights, /size-\[66px\][^"]*overflow-hidden rounded-full/);
+  assert.match(highlights, /aspect-square rounded-full border-2 border-background object-cover/);
   assert.match(highlights, /role="dialog"/);
   assert.match(highlights, /onComplete/);
   assert.match(highlights, /setInterval\(\(\) => \{/);
