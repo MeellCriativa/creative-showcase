@@ -5,10 +5,12 @@ import {
   ChevronRight,
   ImagePlus,
   Loader2,
+  Play,
   Plus,
   Sparkles,
   Trash2,
   X,
+  Video,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -16,13 +18,64 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/i18n";
 import { uploadImage, type CatalogHighlight, type Product } from "@/lib/catalog";
+import {
+  highlightMediaPoster,
+  parseHighlightMedia,
+  type HighlightMedia,
+  type HighlightVideoMedia,
+} from "@/lib/highlightMedia";
 import { IMAGE_WIDTHS, imageFallback, optimizedImageUrl } from "@/lib/imageUrls";
+import {
+  productVideoPosterUrl,
+  productVideoUrl,
+  removeProductVideoAssetsIfUnused,
+  uploadProductVideoAssets,
+} from "@/lib/productVideoStorage";
+import {
+  hasMp4FileTypeBox,
+  MAX_PRODUCT_VIDEO_BYTES,
+  validateProductVideoMetadata,
+} from "@/lib/productVideoPure";
 
 type ProductOption = Pick<Product, "id" | "name">;
 
-function getHighlightImageUrls(highlight: CatalogHighlight): string[] {
-  const urls = highlight.image_urls?.filter((url) => typeof url === "string" && url.length > 0);
-  return urls?.length ? urls : [highlight.image_url];
+function getHighlightMedia(highlight: CatalogHighlight): HighlightMedia[] {
+  return parseHighlightMedia(highlight.image_urls, highlight.image_url);
+}
+
+async function createVideoPoster(file: File): Promise<File> {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const video = document.createElement("video");
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = "auto";
+    await new Promise<void>((resolve, reject) => {
+      video.onloadeddata = () => resolve();
+      video.onerror = () => reject(new Error("Could not read the MP4 video."));
+      video.src = objectUrl;
+      video.load();
+    });
+    if (video.videoWidth <= 0 || video.videoHeight <= 0) {
+      throw new Error("The MP4 video has no readable frame.");
+    }
+    const scale = Math.min(1, 800 / video.videoWidth);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+    canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Could not create a video preview.");
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/jpeg", 0.86),
+    );
+    if (!blob) throw new Error("Could not create a video preview.");
+    return new File([blob], `${file.name.replace(/\.mp4$/i, "")}-poster.jpg`, {
+      type: "image/jpeg",
+    });
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
 }
 
 export function StorefrontHighlightsManager({
@@ -36,10 +89,13 @@ export function StorefrontHighlightsManager({
   const queryClient = useQueryClient();
   const galleryInput = useRef<HTMLInputElement>(null);
   const cameraFallbackInput = useRef<HTMLInputElement>(null);
+  const videoGalleryInput = useRef<HTMLInputElement>(null);
+  const videoCaptureInput = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const draftMediaRef = useRef<HighlightMedia[]>([]);
   const [title, setTitle] = useState("");
-  const [imageUrls, setImageUrls] = useState<string[]>([]);
+  const [mediaItems, setMediaItems] = useState<HighlightMedia[]>([]);
   const [productId, setProductId] = useState("");
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -73,6 +129,10 @@ export function StorefrontHighlightsManager({
   const highlights = highlightsQuery.data ?? [];
   const products = productsQuery.data ?? [];
 
+  useEffect(() => {
+    draftMediaRef.current = mediaItems;
+  }, [mediaItems]);
+
   function stopCamera() {
     streamRef.current?.getTracks().forEach((track) => track.stop());
     streamRef.current = null;
@@ -88,6 +148,11 @@ export function StorefrontHighlightsManager({
   useEffect(
     () => () => {
       streamRef.current?.getTracks().forEach((track) => track.stop());
+      void Promise.all(
+        draftMediaRef.current
+          .filter((media): media is HighlightVideoMedia => media.type === "video")
+          .map((media) => removeProductVideoAssetsIfUnused(media.videoPath, media.posterPath)),
+      );
     },
     [],
   );
@@ -116,7 +181,10 @@ export function StorefrontHighlightsManager({
         result.status === "fulfilled" ? [result.value] : [],
       );
       if (uploadedUrls.length > 0) {
-        setImageUrls((current) => [...current, ...uploadedUrls]);
+        setMediaItems((current) => [
+          ...current,
+          ...uploadedUrls.map((url) => ({ type: "image" as const, url })),
+        ]);
       }
       if (uploadedUrls.length !== validFiles.length) {
         const error = results.find((result) => result.status === "rejected");
@@ -130,6 +198,77 @@ export function StorefrontHighlightsManager({
       if (galleryInput.current) galleryInput.current.value = "";
       if (cameraFallbackInput.current) cameraFallbackInput.current.value = "";
     }
+  }
+
+  async function uploadVideo(file: File | undefined) {
+    if (!file) return;
+    const validation = validateProductVideoMetadata({
+      name: file.name,
+      type: file.type,
+      size: file.size,
+    });
+    if (validation === "file-too-large") {
+      toast.error(t("customize.highlights.videoTooLarge"));
+      return;
+    }
+    if (
+      validation === "unsupported-format" ||
+      !hasMp4FileTypeBox(new Uint8Array(await file.slice(0, 12).arrayBuffer()))
+    ) {
+      toast.error(t("customize.highlights.videoUnsupported"));
+      return;
+    }
+    if (file.size > MAX_PRODUCT_VIDEO_BYTES) {
+      toast.error(t("customize.highlights.videoTooLarge"));
+      return;
+    }
+
+    setBusy(true);
+    let uploaded: Awaited<ReturnType<typeof uploadProductVideoAssets>> | null = null;
+    try {
+      const poster = await createVideoPoster(file);
+      uploaded = await uploadProductVideoAssets(file, poster, userId);
+      const videoUrl = productVideoUrl(uploaded.videoPath);
+      const posterUrl = productVideoPosterUrl(uploaded.posterPath);
+      if (!videoUrl || !posterUrl) throw new Error("Could not create public video URLs.");
+      if (
+        mediaItems.some(
+          (media) => media.type === "video" && media.videoPath === uploaded!.videoPath,
+        )
+      ) {
+        uploaded = null;
+        toast.info(t("customize.highlights.videoAlreadyAdded"));
+        return;
+      }
+      setMediaItems((current) => [
+        ...current,
+        {
+          type: "video",
+          url: videoUrl,
+          posterUrl,
+          videoPath: uploaded!.videoPath,
+          posterPath: uploaded!.posterPath,
+        },
+      ]);
+    } catch (error) {
+      if (uploaded) {
+        await removeProductVideoAssetsIfUnused(uploaded.videoPath, uploaded.posterPath);
+      }
+      console.error("[storefront-highlights] video upload failed:", error);
+      toast.error(t("customize.highlights.videoUploadFailed"));
+    } finally {
+      setBusy(false);
+      if (videoGalleryInput.current) videoGalleryInput.current.value = "";
+      if (videoCaptureInput.current) videoCaptureInput.current.value = "";
+    }
+  }
+
+  async function removeMedia(index: number) {
+    const removed = mediaItems[index];
+    if (removed?.type === "video") {
+      await removeProductVideoAssetsIfUnused(removed.videoPath, removed.posterPath);
+    }
+    setMediaItems((current) => current.filter((_, mediaIndex) => mediaIndex !== index));
   }
 
   async function openCamera() {
@@ -170,26 +309,32 @@ export function StorefrontHighlightsManager({
 
   async function saveHighlight() {
     const cleanTitle = title.trim();
-    const firstImageUrl = imageUrls[0];
-    if (!cleanTitle || !firstImageUrl || saving) return;
+    const firstMedia = mediaItems[0];
+    if (!cleanTitle || !firstMedia || saving) return;
+    const coverUrl = highlightMediaPoster(firstMedia);
     setSaving(true);
     try {
       const { error } = await supabase.from("catalog_highlights").insert({
         catalog_id: catalogId,
         title: cleanTitle,
-        image_url: firstImageUrl,
-        image_urls: imageUrls,
+        image_url: coverUrl,
+        image_urls: mediaItems,
         product_id: productId || null,
         position: highlights.length,
       });
       if (error) throw error;
       await queryClient.invalidateQueries({ queryKey: ["catalog-highlights", catalogId] });
       setTitle("");
-      setImageUrls([]);
+      setMediaItems([]);
       setProductId("");
       toast.success(t("customize.highlights.saved"));
     } catch (error) {
       console.error("[storefront-highlights] save failed:", error);
+      await Promise.all(
+        mediaItems
+          .filter((media): media is HighlightVideoMedia => media.type === "video")
+          .map((media) => removeProductVideoAssetsIfUnused(media.videoPath, media.posterPath)),
+      );
       toast.error(t("customize.highlights.saveFailed"));
     } finally {
       setSaving(false);
@@ -208,6 +353,11 @@ export function StorefrontHighlightsManager({
       toast.error(t("customize.highlights.removeFailed"));
       return;
     }
+    await Promise.all(
+      getHighlightMedia(highlight)
+        .filter((media): media is HighlightVideoMedia => media.type === "video")
+        .map((media) => removeProductVideoAssetsIfUnused(media.videoPath, media.posterPath)),
+    );
     await queryClient.invalidateQueries({ queryKey: ["catalog-highlights", catalogId] });
   }
 
@@ -271,6 +421,24 @@ export function StorefrontHighlightsManager({
             <ImagePlus className="size-4" />
             {t("customize.highlights.choosePhoto")}
           </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => videoGalleryInput.current?.click()}
+            className="inline-flex items-center gap-2 rounded-xl border border-pink-200 bg-white px-3 py-2 text-xs font-medium text-pink-700 disabled:opacity-50 dark:border-pink-900 dark:bg-card dark:text-pink-200"
+          >
+            <Video className="size-4" />
+            {t("customize.highlights.chooseVideo")}
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => videoCaptureInput.current?.click()}
+            className="inline-flex items-center gap-2 rounded-xl border border-pink-200 bg-white px-3 py-2 text-xs font-medium text-pink-700 disabled:opacity-50 dark:border-pink-900 dark:bg-card dark:text-pink-200"
+          >
+            <Camera className="size-4" />
+            {t("customize.highlights.recordVideo")}
+          </button>
           <input
             ref={galleryInput}
             type="file"
@@ -287,48 +455,75 @@ export function StorefrontHighlightsManager({
             className="hidden"
             onChange={(event) => void uploadPhotos(event.target.files ?? undefined)}
           />
+          <input
+            ref={videoGalleryInput}
+            type="file"
+            accept=".mp4,video/mp4"
+            className="hidden"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.currentTarget.value = "";
+              void uploadVideo(file);
+            }}
+          />
+          <input
+            ref={videoCaptureInput}
+            type="file"
+            accept=".mp4,video/mp4"
+            capture="environment"
+            className="hidden"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.currentTarget.value = "";
+              void uploadVideo(file);
+            }}
+          />
         </div>
 
-        {imageUrls.length > 0 && (
+        {mediaItems.length > 0 && (
           <p className="text-xs text-muted-foreground">
-            {t("customize.highlights.photosSelected", { count: imageUrls.length })}
+            {t("customize.highlights.mediaSelected", { count: mediaItems.length })}
           </p>
         )}
 
-        {imageUrls.length > 0 && (
+        {mediaItems.length > 0 && (
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-            {imageUrls.map((url, index) => (
-              <div
-                key={`${url}-${index}`}
-                className="relative aspect-square overflow-hidden rounded-xl border border-pink-100 dark:border-pink-900/60"
-              >
-                <img
-                  src={optimizedImageUrl(url, IMAGE_WIDTHS.thumb) ?? url}
-                  alt={`${title || t("customize.highlights.photoPreview")} ${index + 1}`}
-                  onError={imageFallback(url)}
-                  className="size-full object-cover"
-                />
-                <button
-                  type="button"
-                  onClick={() =>
-                    setImageUrls((current) =>
-                      current.filter((_, photoIndex) => photoIndex !== index),
-                    )
-                  }
-                  aria-label={t("customize.highlights.removePhoto", { index: index + 1 })}
-                  className="absolute right-1 top-1 grid size-7 place-items-center rounded-full bg-black/60 text-white"
+            {mediaItems.map((media, index) => {
+              const previewUrl = highlightMediaPoster(media);
+              return (
+                <div
+                  key={`${media.type}-${previewUrl}-${index}`}
+                  className="relative aspect-square overflow-hidden rounded-xl border border-pink-100 dark:border-pink-900/60"
                 >
-                  <X className="size-4" />
-                </button>
-              </div>
-            ))}
+                  <img
+                    src={optimizedImageUrl(previewUrl, IMAGE_WIDTHS.thumb) ?? previewUrl}
+                    alt={`${title || t("customize.highlights.mediaPreview")} ${index + 1}`}
+                    onError={imageFallback(previewUrl)}
+                    className="size-full object-cover"
+                  />
+                  {media.type === "video" && (
+                    <span className="absolute bottom-1 left-1 grid size-6 place-items-center rounded-full bg-black/65 text-white">
+                      <Play className="size-3 fill-current" />
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => void removeMedia(index)}
+                    aria-label={t("customize.highlights.removeMedia", { index: index + 1 })}
+                    className="absolute right-1 top-1 grid size-7 place-items-center rounded-full bg-black/60 text-white"
+                  >
+                    <X className="size-4" />
+                  </button>
+                </div>
+              );
+            })}
           </div>
         )}
 
         <button
           type="button"
           onClick={() => void saveHighlight()}
-          disabled={saving || busy || !title.trim() || imageUrls.length === 0}
+          disabled={saving || busy || !title.trim() || mediaItems.length === 0}
           className="flex w-full items-center justify-center gap-2 rounded-xl bg-pink-500 px-4 py-3 text-sm font-semibold text-white transition hover:bg-pink-600 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {saving ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}
@@ -349,7 +544,10 @@ export function StorefrontHighlightsManager({
         ) : (
           <div className="flex flex-wrap gap-3">
             {highlights.map((highlight) => {
-              const coverImage = getHighlightImageUrls(highlight)[0];
+              const firstMedia = getHighlightMedia(highlight)[0];
+              const coverImage = firstMedia
+                ? highlightMediaPoster(firstMedia)
+                : highlight.image_url;
               return (
                 <div key={highlight.id} className="w-[76px] text-center">
                   <div className="relative mx-auto size-16 rounded-full bg-gradient-to-br from-pink-400 via-rose-400 to-purple-400 p-[2px]">
@@ -361,6 +559,11 @@ export function StorefrontHighlightsManager({
                         className="block size-full min-h-0 min-w-0 aspect-square rounded-full border-2 border-background object-cover"
                       />
                     </span>
+                    {firstMedia?.type === "video" && (
+                      <span className="absolute bottom-1 left-1 grid size-5 place-items-center rounded-full bg-black/65 text-white">
+                        <Play className="size-2.5 fill-current" />
+                      </span>
+                    )}
                     <button
                       type="button"
                       onClick={() => void removeHighlight(highlight)}
@@ -438,7 +641,8 @@ export function StorefrontHighlightsStrip({
       </h2>
       <div className="no-scrollbar flex gap-4 overflow-x-auto pb-1">
         {highlights.map((highlight, index) => {
-          const coverImage = getHighlightImageUrls(highlight)[0];
+          const firstMedia = getHighlightMedia(highlight)[0];
+          const coverImage = firstMedia ? highlightMediaPoster(firstMedia) : highlight.image_url;
           return (
             <button
               type="button"
@@ -459,6 +663,11 @@ export function StorefrontHighlightsStrip({
                   onError={imageFallback(coverImage)}
                   className="block size-full min-h-0 min-w-0 aspect-square rounded-full border-2 border-background object-cover"
                 />
+                {firstMedia?.type === "video" && (
+                  <span className="absolute bottom-1 right-1 grid size-5 place-items-center rounded-full bg-black/65 text-white">
+                    <Play className="size-2.5 fill-current" />
+                  </span>
+                )}
               </span>
               <span className="w-full truncate text-[10px] font-medium text-foreground">
                 {highlight.title}
@@ -533,51 +742,56 @@ export function StorefrontHighlightViewer({
   onOpenProduct: () => void;
 }) {
   const { t } = useI18n();
-  const imageUrls = getHighlightImageUrls(highlight);
-  const [photoIndex, setPhotoIndex] = useState(0);
+  const mediaItems = getHighlightMedia(highlight);
+  const [mediaIndex, setMediaIndex] = useState(0);
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    setPhotoIndex(0);
+    setMediaIndex(0);
     setProgress(0);
   }, [highlight.id]);
 
+  const activeMedia = mediaItems[mediaIndex] ?? {
+    type: "image" as const,
+    url: highlight.image_url,
+  };
+  const advanceMedia = useCallback(() => {
+    setProgress(0);
+    if (mediaIndex < mediaItems.length - 1) {
+      setMediaIndex((index) => Math.min(mediaItems.length - 1, index + 1));
+    } else {
+      onComplete();
+    }
+  }, [mediaIndex, mediaItems.length, onComplete]);
+
   useEffect(() => {
-    let startedAt = Date.now();
+    if (activeMedia.type === "video") return;
+    const startedAt = Date.now();
     const id = window.setInterval(() => {
       const nextProgress = Math.min(100, ((Date.now() - startedAt) / 5000) * 100);
       if (nextProgress >= 100) {
-        startedAt = Date.now();
-        setProgress(0);
-        if (photoIndex < imageUrls.length - 1) {
-          setPhotoIndex((index) => Math.min(imageUrls.length - 1, index + 1));
-        } else {
-          onComplete();
-        }
+        advanceMedia();
       } else {
         setProgress(nextProgress);
       }
     }, 50);
     return () => window.clearInterval(id);
-  }, [imageUrls.length, onComplete, photoIndex]);
+  }, [activeMedia.type, advanceMedia]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
       if (event.key === "ArrowLeft") {
         setProgress(0);
-        setPhotoIndex((index) => Math.max(0, index - 1));
+        setMediaIndex((index) => Math.max(0, index - 1));
       }
       if (event.key === "ArrowRight") {
-        setProgress(0);
-        setPhotoIndex((index) => Math.min(imageUrls.length - 1, index + 1));
+        advanceMedia();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [imageUrls.length, onClose]);
-
-  const imageUrl = imageUrls[photoIndex] ?? highlight.image_url;
+  }, [mediaItems.length, advanceMedia, onClose]);
 
   return (
     <div
@@ -591,20 +805,45 @@ export function StorefrontHighlightViewer({
         className="relative flex h-[min(90dvh,760px)] w-full max-w-md flex-col overflow-hidden rounded-3xl bg-black"
         onClick={(event) => event.stopPropagation()}
       >
-        <img
-          src={optimizedImageUrl(imageUrl, IMAGE_WIDTHS.card) ?? imageUrl}
-          alt={`${highlight.title} ${photoIndex + 1}`}
-          onError={imageFallback(imageUrl)}
-          className="absolute inset-0 size-full object-contain"
-        />
+        {activeMedia.type === "video" ? (
+          <video
+            key={activeMedia.videoPath}
+            src={activeMedia.url}
+            poster={activeMedia.posterUrl}
+            aria-label={t("catalog.highlights.videoLabel", { title: highlight.title })}
+            autoPlay
+            muted
+            controls
+            playsInline
+            preload="metadata"
+            onTimeUpdate={(event) => {
+              const video = event.currentTarget;
+              if (Number.isFinite(video.duration) && video.duration > 0) {
+                setProgress(Math.min(100, (video.currentTime / video.duration) * 100));
+              }
+            }}
+            onEnded={advanceMedia}
+            className="absolute inset-0 size-full bg-black object-contain"
+          />
+        ) : (
+          <img
+            src={optimizedImageUrl(activeMedia.url, IMAGE_WIDTHS.card) ?? activeMedia.url}
+            alt={`${highlight.title} ${mediaIndex + 1}`}
+            onError={imageFallback(activeMedia.url)}
+            className="absolute inset-0 size-full object-contain"
+          />
+        )}
         <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/60 to-transparent" />
         <div className="absolute inset-x-3 top-3 z-20 flex gap-1" aria-hidden="true">
-          {imageUrls.map((url, index) => (
-            <span key={`${url}-${index}`} className="h-1 flex-1 rounded-full bg-white/45">
+          {mediaItems.map((media, index) => (
+            <span
+              key={`${media.type}-${media.type === "video" ? media.videoPath : media.url}-${index}`}
+              className="h-1 flex-1 rounded-full bg-white/45"
+            >
               <span
                 className="block h-full rounded-full bg-white"
                 style={{
-                  width: index < photoIndex ? "100%" : index === photoIndex ? `${progress}%` : "0%",
+                  width: index < mediaIndex ? "100%" : index === mediaIndex ? `${progress}%` : "0%",
                 }}
               />
             </span>
@@ -612,11 +851,11 @@ export function StorefrontHighlightViewer({
         </div>
         <div className="relative z-10 flex items-center justify-between gap-3 px-4 pb-4 pt-7 text-white">
           <p className="truncate text-sm font-semibold drop-shadow">{highlight.title}</p>
-          {imageUrls.length > 1 && (
+          {mediaItems.length > 1 && (
             <span className="shrink-0 text-xs text-white/80">
-              {t("catalog.highlights.photoCounter", {
-                current: photoIndex + 1,
-                total: imageUrls.length,
+              {t("catalog.highlights.mediaCounter", {
+                current: mediaIndex + 1,
+                total: mediaItems.length,
               })}
             </span>
           )}
@@ -629,28 +868,25 @@ export function StorefrontHighlightViewer({
             <X className="size-5" />
           </button>
         </div>
-        {imageUrls.length > 1 && (
+        {mediaItems.length > 1 && (
           <>
             <button
               type="button"
-              disabled={photoIndex === 0}
+              disabled={mediaIndex === 0}
               onClick={() => {
                 setProgress(0);
-                setPhotoIndex((index) => Math.max(0, index - 1));
+                setMediaIndex((index) => Math.max(0, index - 1));
               }}
-              aria-label={t("catalog.highlights.previousPhoto")}
+              aria-label={t("catalog.highlights.previousMedia")}
               className="absolute left-2 top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-black/45 text-white disabled:opacity-30"
             >
               <ChevronLeft className="size-6" />
             </button>
             <button
               type="button"
-              disabled={photoIndex === imageUrls.length - 1}
-              onClick={() => {
-                setProgress(0);
-                setPhotoIndex((index) => Math.min(imageUrls.length - 1, index + 1));
-              }}
-              aria-label={t("catalog.highlights.nextPhoto")}
+              disabled={mediaIndex === mediaItems.length - 1}
+              onClick={advanceMedia}
+              aria-label={t("catalog.highlights.nextMedia")}
               className="absolute right-2 top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-black/45 text-white disabled:opacity-30"
             >
               <ChevronRight className="size-6" />

@@ -13,7 +13,9 @@ export type VariationGroup = { name: string; options: string[] };
  * um único grupo por nome, preserva a ordem e remove vazios/duplicados.
  * Não altera grupos já corretos.
  */
-export function normalizeVariationGroups(groups: VariationGroup[] | null | undefined): VariationGroup[] {
+export function normalizeVariationGroups(
+  groups: VariationGroup[] | null | undefined,
+): VariationGroup[] {
   const list = Array.isArray(groups) ? groups : [];
   const out: VariationGroup[] = [];
   const indexByName = new Map<string, number>();
@@ -212,7 +214,7 @@ export type CatalogHighlight = {
   catalog_id: string;
   title: string;
   image_url: string;
-  image_urls?: string[];
+  image_urls?: unknown;
   product_id: string | null;
   position: number;
   is_active: boolean;
@@ -556,5 +558,3 @@ export function buildWhatsappMessage(
   lines.push(L.closing);
   return lines.join("\n");
 }
-
-

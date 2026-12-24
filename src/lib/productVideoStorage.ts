@@ -25,6 +25,23 @@ function isExistingObject(error: {
   return Number(error.statusCode) === 409 || /already exists|duplicate/i.test(error.message ?? "");
 }
 
+async function isReferencedByHighlight(
+  field: "videoPath" | "posterPath",
+  path: string,
+): Promise<boolean> {
+  const { data, error } = await supabase
+    .from("catalog_highlights")
+    .select("id")
+    .contains("image_urls", [{ [field]: path }])
+    .limit(1);
+  if (error) {
+    console.warn("[product-video] Could not check highlight references", error.message);
+    // Fail closed: keep the shared file if reference lookup is unavailable.
+    return true;
+  }
+  return Boolean(data?.length);
+}
+
 export async function uploadProductVideoAssets(
   file: File,
   poster: File,
@@ -74,7 +91,7 @@ export async function removeProductVideoAssetsIfUnused(
         .select("id")
         .eq("video_path", videoPath)
         .limit(1);
-      if (!error && !data?.length) {
+      if (!error && !data?.length && !(await isReferencedByHighlight("videoPath", videoPath))) {
         const { error: removeError } = await supabase.storage
           .from(VIDEO_BUCKET)
           .remove([videoPath]);
@@ -89,7 +106,7 @@ export async function removeProductVideoAssetsIfUnused(
         .select("id")
         .eq("video_poster_path", posterPath)
         .limit(1);
-      if (!error && !data?.length) {
+      if (!error && !data?.length && !(await isReferencedByHighlight("posterPath", posterPath))) {
         const { error: removeError } = await supabase.storage
           .from(POSTER_BUCKET)
           .remove([posterPath]);

@@ -54,7 +54,8 @@ export const catalog = defineNamespace({
       priceChoiceRequired: "Escolha uma opção de valor",
       variationRequired: "Escolha: {{name}}",
       priceOptionPrefix: "Valor: {{label}}",
-      couponCodeHint: "Use o cupom {{code}} no carrinho para obter {{percent}}% de desconto neste produto.",
+      couponCodeHint:
+        "Use o cupom {{code}} no carrinho para obter {{percent}}% de desconto neste produto.",
       couponCodeHintForOption:
         "Use o cupom {{code}} no carrinho para obter {{percent}}% de desconto no plano {{option}}.",
       couponOnlyOption: "{{percent}}% de desconto com {{code}} somente no plano {{option}}.",
@@ -86,6 +87,10 @@ export const catalog = defineNamespace({
       photoCounter: "{{current}} de {{total}}",
       previousPhoto: "Foto anterior",
       nextPhoto: "Próxima foto",
+      mediaCounter: "{{current}} de {{total}}",
+      previousMedia: "Conteúdo anterior",
+      nextMedia: "Próximo conteúdo",
+      videoLabel: "Vídeo do destaque {{title}}",
     },
     paymentMethods: {
       title: "Formas de pagamento",
@@ -130,7 +135,8 @@ export const catalog = defineNamespace({
       couponApplied: "Cupom {{code}} aplicado. Você economizou {{amount}}.",
       couponDiscount: "Desconto ({{code}})",
       couponInvalid: "Cupom inválido ou indisponível.",
-      couponBackendRequired: "Não foi possível validar o cupom. Tente novamente antes de finalizar.",
+      couponBackendRequired:
+        "Não foi possível validar o cupom. Tente novamente antes de finalizar.",
       empty: "Carrinho vazio.",
       removeItem: "Excluir item",
       shipping: "Frete",
@@ -167,7 +173,8 @@ export const catalog = defineNamespace({
       confirmEmailLabel: "Confirme seu e-mail",
       confirmEmailPlaceholder: "Repita o e-mail",
       digitalEmailHint: "Enviaremos o link de download deste produto para este e-mail.",
-      orderEmailHint: "Enviaremos a confirmação da compra para este e-mail após a aprovação do pagamento.",
+      orderEmailHint:
+        "Enviaremos a confirmação da compra para este e-mail após a aprovação do pagamento.",
       digitalDeliveryHint:
         "Você receberá o link de download no e-mail informado assim que o pagamento for confirmado.",
       noteLabel: "Observação (opcional)",
@@ -230,7 +237,8 @@ export const catalog = defineNamespace({
       storeWithoutWhatsapp: "Esta loja ainda não cadastrou o WhatsApp.",
       onlinePaymentRequired:
         "Esta loja finaliza pedidos apenas com pagamento online. Escolha Pix ou Mercado Pago.",
-      paymentUnavailable: "O pagamento online está indisponível no momento. Tente novamente em instantes.",
+      paymentUnavailable:
+        "O pagamento online está indisponível no momento. Tente novamente em instantes.",
       nameRequired: "Informe seu nome para continuar.",
       phoneRequired: "Informe um WhatsApp válido com DDD para a loja falar com você.",
       directCheckoutPhoneRequired:
@@ -245,8 +253,7 @@ export const catalog = defineNamespace({
       addedToCart: "Adicionado ao carrinho",
       directCheckoutAddedWithExisting:
         "Plano adicionado ao carrinho. Os outros itens foram mantidos; confira o conteúdo antes de pagar.",
-      directCheckoutAlreadyInCart:
-        "Esse plano já estava no carrinho; não adicionamos uma cópia.",
+      directCheckoutAlreadyInCart: "Esse plano já estava no carrinho; não adicionamos uma cópia.",
       paymentConfirmed: "Pagamento confirmado! A loja já foi avisada.",
       paymentFailed: "O pagamento não foi concluído. Você pode refazer o pedido.",
     },
@@ -276,8 +283,7 @@ export const catalog = defineNamespace({
       noteLabel: "Obs",
       paymentHelpIntro:
         "Olá! Estou no checkout de {{store}} e gostaria de tirar uma dúvida sobre este carrinho antes de pagar:",
-      paymentHelpClosing:
-        "Ainda não finalizei o pagamento. Pode me ajudar, por favor? 💜",
+      paymentHelpClosing: "Ainda não finalizei o pagamento. Pode me ajudar, por favor? 💜",
       localDeliveryEta: "Combino a data com você",
       message: {
         intro: "Olá! Gostaria de fazer este pedido pelo seu catálogo:",
@@ -382,6 +388,10 @@ export const catalog = defineNamespace({
       photoCounter: "{{current}} of {{total}}",
       previousPhoto: "Previous photo",
       nextPhoto: "Next photo",
+      mediaCounter: "{{current}} of {{total}}",
+      previousMedia: "Previous story item",
+      nextMedia: "Next story item",
+      videoLabel: "{{title}} highlight video",
     },
     paymentMethods: {
       title: "Payment methods",
@@ -463,7 +473,8 @@ export const catalog = defineNamespace({
       confirmEmailLabel: "Confirm your e-mail",
       confirmEmailPlaceholder: "Type the e-mail again",
       digitalEmailHint: "We'll send the download link for this product to this e-mail.",
-      orderEmailHint: "We'll send your purchase confirmation to this email after payment is approved.",
+      orderEmailHint:
+        "We'll send your purchase confirmation to this email after payment is approved.",
       digitalDeliveryHint:
         "You'll receive the download link at the e-mail provided as soon as the payment is confirmed.",
       noteLabel: "Note (optional)",
@@ -487,8 +498,7 @@ export const catalog = defineNamespace({
       currencyHint: "Choose a currency to see converted prices.",
       currencyChargedIn:
         "Prices shown in {{display}}. Payment is charged in {{charge}}, the store currency.",
-      currencyNoRate:
-        "No exchange rate available for {{display}}. Prices remain in {{charge}}.",
+      currencyNoRate: "No exchange rate available for {{display}}. Prices remain in {{charge}}.",
       currencyLoading: "Loading exchange rates...",
     },
     shippingErrors: {
@@ -526,7 +536,8 @@ export const catalog = defineNamespace({
         "This store only completes orders with online payment. Choose Pix or Mercado Pago.",
       paymentUnavailable: "Online payment is currently unavailable. Please try again shortly.",
       nameRequired: "Enter your name to continue.",
-      phoneRequired: "Enter a valid WhatsApp number, including area code, so the store can contact you.",
+      phoneRequired:
+        "Enter a valid WhatsApp number, including area code, so the store can contact you.",
       directCheckoutPhoneRequired:
         "Enter a valid phone number with area code for order identification and possible updates. You don't need to contact the store.",
       directCheckoutInvalid:
@@ -539,8 +550,7 @@ export const catalog = defineNamespace({
       addedToCart: "Added to cart",
       directCheckoutAddedWithExisting:
         "Plan added to cart. Existing items were kept; review the cart before paying.",
-      directCheckoutAlreadyInCart:
-        "This plan was already in your cart; we didn't add a duplicate.",
+      directCheckoutAlreadyInCart: "This plan was already in your cart; we didn't add a duplicate.",
       paymentConfirmed: "Payment confirmed! The store has been notified.",
       paymentFailed: "The payment wasn't completed. You can place the order again.",
     },
@@ -642,7 +652,8 @@ export const catalog = defineNamespace({
       priceChoiceRequired: "Elige una opción de precio",
       variationRequired: "Elige: {{name}}",
       priceOptionPrefix: "Precio: {{label}}",
-      couponCodeHint: "Usa el cupón {{code}} en el carrito para obtener {{percent}}% de descuento en este producto.",
+      couponCodeHint:
+        "Usa el cupón {{code}} en el carrito para obtener {{percent}}% de descuento en este producto.",
       couponCodeHintForOption:
         "Usa el cupón {{code}} en el carrito para obtener {{percent}}% de descuento en el plan {{option}}.",
       couponOnlyOption: "{{percent}}% de descuento con {{code}} solo para el plan {{option}}.",
@@ -674,6 +685,10 @@ export const catalog = defineNamespace({
       photoCounter: "{{current}} de {{total}}",
       previousPhoto: "Foto anterior",
       nextPhoto: "Siguiente foto",
+      mediaCounter: "{{current}} de {{total}}",
+      previousMedia: "Contenido anterior",
+      nextMedia: "Contenido siguiente",
+      videoLabel: "Video del destacado {{title}}",
     },
     paymentMethods: {
       title: "Formas de pago",
@@ -755,7 +770,8 @@ export const catalog = defineNamespace({
       confirmEmailLabel: "Confirma tu correo",
       confirmEmailPlaceholder: "Repite el correo",
       digitalEmailHint: "Enviaremos el enlace de descarga de este producto a este correo.",
-      orderEmailHint: "Enviaremos la confirmación de compra a este correo cuando se apruebe el pago.",
+      orderEmailHint:
+        "Enviaremos la confirmación de compra a este correo cuando se apruebe el pago.",
       digitalDeliveryHint:
         "Recibirás el enlace de descarga en el correo indicado en cuanto se confirme el pago.",
       noteLabel: "Observación (opcional)",
@@ -818,9 +834,11 @@ export const catalog = defineNamespace({
       storeWithoutWhatsapp: "Esta tienda aún no registró el WhatsApp.",
       onlinePaymentRequired:
         "Esta tienda finaliza pedidos solo con pago en línea. Elige Pix o Mercado Pago.",
-      paymentUnavailable: "El pago en línea no está disponible ahora. Inténtalo de nuevo en un momento.",
+      paymentUnavailable:
+        "El pago en línea no está disponible ahora. Inténtalo de nuevo en un momento.",
       nameRequired: "Ingresa tu nombre para continuar.",
-      phoneRequired: "Ingresa un WhatsApp válido con código de área para que la tienda pueda contactarte.",
+      phoneRequired:
+        "Ingresa un WhatsApp válido con código de área para que la tienda pueda contactarte.",
       directCheckoutPhoneRequired:
         "Ingresa un teléfono válido con código de área para identificar el pedido y recibir posibles actualizaciones. No hace falta contactar a la tienda.",
       directCheckoutInvalid:
@@ -833,8 +851,7 @@ export const catalog = defineNamespace({
       addedToCart: "Agregado al carrito",
       directCheckoutAddedWithExisting:
         "Plan agregado al carrito. Conservamos los demás artículos; revisa el carrito antes de pagar.",
-      directCheckoutAlreadyInCart:
-        "Ese plan ya estaba en el carrito; no agregamos una copia.",
+      directCheckoutAlreadyInCart: "Ese plan ya estaba en el carrito; no agregamos una copia.",
       paymentConfirmed: "¡Pago confirmado! Ya avisamos a la tienda.",
       paymentFailed: "El pago no se completó. Puedes hacer el pedido de nuevo.",
     },

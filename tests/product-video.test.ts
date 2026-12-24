@@ -100,6 +100,8 @@ test("uploads content-addressed MP4 and generated poster, then removes only unre
   assert.match(storage, /contentType:\s*"image\/jpeg"/);
   assert.match(storage, /\.eq\("video_path", videoPath\)/);
   assert.match(storage, /\.eq\("video_poster_path", posterPath\)/);
+  assert.match(storage, /isReferencedByHighlight\("videoPath", videoPath\)/);
+  assert.match(storage, /contains\("image_urls", \[\{ \[field\]: path \}\]\)/);
   assert.match(panel, /uploadProductVideoAssets/);
   assert.match(panel, /removeProductVideoAssetsIfUnused/);
   assert.match(panel, /video_path:\s*videoPath/);

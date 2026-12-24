@@ -25,7 +25,10 @@ test("banner uploader offers separate camera and gallery inputs", () => {
   assert.match(highlights, /accept="image\/\*"/);
   assert.match(highlights, /capture="environment"/);
   assert.match(highlights, /Choose from gallery|choosePhoto/);
-  assert.match(highlights, /image_urls: imageUrls/);
+  assert.match(highlights, /image_urls: mediaItems/);
+  assert.match(highlights, /accept="\.mp4,video\/mp4"/);
+  assert.match(highlights, /uploadProductVideoAssets/);
+  assert.match(highlights, /videoPath: uploaded!\.videoPath/);
 });
 
 test("banners remain separate from Instagram-style highlights and stories", () => {
@@ -48,6 +51,10 @@ test("banners remain separate from Instagram-style highlights and stories", () =
   assert.match(highlights, /role="dialog"/);
   assert.match(highlights, /onComplete/);
   assert.match(highlights, /setInterval\(\(\) => \{/);
+  assert.match(
+    highlights,
+    /<video[\s\S]*?autoPlay[\s\S]*?controls[\s\S]*?onEnded=\{advanceMedia\}/,
+  );
   assert.match(catalog, /<WelcomePage\s+catalog=\{loadedCatalog\}\s+banners=/);
   assert.match(catalog, /<StorefrontHighlights\s+highlights=\{highlights\}/);
   assert.match(messages, /title: "Destaques"/);
