@@ -14,7 +14,7 @@ import {
 const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (path: string) => readFileSync(`${root}${path}`, "utf8");
 
-test("accepts MP4 metadata under the 50 MiB ceiling, including an empty browser MIME", () => {
+test("accepts MP4 metadata under the 25 MiB ceiling, including an empty browser MIME", () => {
   assert.equal(
     validateProductVideoMetadata({
       name: "demo.MP4",
@@ -88,6 +88,14 @@ test("migration limits uploads and scopes write/delete policies to the authentic
   assert.match(migration, /product_videos_owner_insert/i);
   assert.match(migration, /product_videos_owner_delete/i);
   assert.match(migration, /product_videos_public_read/i);
+});
+
+test("25 MiB cap is enforced by the storage bucket and product metadata", () => {
+  const migration = read("/supabase/migrations/20261224100000_limit_video_uploads_to_25mb.sql");
+  assert.equal(MAX_PRODUCT_VIDEO_BYTES, 25 * 1024 * 1024);
+  assert.match(migration, /file_size_limit\s*=\s*26214400/);
+  assert.match(migration, /video_size_bytes between 1 and 26214400/i);
+  assert.match(migration, /metadata->>'size'/);
 });
 
 test("uploads content-addressed MP4 and generated poster, then removes only unreferenced files", () => {

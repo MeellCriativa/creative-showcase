@@ -5,6 +5,8 @@ import {
   ChevronRight,
   ImagePlus,
   Loader2,
+  MoreVertical,
+  Pencil,
   Play,
   Plus,
   Sparkles,
@@ -15,6 +17,12 @@ import {
 import { toast } from "sonner";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/i18n";
 import { uploadImage, type CatalogHighlight, type Product } from "@/lib/catalog";
@@ -88,6 +96,7 @@ export function StorefrontHighlightsManager({
   const { t } = useI18n();
   const queryClient = useQueryClient();
   const galleryInput = useRef<HTMLInputElement>(null);
+  const coverInput = useRef<HTMLInputElement>(null);
   const cameraFallbackInput = useRef<HTMLInputElement>(null);
   const videoGalleryInput = useRef<HTMLInputElement>(null);
   const videoCaptureInput = useRef<HTMLInputElement>(null);
@@ -96,6 +105,8 @@ export function StorefrontHighlightsManager({
   const draftMediaRef = useRef<HighlightMedia[]>([]);
   const [title, setTitle] = useState("");
   const [mediaItems, setMediaItems] = useState<HighlightMedia[]>([]);
+  const [editingHighlight, setEditingHighlight] = useState<CatalogHighlight | null>(null);
+  const [coverUrl, setCoverUrl] = useState<string | null>(null);
   const [productId, setProductId] = useState("");
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -128,6 +139,63 @@ export function StorefrontHighlightsManager({
 
   const highlights = highlightsQuery.data ?? [];
   const products = productsQuery.data ?? [];
+  const coverChoices = editingHighlight
+    ? [
+        ...highlights.map((highlight) => ({
+          key: `highlight-${highlight.id}`,
+          label: highlight.title,
+          url: highlight.image_url,
+        })),
+        ...getHighlightMedia(editingHighlight).map((media, index) => ({
+          key: `story-media-${index}`,
+          label: t("customize.highlights.coverStoryMedia", { index: index + 1 }),
+          url: highlightMediaPoster(media),
+        })),
+      ]
+    : [];
+
+  function editHighlight(highlight: CatalogHighlight) {
+    void Promise.all(
+      mediaItems
+        .filter((media): media is HighlightVideoMedia => media.type === "video")
+        .map((media) => removeProductVideoAssetsIfUnused(media.videoPath, media.posterPath)),
+    );
+    setMediaItems([]);
+    setEditingHighlight(highlight);
+    setTitle(highlight.title);
+    setProductId(highlight.product_id ?? "");
+    setCoverUrl(highlight.image_url);
+  }
+
+  function cancelHighlightEdit() {
+    setEditingHighlight(null);
+    setTitle("");
+    setProductId("");
+    setCoverUrl(null);
+  }
+
+  async function uploadCoverPhoto(file: File | undefined) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error(t("customize.highlights.invalidImage"));
+      return;
+    }
+    if (file.size > 20 * 1024 * 1024) {
+      toast.error(t("customize.highlights.imageTooLarge"));
+      return;
+    }
+    setBusy(true);
+    try {
+      const url = await uploadImage(file, userId);
+      setCoverUrl(url);
+    } catch (error) {
+      console.error("[storefront-highlights] cover upload failed:", error);
+      toast.error(t("customize.highlights.coverUploadFailed"));
+    } finally {
+      setBusy(false);
+      if (coverInput.current) coverInput.current.value = "";
+    }
+  }
 
   useEffect(() => {
     draftMediaRef.current = mediaItems;
@@ -310,24 +378,41 @@ export function StorefrontHighlightsManager({
   async function saveHighlight() {
     const cleanTitle = title.trim();
     const firstMedia = mediaItems[0];
-    if (!cleanTitle || !firstMedia || saving) return;
-    const coverUrl = highlightMediaPoster(firstMedia);
+    if (!cleanTitle || saving || (!editingHighlight && !firstMedia)) return;
+    const nextCoverUrl = coverUrl ?? (firstMedia ? highlightMediaPoster(firstMedia) : null);
+    if (!nextCoverUrl) return;
+    const isEditing = Boolean(editingHighlight);
     setSaving(true);
     try {
-      const { error } = await supabase.from("catalog_highlights").insert({
-        catalog_id: catalogId,
-        title: cleanTitle,
-        image_url: coverUrl,
-        image_urls: mediaItems,
-        product_id: productId || null,
-        position: highlights.length,
-      });
-      if (error) throw error;
+      const result = editingHighlight
+        ? await supabase
+            .from("catalog_highlights")
+            .update({ title: cleanTitle, image_url: nextCoverUrl })
+            .eq("id", editingHighlight.id)
+            .eq("catalog_id", catalogId)
+            .select("id")
+            .maybeSingle()
+        : await supabase
+            .from("catalog_highlights")
+            .insert({
+              catalog_id: catalogId,
+              title: cleanTitle,
+              image_url: nextCoverUrl,
+              image_urls: mediaItems,
+              product_id: productId || null,
+              position: highlights.length,
+            })
+            .select("id")
+            .maybeSingle();
+      const { data, error } = result;
+      if (error || !data) throw error ?? new Error("No highlight was updated.");
       await queryClient.invalidateQueries({ queryKey: ["catalog-highlights", catalogId] });
+      setEditingHighlight(null);
       setTitle("");
       setMediaItems([]);
       setProductId("");
-      toast.success(t("customize.highlights.saved"));
+      setCoverUrl(null);
+      toast.success(t(isEditing ? "customize.highlights.updated" : "customize.highlights.saved"));
     } catch (error) {
       console.error("[storefront-highlights] save failed:", error);
       await Promise.all(
@@ -358,6 +443,7 @@ export function StorefrontHighlightsManager({
         .filter((media): media is HighlightVideoMedia => media.type === "video")
         .map((media) => removeProductVideoAssetsIfUnused(media.videoPath, media.posterPath)),
     );
+    if (editingHighlight?.id === highlight.id) cancelHighlightEdit();
     await queryClient.invalidateQueries({ queryKey: ["catalog-highlights", catalogId] });
   }
 
@@ -376,6 +462,21 @@ export function StorefrontHighlightsManager({
       </div>
 
       <div className="mt-4 space-y-3">
+        {editingHighlight && (
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-primary/20 bg-primary/5 px-3 py-2.5">
+            <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
+              <Pencil className="size-4 text-primary" />
+              {t("customize.highlights.editTitle")}
+            </p>
+            <button
+              type="button"
+              onClick={cancelHighlightEdit}
+              className="rounded-lg px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-accent"
+            >
+              {t("customize.highlights.cancelEdit")}
+            </button>
+          </div>
+        )}
         <input
           value={title}
           onChange={(event) => setTitle(event.target.value)}
@@ -384,109 +485,199 @@ export function StorefrontHighlightsManager({
           aria-label={t("customize.highlights.titlePlaceholder")}
           className="input-base"
         />
-        <label className="block">
-          <span className="mb-1 block text-xs text-muted-foreground">
-            {t("customize.highlights.linkProduct")}
-          </span>
-          <select
-            value={productId}
-            onChange={(event) => setProductId(event.target.value)}
-            className="input-base"
-          >
-            <option value="">{t("customize.highlights.noProduct")}</option>
-            {products.map((product) => (
-              <option key={product.id} value={product.id}>
-                {product.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        {!editingHighlight && (
+          <label className="block">
+            <span className="mb-1 block text-xs text-muted-foreground">
+              {t("customize.highlights.linkProduct")}
+            </span>
+            <select
+              value={productId}
+              onChange={(event) => setProductId(event.target.value)}
+              className="input-base"
+            >
+              <option value="">{t("customize.highlights.noProduct")}</option>
+              {products.map((product) => (
+                <option key={product.id} value={product.id}>
+                  {product.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void openCamera()}
-            className="inline-flex items-center gap-2 rounded-xl border border-pink-200 bg-white px-3 py-2 text-xs font-medium text-pink-700 disabled:opacity-50 dark:border-pink-900 dark:bg-card dark:text-pink-200"
-          >
-            {busy ? <Loader2 className="size-4 animate-spin" /> : <Camera className="size-4" />}
-            {t("customize.highlights.takePhoto")}
-          </button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => galleryInput.current?.click()}
-            className="inline-flex items-center gap-2 rounded-xl border border-pink-200 bg-white px-3 py-2 text-xs font-medium text-pink-700 disabled:opacity-50 dark:border-pink-900 dark:bg-card dark:text-pink-200"
-          >
-            <ImagePlus className="size-4" />
-            {t("customize.highlights.choosePhoto")}
-          </button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => videoGalleryInput.current?.click()}
-            className="inline-flex items-center gap-2 rounded-xl border border-pink-200 bg-white px-3 py-2 text-xs font-medium text-pink-700 disabled:opacity-50 dark:border-pink-900 dark:bg-card dark:text-pink-200"
-          >
-            <Video className="size-4" />
-            {t("customize.highlights.chooseVideo")}
-          </button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => videoCaptureInput.current?.click()}
-            className="inline-flex items-center gap-2 rounded-xl border border-pink-200 bg-white px-3 py-2 text-xs font-medium text-pink-700 disabled:opacity-50 dark:border-pink-900 dark:bg-card dark:text-pink-200"
-          >
-            <Camera className="size-4" />
-            {t("customize.highlights.recordVideo")}
-          </button>
-          <input
-            ref={galleryInput}
-            type="file"
-            accept="image/*"
-            className="hidden"
-            multiple
-            onChange={(event) => void uploadPhotos(event.target.files ?? undefined)}
-          />
-          <input
-            ref={cameraFallbackInput}
-            type="file"
-            accept="image/*"
-            capture="environment"
-            className="hidden"
-            onChange={(event) => void uploadPhotos(event.target.files ?? undefined)}
-          />
-          <input
-            ref={videoGalleryInput}
-            type="file"
-            accept=".mp4,video/mp4"
-            className="hidden"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              event.currentTarget.value = "";
-              void uploadVideo(file);
-            }}
-          />
-          <input
-            ref={videoCaptureInput}
-            type="file"
-            accept=".mp4,video/mp4"
-            capture="environment"
-            className="hidden"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              event.currentTarget.value = "";
-              void uploadVideo(file);
-            }}
-          />
-        </div>
+        {editingHighlight ? (
+          <section className="space-y-3 rounded-xl border border-pink-200 bg-white/70 p-3 dark:border-pink-900 dark:bg-card/70">
+            <div>
+              <p className="text-sm font-semibold text-foreground">
+                {t("customize.highlights.coverTitle")}
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                {t("customize.highlights.coverHint")}
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => coverInput.current?.click()}
+              className="inline-flex items-center gap-2 rounded-xl border border-pink-200 bg-white px-3 py-2 text-xs font-medium text-pink-700 disabled:opacity-50 dark:border-pink-900 dark:bg-card dark:text-pink-200"
+            >
+              {busy ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <ImagePlus className="size-4" />
+              )}
+              {t("customize.highlights.coverUpload")}
+            </button>
+            <input
+              ref={coverInput}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                event.currentTarget.value = "";
+                void uploadCoverPhoto(file);
+              }}
+            />
+            {coverUrl && (
+              <div className="flex items-center gap-3">
+                <img
+                  src={optimizedImageUrl(coverUrl, IMAGE_WIDTHS.thumb) ?? coverUrl}
+                  alt={t("customize.highlights.coverTitle")}
+                  onError={imageFallback(coverUrl)}
+                  className="size-16 rounded-full border-2 border-background object-cover shadow-sm"
+                />
+                <span className="text-xs text-muted-foreground">
+                  {t("customize.highlights.coverTitle")}
+                </span>
+              </div>
+            )}
+            {coverChoices.length > 0 && (
+              <div>
+                <p className="mb-2 text-xs font-semibold text-muted-foreground">
+                  {t("customize.highlights.coverFromExisting")}
+                </p>
+                <div className="no-scrollbar flex gap-3 overflow-x-auto pb-1">
+                  {coverChoices.map((choice) => (
+                    <button
+                      type="button"
+                      key={choice.key}
+                      onClick={() => setCoverUrl(choice.url)}
+                      aria-label={t("customize.highlights.selectCover", { title: choice.label })}
+                      aria-pressed={coverUrl === choice.url}
+                      className="flex w-[68px] shrink-0 flex-col items-center gap-1"
+                    >
+                      <span
+                        className={`grid size-14 place-items-center overflow-hidden rounded-full border-2 ${
+                          coverUrl === choice.url
+                            ? "border-primary ring-2 ring-primary/20"
+                            : "border-border"
+                        }`}
+                      >
+                        <img
+                          src={optimizedImageUrl(choice.url, IMAGE_WIDTHS.thumb) ?? choice.url}
+                          alt=""
+                          aria-hidden="true"
+                          onError={imageFallback(choice.url)}
+                          className="block size-full min-h-0 min-w-0 aspect-square object-cover"
+                        />
+                      </span>
+                      <span className="w-full truncate text-center text-[10px] text-muted-foreground">
+                        {choice.label}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
+        ) : (
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void openCamera()}
+              className="inline-flex items-center gap-2 rounded-xl border border-pink-200 bg-white px-3 py-2 text-xs font-medium text-pink-700 disabled:opacity-50 dark:border-pink-900 dark:bg-card dark:text-pink-200"
+            >
+              {busy ? <Loader2 className="size-4 animate-spin" /> : <Camera className="size-4" />}
+              {t("customize.highlights.takePhoto")}
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => galleryInput.current?.click()}
+              className="inline-flex items-center gap-2 rounded-xl border border-pink-200 bg-white px-3 py-2 text-xs font-medium text-pink-700 disabled:opacity-50 dark:border-pink-900 dark:bg-card dark:text-pink-200"
+            >
+              <ImagePlus className="size-4" />
+              {t("customize.highlights.choosePhoto")}
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => videoGalleryInput.current?.click()}
+              className="inline-flex items-center gap-2 rounded-xl border border-pink-200 bg-white px-3 py-2 text-xs font-medium text-pink-700 disabled:opacity-50 dark:border-pink-900 dark:bg-card dark:text-pink-200"
+            >
+              <Video className="size-4" />
+              {t("customize.highlights.chooseVideo")}
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => videoCaptureInput.current?.click()}
+              className="inline-flex items-center gap-2 rounded-xl border border-pink-200 bg-white px-3 py-2 text-xs font-medium text-pink-700 disabled:opacity-50 dark:border-pink-900 dark:bg-card dark:text-pink-200"
+            >
+              <Camera className="size-4" />
+              {t("customize.highlights.recordVideo")}
+            </button>
+            <input
+              ref={galleryInput}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              multiple
+              onChange={(event) => void uploadPhotos(event.target.files ?? undefined)}
+            />
+            <input
+              ref={cameraFallbackInput}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="hidden"
+              onChange={(event) => void uploadPhotos(event.target.files ?? undefined)}
+            />
+            <input
+              ref={videoGalleryInput}
+              type="file"
+              accept=".mp4,video/mp4"
+              className="hidden"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.currentTarget.value = "";
+                void uploadVideo(file);
+              }}
+            />
+            <input
+              ref={videoCaptureInput}
+              type="file"
+              accept=".mp4,video/mp4"
+              capture="environment"
+              className="hidden"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.currentTarget.value = "";
+                void uploadVideo(file);
+              }}
+            />
+          </div>
+        )}
 
-        {mediaItems.length > 0 && (
+        {!editingHighlight && mediaItems.length > 0 && (
           <p className="text-xs text-muted-foreground">
             {t("customize.highlights.mediaSelected", { count: mediaItems.length })}
           </p>
         )}
 
-        {mediaItems.length > 0 && (
+        {!editingHighlight && mediaItems.length > 0 && (
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {mediaItems.map((media, index) => {
               const previewUrl = highlightMediaPoster(media);
@@ -523,11 +714,19 @@ export function StorefrontHighlightsManager({
         <button
           type="button"
           onClick={() => void saveHighlight()}
-          disabled={saving || busy || !title.trim() || mediaItems.length === 0}
+          disabled={
+            saving || busy || !title.trim() || (!editingHighlight && mediaItems.length === 0)
+          }
           className="flex w-full items-center justify-center gap-2 rounded-xl bg-pink-500 px-4 py-3 text-sm font-semibold text-white transition hover:bg-pink-600 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {saving ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}
-          {t("customize.highlights.add")}
+          {saving ? (
+            <Loader2 className="size-4 animate-spin" />
+          ) : editingHighlight ? (
+            <Pencil className="size-4" />
+          ) : (
+            <Plus className="size-4" />
+          )}
+          {t(editingHighlight ? "customize.highlights.update" : "customize.highlights.add")}
         </button>
       </div>
 
@@ -544,10 +743,10 @@ export function StorefrontHighlightsManager({
         ) : (
           <div className="flex flex-wrap gap-3">
             {highlights.map((highlight) => {
-              const firstMedia = getHighlightMedia(highlight)[0];
-              const coverImage = firstMedia
-                ? highlightMediaPoster(firstMedia)
-                : highlight.image_url;
+              const savedMedia = getHighlightMedia(highlight);
+              const firstMedia = savedMedia[0];
+              const coverImage =
+                highlight.image_url || (firstMedia ? highlightMediaPoster(firstMedia) : "");
               return (
                 <div key={highlight.id} className="w-[76px] text-center">
                   <div className="relative mx-auto size-16 rounded-full bg-gradient-to-br from-pink-400 via-rose-400 to-purple-400 p-[2px]">
@@ -559,19 +758,37 @@ export function StorefrontHighlightsManager({
                         className="block size-full min-h-0 min-w-0 aspect-square rounded-full border-2 border-background object-cover"
                       />
                     </span>
-                    {firstMedia?.type === "video" && (
+                    {savedMedia.some((media) => media.type === "video") && (
                       <span className="absolute bottom-1 left-1 grid size-5 place-items-center rounded-full bg-black/65 text-white">
                         <Play className="size-2.5 fill-current" />
                       </span>
                     )}
-                    <button
-                      type="button"
-                      onClick={() => void removeHighlight(highlight)}
-                      aria-label={t("customize.highlights.remove", { title: highlight.title })}
-                      className="absolute -right-1 -top-1 grid size-6 place-items-center rounded-full border border-background bg-foreground text-background"
-                    >
-                      <Trash2 className="size-3" />
-                    </button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          type="button"
+                          aria-label={t("customize.highlights.moreOptions", {
+                            title: highlight.title,
+                          })}
+                          className="absolute -right-1 -top-1 grid size-6 place-items-center rounded-full border border-background bg-foreground text-background"
+                        >
+                          <MoreVertical className="size-3.5" />
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" sideOffset={6}>
+                        <DropdownMenuItem onSelect={() => editHighlight(highlight)}>
+                          <Pencil />
+                          {t("customize.highlights.edit")}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onSelect={() => void removeHighlight(highlight)}
+                          className="text-destructive focus:text-destructive"
+                        >
+                          <Trash2 />
+                          {t("customize.highlights.removeAction")}
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
                   <p className="mt-1 truncate text-[10px] font-medium text-foreground">
                     {highlight.title}
@@ -641,8 +858,10 @@ export function StorefrontHighlightsStrip({
       </h2>
       <div className="no-scrollbar flex gap-4 overflow-x-auto pb-1">
         {highlights.map((highlight, index) => {
-          const firstMedia = getHighlightMedia(highlight)[0];
-          const coverImage = firstMedia ? highlightMediaPoster(firstMedia) : highlight.image_url;
+          const media = getHighlightMedia(highlight);
+          const firstMedia = media[0];
+          const coverImage =
+            highlight.image_url || (firstMedia ? highlightMediaPoster(firstMedia) : "");
           return (
             <button
               type="button"
@@ -651,7 +870,7 @@ export function StorefrontHighlightsStrip({
               className="flex w-[68px] shrink-0 flex-col items-center gap-1 text-center"
             >
               <span
-                className="grid size-[66px] place-items-center overflow-hidden rounded-full p-[2px]"
+                className="relative grid size-[66px] place-items-center overflow-hidden rounded-full p-[2px]"
                 style={{
                   background: `linear-gradient(135deg, ${primary}, #f472b6, #fb7185)`,
                 }}
@@ -663,7 +882,7 @@ export function StorefrontHighlightsStrip({
                   onError={imageFallback(coverImage)}
                   className="block size-full min-h-0 min-w-0 aspect-square rounded-full border-2 border-background object-cover"
                 />
-                {firstMedia?.type === "video" && (
+                {media.some((item) => item.type === "video") && (
                   <span className="absolute bottom-1 right-1 grid size-5 place-items-center rounded-full bg-black/65 text-white">
                     <Play className="size-2.5 fill-current" />
                   </span>

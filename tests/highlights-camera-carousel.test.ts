@@ -27,8 +27,14 @@ test("banner uploader offers separate camera and gallery inputs", () => {
   assert.match(highlights, /Choose from gallery|choosePhoto/);
   assert.match(highlights, /image_urls: mediaItems/);
   assert.match(highlights, /accept="\.mp4,video\/mp4"/);
+  assert.match(highlights, /MAX_PRODUCT_VIDEO_BYTES/);
   assert.match(highlights, /uploadProductVideoAssets/);
   assert.match(highlights, /videoPath: uploaded!\.videoPath/);
+  assert.match(highlights, /DropdownMenuTrigger/);
+  assert.match(highlights, /onSelect=\{\(\) => editHighlight\(highlight\)\}/);
+  assert.match(highlights, /update\(\{ title: cleanTitle, image_url: nextCoverUrl \}\)/);
+  assert.match(highlights, /coverInput\.current\?\.click\(\)/);
+  assert.match(highlights, /onClick=\{\(\) => setCoverUrl\(choice\.url\)\}/);
 });
 
 test("banners remain separate from Instagram-style highlights and stories", () => {
@@ -60,6 +66,11 @@ test("banners remain separate from Instagram-style highlights and stories", () =
   assert.match(messages, /title: "Destaques"/);
   assert.match(customizeMessages, /title: "Destaques da vitrine"/);
   assert.match(customizeMessages, /Choose from gallery/);
+  assert.match(highlights, /DropdownMenuTrigger/);
+  assert.match(highlights, /onSelect=\{\(\) => editHighlight\(highlight\)\}/);
+  assert.match(highlights, /update\(\{ title: cleanTitle, image_url: nextCoverUrl \}\)/);
+  assert.match(highlights, /coverInput\.current\?\.click\(\)/);
+  assert.match(highlights, /onClick=\{\(\) => setCoverUrl\(choice\.url\)\}/);
 });
 
 test("coupon shortcut in the panel opens the dedicated coupon manager", () => {

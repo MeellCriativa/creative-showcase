@@ -1,4 +1,4 @@
-export const MAX_PRODUCT_VIDEO_BYTES = 50 * 1024 * 1024;
+export const MAX_PRODUCT_VIDEO_BYTES = 25 * 1024 * 1024;
 
 export type ProductVideoValidationError = "unsupported-format" | "file-too-large" | "invalid-mp4";
 
