@@ -110,3 +110,10 @@ test("date reminders persist per catalog with owner-only RLS and no email path",
   assert.match(pushNotifications, /tag: input\.tag/);
   assert.doesNotMatch(datesRoute, /Brevo|sendEmail|email/);
 });
+
+test("commemorative date toast can be dismissed", () => {
+  assert.match(
+    dashboard,
+    /toast\(title,\s*\{\s*description:\s*body,\s*duration:\s*12_000,\s*closeButton:\s*true/,
+  );
+});

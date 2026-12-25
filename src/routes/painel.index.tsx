@@ -33,11 +33,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useMyCatalog, useProducts } from "@/hooks/useCatalog";
 import { useCommemorativeDates } from "@/hooks/useCommemorativeDates";
 import { useUnreadOrderCount } from "@/hooks/useOrderNotifications";
-import {
-  normalizeWhatsappNumber,
-  slugify,
-  whatsappLink,
-} from "@/lib/catalog";
+import { normalizeWhatsappNumber, slugify, whatsappLink } from "@/lib/catalog";
 import { resolveStoreCurrency } from "@/lib/currency";
 import { IMAGE_WIDTHS, imageFallback, optimizedImageUrl } from "@/lib/imageUrls";
 import { SITE_URL } from "@/lib/site";
@@ -121,10 +117,11 @@ function PainelHome() {
         : first.daysUntil === 1
           ? t("dates.tomorrow")
           : t("dates.inDays", { count: first.daysUntil });
-    const extra = pending.length > 1 ? t("dates.notificationMore", { count: pending.length - 1 }) : "";
+    const extra =
+      pending.length > 1 ? t("dates.notificationMore", { count: pending.length - 1 }) : "";
     const body = `${t("dates.notificationBody", { name, when })}${extra}`;
     const title = t("dates.notificationTitle");
-    toast(title, { description: body, duration: 12_000 });
+    toast(title, { description: body, duration: 12_000, closeButton: true });
     void showSystemNotification({
       title,
       body,
@@ -227,7 +224,9 @@ function PainelHome() {
       <div className="px-5 pb-10 pt-12">
         <header className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
           <div className="min-w-0">
-            <h1 className="text-3xl font-bold text-foreground">{t("panel.dashboard.createTitle")}</h1>
+            <h1 className="text-3xl font-bold text-foreground">
+              {t("panel.dashboard.createTitle")}
+            </h1>
             <p className="mt-2 text-sm text-muted-foreground">
               {t("panel.dashboard.createSubtitle")}
             </p>
@@ -318,9 +317,7 @@ function PainelHome() {
   const normalizedPhone = normalizeWhatsappNumber(whatsappDraft);
   const phoneDigits = normalizedPhone.replace(/\D/g, "");
   const hasValidPhone = phoneDigits.length >= 12 && phoneDigits.length <= 13;
-  const whatsappUrl = hasValidPhone
-    ? whatsappLink(normalizedPhone, welcomeDraft.trim())
-    : "";
+  const whatsappUrl = hasValidPhone ? whatsappLink(normalizedPhone, welcomeDraft.trim()) : "";
 
   async function saveWhatsapp() {
     if (!catalog) return;
@@ -425,7 +422,9 @@ function PainelHome() {
       </section>
 
       <section className="mt-6 rounded-3xl border border-border bg-card p-5">
-        <p className="text-sm font-semibold text-foreground">{t("panel.dashboard.storeNameTitle")}</p>
+        <p className="text-sm font-semibold text-foreground">
+          {t("panel.dashboard.storeNameTitle")}
+        </p>
         <p className="mt-1 text-xs text-muted-foreground">{t("panel.dashboard.storeNameHint")}</p>
         <form onSubmit={saveStoreName} className="mt-3 flex items-stretch gap-2">
           <input
@@ -465,7 +464,9 @@ function PainelHome() {
             />
           )}
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-foreground">{t("panel.dashboard.storeLink")}</p>
+            <p className="text-sm font-semibold text-foreground">
+              {t("panel.dashboard.storeLink")}
+            </p>
             <p className="mt-1 truncate rounded-xl bg-muted px-3 py-2 text-xs text-muted-foreground">
               {link}
             </p>
@@ -559,7 +560,9 @@ function PainelHome() {
         <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
           <MessageCircle className="size-4" /> {t("panel.dashboard.whatsappLinkTitle")}
         </p>
-        <p className="mt-1 text-xs text-muted-foreground">{t("panel.dashboard.whatsappLinkHint")}</p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          {t("panel.dashboard.whatsappLinkHint")}
+        </p>
         <label className="mt-3 block">
           <span className="text-xs font-medium text-muted-foreground">
             {t("panel.dashboard.whatsappNumber")}
@@ -603,7 +606,9 @@ function PainelHome() {
             rel="noreferrer"
             aria-disabled={!whatsappUrl}
             className={`flex items-center justify-center gap-1.5 rounded-xl border border-border py-3 text-xs font-semibold ${
-              whatsappUrl ? "text-foreground" : "pointer-events-none opacity-50 text-muted-foreground"
+              whatsappUrl
+                ? "text-foreground"
+                : "pointer-events-none opacity-50 text-muted-foreground"
             }`}
           >
             <ExternalLink className="size-4" /> {t("panel.dashboard.whatsappOpen")}
@@ -614,7 +619,11 @@ function PainelHome() {
             disabled={savingWhatsapp || !hasValidPhone}
             className="flex items-center justify-center gap-1.5 rounded-xl bg-primary py-3 text-xs font-semibold text-primary-foreground disabled:opacity-60"
           >
-            {savingWhatsapp ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
+            {savingWhatsapp ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              <Save className="size-4" />
+            )}
             {t("common.save")}
           </button>
         </div>
@@ -739,7 +748,11 @@ function PainelHome() {
             disabled={savingStore}
             className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-60"
           >
-            {savingStore ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
+            {savingStore ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              <Save className="size-4" />
+            )}
             {t("common.save")}
           </button>
         </div>
@@ -795,10 +808,7 @@ function ShortcutLink({
   badgeLabel?: string;
 }) {
   return (
-    <Link
-      to={to}
-      className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4"
-    >
+    <Link to={to} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4">
       <span className="relative grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground">
         <Icon className="size-5" />
         {badge > 0 && (
