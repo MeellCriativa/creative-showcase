@@ -1,17 +1,23 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowDown,
   ArrowUp,
   Check,
+  ChevronDown,
   Copy,
+  ExternalLink,
+  Eye,
+  ImagePlus,
   Link2,
   Loader2,
+  MoreHorizontal,
   Palette,
   PackageCheck,
   Pencil,
   Plus,
+  Search,
   Trash2,
   X,
 } from "lucide-react";
@@ -34,27 +40,24 @@ import { formatMoney, getCurrencySymbol, resolveStoreCurrency } from "@/lib/curr
 import { normalizeDecimalInput, parseDecimalInput } from "@/lib/decimalInput";
 import { isValidExternalUrl } from "@/lib/checkoutConfig";
 import { IMAGE_WIDTHS, imageFallback, optimizedImageUrl } from "@/lib/imageUrls";
-import {
-  AGENDA_CREATOR_PRODUCT_ID,
-  buildProductCheckoutUrl,
-} from "@/lib/productLinks";
+import { AGENDA_CREATOR_PRODUCT_ID, buildProductCheckoutUrl } from "@/lib/productLinks";
 import { SITE_URL } from "@/lib/site";
-import {
-  saveProductInventorySettings,
-  type ProductInventory,
-} from "@/lib/inventory";
-import {
-  formatFileSize,
-  removeDigitalFile,
-  uploadDigitalFile,
-} from "@/lib/digitalDelivery";
+import { saveProductInventorySettings, type ProductInventory } from "@/lib/inventory";
+import { formatFileSize, removeDigitalFile, uploadDigitalFile } from "@/lib/digitalDelivery";
 import { CheckoutDesignEditor } from "@/components/CheckoutDesignEditor";
 import { ProductVideoEditor, type ProductVideoDraft } from "@/components/ProductVideoEditor";
 import {
   removeProductVideoAssetsIfUnused,
   uploadProductVideoAssets,
+  productVideoPosterUrl,
 } from "@/lib/productVideoStorage";
 import { EmptyCatalog } from "./painel.categorias";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export const Route = createFileRoute("/painel/produtos")({
   component: ProdutosPage,
@@ -149,6 +152,28 @@ const emptyDraft: Draft = {
   allow_oversell: false,
 };
 
+type ProductAvailabilityFilter = "all" | "available" | "unavailable";
+type ProductSortOrder = "position" | "name" | "price-ascending" | "price-descending";
+
+function productStartingPrice(product: Product): number {
+  const options = product.price_options ?? [];
+  if (options.length > 0) return Math.min(...options.map((option) => Number(option.price) || 0));
+  const salePrice = Number(product.sale_price);
+  return (salePrice > 0 ? salePrice : Number(product.price)) || 0;
+}
+
+function productSaleLink(product: Product, catalogSlug: string, priceOptionId?: string): string {
+  const key = priceOptionId ? `value:${priceOptionId}` : "product";
+  const directCheckout =
+    catalogSlug === "meell-criativa" &&
+    product.id === AGENDA_CREATOR_PRODUCT_ID &&
+    Boolean(priceOptionId);
+  return (
+    product.checkout_link_overrides?.[key] ??
+    buildProductCheckoutUrl(SITE_URL, catalogSlug, product.id, priceOptionId, directCheckout)
+  );
+}
+
 function ProdutosPage() {
   const { t, tp } = useI18n();
   const { user } = useAuth();
@@ -173,6 +198,11 @@ function ProdutosPage() {
   const { data: metaMappings } = useMetaMappings(catalog?.id);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [checkoutProduct, setCheckoutProduct] = useState<Product | null>(null);
+  const [detailsProduct, setDetailsProduct] = useState<Product | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [availabilityFilter, setAvailabilityFilter] = useState<ProductAvailabilityFilter>("all");
+  const [sortOrder, setSortOrder] = useState<ProductSortOrder>("position");
 
   const currency = resolveStoreCurrency(catalog?.currency);
   const money = (value: number) => formatMoney(value, currency);
@@ -182,23 +212,57 @@ function ProdutosPage() {
     void queryClient.invalidateQueries({ queryKey: ["product-inventory", catalog?.id] });
   };
 
+  async function copySaleLink(product: Product, priceOptionId?: string) {
+    const ok = await writeToClipboard(productSaleLink(product, catalog!.slug, priceOptionId));
+    if (ok) toast.success(t("products.overview.linkCopied"));
+    else toast.error(t("panel.dashboard.copyError"));
+  }
+
   const metaConnected =
     metaConn?.sync_status === "connected" || metaConn?.sync_status === "syncing";
   const mappingsByProduct = new Map((metaMappings ?? []).map((m) => [m.product_id, m.sync_state]));
   const inventoryByProduct = new Map((inventoryRows ?? []).map((row) => [row.product_id, row]));
+  const visibleProducts = useMemo(() => {
+    const normalizedSearch = searchQuery.trim().toLocaleLowerCase();
+    const filtered = (products ?? []).filter((product) => {
+      if (
+        normalizedSearch &&
+        !`${product.name} ${product.description ?? ""}`
+          .toLocaleLowerCase()
+          .includes(normalizedSearch)
+      ) {
+        return false;
+      }
+      if (categoryFilter !== "all" && product.category_id !== categoryFilter) return false;
+      if (availabilityFilter === "available" && !product.available) return false;
+      if (availabilityFilter === "unavailable" && product.available) return false;
+      return true;
+    });
+    if (sortOrder === "name") {
+      return filtered.sort((a, b) => a.name.localeCompare(b.name));
+    }
+    if (sortOrder === "price-ascending") {
+      return filtered.sort((a, b) => productStartingPrice(a) - productStartingPrice(b));
+    }
+    if (sortOrder === "price-descending") {
+      return filtered.sort((a, b) => productStartingPrice(b) - productStartingPrice(a));
+    }
+    return filtered.sort((a, b) => a.position - b.position);
+  }, [products, searchQuery, categoryFilter, availabilityFilter, sortOrder]);
 
   if (!catalog || !user) return <EmptyCatalog />;
 
-  async function remove(id: string) {
+  async function remove(product: Product) {
+    if (!window.confirm(t("products.actions.deleteConfirm", { name: product.name }))) return;
     const { data: existing } = await supabase
       .from("products")
       .select("video_path, video_poster_path")
-      .eq("id", id)
+      .eq("id", product.id)
       .maybeSingle();
     const { data: deleted, error } = await supabase
       .from("products")
       .delete()
-      .eq("id", id)
+      .eq("id", product.id)
       .select("id")
       .maybeSingle();
     if (error && String(error.message).includes("VC_STOCK_HAS_ACTIVE_RESERVATIONS")) {
@@ -308,141 +372,281 @@ function ProdutosPage() {
         </div>
       </header>
 
-      <div className="mt-6 space-y-3">
+      <section className="mt-5 space-y-3" aria-label={t("products.filters.title")}>
+        <label className="relative block">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <input
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+            placeholder={t("products.filters.search")}
+            aria-label={t("products.filters.search")}
+            className="input-base pl-10"
+          />
+        </label>
+        <div className="grid grid-cols-2 gap-2">
+          <select
+            value={categoryFilter}
+            onChange={(event) => setCategoryFilter(event.target.value)}
+            aria-label={t("products.filters.category")}
+            className="input-base min-w-0 text-xs"
+          >
+            <option value="all">{t("products.filters.allCategories")}</option>
+            {(categories ?? []).map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
+              </option>
+            ))}
+          </select>
+          <select
+            value={availabilityFilter}
+            onChange={(event) =>
+              setAvailabilityFilter(event.target.value as ProductAvailabilityFilter)
+            }
+            aria-label={t("products.filters.status")}
+            className="input-base min-w-0 text-xs"
+          >
+            <option value="all">{t("products.filters.allStatuses")}</option>
+            <option value="available">{t("products.overview.active")}</option>
+            <option value="unavailable">{t("products.overview.paused")}</option>
+          </select>
+          <select
+            value={sortOrder}
+            onChange={(event) => setSortOrder(event.target.value as ProductSortOrder)}
+            aria-label={t("products.filters.sort")}
+            className="input-base col-span-2 min-w-0 text-xs"
+          >
+            <option value="position">{t("products.filters.storefrontOrder")}</option>
+            <option value="name">{t("products.filters.name")}</option>
+            <option value="price-ascending">{t("products.filters.priceLow")}</option>
+            <option value="price-descending">{t("products.filters.priceHigh")}</option>
+          </select>
+        </div>
+      </section>
+
+      <div className="mt-4">
         {isLoading && <Loader2 className="mx-auto size-5 animate-spin text-primary" />}
-        {products?.length === 0 && (
+        {!isLoading && products?.length === 0 && (
           <p className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
             {t("products.empty", { action: t("panel.nav.createProduct") })}
           </p>
         )}
-        {products?.map((product, index) => {
-          const syncState = mappingsByProduct.get(product.id);
-          const syncTitle =
-            syncState === "synced"
-              ? t("products.sync.synced")
-              : syncState === "error"
-                ? t("products.sync.error")
-                : syncState === "deleted"
-                  ? t("products.sync.deleted")
-                  : t("products.sync.pending");
-          return (
-            <article
-              key={product.id}
-              className="flex gap-3 rounded-2xl border border-border bg-card p-3"
+        {!isLoading && (products?.length ?? 0) > 0 && visibleProducts.length === 0 && (
+          <div className="rounded-2xl border border-dashed border-border p-6 text-center">
+            <p className="text-sm text-muted-foreground">{t("products.filters.noResults")}</p>
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery("");
+                setCategoryFilter("all");
+                setAvailabilityFilter("all");
+                setSortOrder("position");
+              }}
+              className="mt-3 text-sm font-semibold text-primary underline underline-offset-4"
             >
-              <div className="size-16 shrink-0 overflow-hidden rounded-xl bg-muted">
-                {product.images?.[0] && (
-                  <img
-                    src={
-                      optimizedImageUrl(product.images[0], IMAGE_WIDTHS.thumb) ??
-                      product.images[0]
-                    }
-                    alt={product.name}
-                    loading="lazy"
-                    decoding="async"
-                    onError={imageFallback(product.images[0])}
-                    className="h-full w-full object-cover"
-                  />
-                )}
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5">
-                  <p className="truncate font-semibold text-foreground">{product.name}</p>
-                  {metaConnected && (
-                    <span
-                      className={`inline-block size-2 shrink-0 rounded-full ${
-                        syncState === "synced"
-                          ? "bg-green-500"
-                          : syncState === "error"
-                            ? "bg-red-500"
-                            : syncState === "deleted"
-                              ? "bg-orange-400"
-                              : "bg-gray-300"
-                      }`}
-                      title={syncTitle}
-                    />
-                  )}
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  {product.price_options && product.price_options.length > 0 ? (
-                    <span className="font-semibold text-primary">
-                      {product.price_options.map((o) => money(o.price)).join(" / ")}
-                    </span>
-                  ) : product.sale_price ? (
-                    <>
-                      <span className="line-through">{money(Number(product.price))}</span>{" "}
-                      <span className="font-semibold text-primary">
-                        {money(Number(product.sale_price))}
-                      </span>
-                    </>
-                  ) : (
-                    money(Number(product.price))
-                  )}
-                </p>
-                {product.product_type === "digital" && (
-                  <span className="mt-1 mr-1 inline-block rounded-full bg-[var(--shop-accent)] px-2 py-0.5 text-[11px] font-semibold text-primary">
-                    {t("products.digitalBadge")}
-                    {product.digital_delivery_mode === "link" ? (
-                      ` · ${t("products.digital.modeLink")}`
-                    ) : product.digital_file_name ? (
-                      ` · ${product.digital_file_name}`
+              {t("products.filters.clear")}
+            </button>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 gap-3 min-[440px]:grid-cols-2">
+          {visibleProducts.map((product) => {
+            const storeIndex = (products ?? []).findIndex((item) => item.id === product.id);
+            const syncState = mappingsByProduct.get(product.id);
+            const syncTitle =
+              syncState === "synced"
+                ? t("products.sync.synced")
+                : syncState === "error"
+                  ? t("products.sync.error")
+                  : syncState === "deleted"
+                    ? t("products.sync.deleted")
+                    : t("products.sync.pending");
+            const videoPoster = product.video_poster_path
+              ? productVideoPosterUrl(product.video_poster_path)
+              : null;
+            const coverImage = product.images?.[0] || videoPoster;
+            const options = product.price_options ?? [];
+            const priceRange =
+              options.length > 1
+                ? `${money(Math.min(...options.map((option) => option.price)))} – ${money(Math.max(...options.map((option) => option.price)))}`
+                : options.length === 1
+                  ? money(options[0]!.price)
+                  : null;
+            const price = productStartingPrice(product);
+            const category = categories?.find((item) => item.id === product.category_id);
+            const reorderEnabled =
+              sortOrder === "position" &&
+              categoryFilter === "all" &&
+              availabilityFilter === "all" &&
+              !searchQuery.trim();
+            const saleLink = productSaleLink(product, catalog.slug);
+
+            return (
+              <article
+                key={product.id}
+                className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow hover:shadow-md"
+              >
+                <button
+                  type="button"
+                  onClick={() => setDetailsProduct(product)}
+                  className="block w-full min-w-0 text-left"
+                >
+                  <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-primary/10 via-accent/70 to-muted">
+                    {coverImage ? (
+                      <img
+                        src={optimizedImageUrl(coverImage, IMAGE_WIDTHS.card) ?? coverImage}
+                        alt={product.name}
+                        loading="lazy"
+                        decoding="async"
+                        onError={imageFallback(coverImage)}
+                        className="size-full object-cover transition-transform duration-300 hover:scale-[1.02]"
+                      />
                     ) : (
-                      ""
+                      <div className="grid size-full place-items-center text-primary/70">
+                        <ImagePlus className="size-9" />
+                      </div>
                     )}
-                  </span>
-                )}
-                {product.coupon_active && product.coupon_code && product.coupon_discount_percent && (
-                  <span className="mt-1 inline-block rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-bold text-rose-700 dark:bg-rose-950 dark:text-rose-200">
-                    {t("products.editor.couponBadge", {
-                      percent: product.coupon_discount_percent,
-                      code: product.coupon_code,
-                    })}
-                  </span>
-                )}
-                {product.checkout_enabled && (
-                  <span className="mt-1 inline-block rounded-full bg-[var(--shop-accent)] px-2 py-0.5 text-[11px] font-semibold text-primary">
-                    {t("products.editor.customizeCheckout")}
-                  </span>
-                )}
-                {!product.available && (
-                  <span className="mt-1 inline-block rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
-                    {t("products.outOfStock")}
-                  </span>
-                )}
-                <div className="mt-2 flex gap-1">
-                  <SmallBtn
-                    label={t("products.actions.moveUp")}
-                    onClick={() => move(products, index, -1)}
+                    <span
+                      className={`absolute left-2 top-2 rounded-full px-2.5 py-1 text-[10px] font-bold shadow-sm ${
+                        product.available
+                          ? "bg-emerald-100/95 text-emerald-800 dark:bg-emerald-900/90 dark:text-emerald-100"
+                          : "bg-muted/95 text-muted-foreground"
+                      }`}
+                    >
+                      {t(
+                        product.available ? "products.overview.active" : "products.overview.paused",
+                      )}
+                    </span>
+                    {metaConnected && (
+                      <span
+                        className={`absolute right-2 top-2 size-2.5 rounded-full ring-2 ring-white ${
+                          syncState === "synced"
+                            ? "bg-emerald-500"
+                            : syncState === "error"
+                              ? "bg-red-500"
+                              : syncState === "deleted"
+                                ? "bg-orange-400"
+                                : "bg-slate-400"
+                        }`}
+                        title={syncTitle}
+                      />
+                    )}
+                  </div>
+                  <div className="min-w-0 p-3">
+                    <h2 className="line-clamp-1 text-sm font-bold text-foreground">
+                      {product.name}
+                    </h2>
+                    <p className="mt-1 line-clamp-2 min-h-8 text-xs leading-relaxed text-muted-foreground">
+                      {product.description || t("products.overview.noDescription")}
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      <span className="rounded-full bg-accent px-2 py-0.5 text-[10px] font-semibold text-accent-foreground">
+                        {t(
+                          product.product_type === "digital"
+                            ? "products.editor.digital"
+                            : "products.editor.physical",
+                        )}
+                      </span>
+                      {category && (
+                        <span className="max-w-full truncate rounded-full border border-border px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
+                          {category.name}
+                        </span>
+                      )}
+                      {product.coupon_active && product.coupon_code && (
+                        <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700 dark:bg-rose-950 dark:text-rose-200">
+                          {product.coupon_discount_percent}% OFF
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-3 min-w-0">
+                      {priceRange ? (
+                        <p className="truncate text-lg font-extrabold tracking-tight text-primary">
+                          {priceRange}
+                        </p>
+                      ) : product.sale_price != null && product.sale_price > 0 ? (
+                        <div className="flex flex-wrap items-baseline gap-1.5">
+                          <span className="text-xs text-muted-foreground line-through">
+                            {money(Number(product.price))}
+                          </span>
+                          <span className="text-lg font-extrabold tracking-tight text-primary">
+                            {money(Number(product.sale_price))}
+                          </span>
+                        </div>
+                      ) : (
+                        <p className="text-lg font-extrabold tracking-tight text-primary">
+                          {money(price)}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </button>
+
+                <div className="mt-auto space-y-2 px-3 pb-3">
+                  <button
+                    type="button"
+                    onClick={() => edit(product)}
+                    className="flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-primary px-3 py-2 text-xs font-bold text-primary-foreground shadow-sm transition hover:opacity-90"
                   >
-                    <ArrowUp className="size-3.5" />
-                  </SmallBtn>
-                  <SmallBtn
-                    label={t("products.actions.moveDown")}
-                    onClick={() => move(products, index, 1)}
-                  >
-                    <ArrowDown className="size-3.5" />
-                  </SmallBtn>
-                  <SmallBtn label={t("products.actions.edit")} onClick={() => edit(product)}>
                     <Pencil className="size-3.5" />
-                  </SmallBtn>
-                  <SmallBtn
-                    label={t("products.editor.customizeCheckout")}
-                    onClick={() => setCheckoutProduct(product)}
-                  >
-                    <Palette className="size-3.5" />
-                  </SmallBtn>
-                  <SmallBtn
-                    label={t("products.actions.delete")}
-                    onClick={() => remove(product.id)}
-                    danger
-                  >
-                    <Trash2 className="size-3.5" />
-                  </SmallBtn>
+                    {t("products.overview.editProduct")}
+                  </button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button
+                        type="button"
+                        className="flex min-h-9 w-full items-center justify-center gap-2 rounded-xl border border-border bg-background px-3 py-2 text-xs font-semibold text-foreground transition hover:bg-accent"
+                      >
+                        <MoreHorizontal className="size-4" />
+                        {t("products.actions.more")}
+                        <ChevronDown className="size-3.5" />
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-56">
+                      <DropdownMenuItem onSelect={() => setDetailsProduct(product)}>
+                        <Eye />
+                        {t("products.actions.details")}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onSelect={() => window.open(saleLink, "_blank", "noopener,noreferrer")}
+                      >
+                        <ExternalLink />
+                        {t("products.actions.viewInStore")}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onSelect={() => void copySaleLink(product)}>
+                        <Copy />
+                        {t("products.actions.copySaleLink")}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onSelect={() => setCheckoutProduct(product)}>
+                        <Palette />
+                        {t("products.editor.customizeCheckout")}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        disabled={!reorderEnabled || storeIndex <= 0}
+                        onSelect={() => void move(products ?? [], storeIndex, -1)}
+                      >
+                        <ArrowUp />
+                        {t("products.actions.moveUp")}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        disabled={!reorderEnabled || storeIndex >= (products?.length ?? 0) - 1}
+                        onSelect={() => void move(products ?? [], storeIndex, 1)}
+                      >
+                        <ArrowDown />
+                        {t("products.actions.moveDown")}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        className="text-destructive focus:text-destructive"
+                        onSelect={() => void remove(product)}
+                      >
+                        <Trash2 />
+                        {t("products.actions.delete")}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </div>
-              </div>
-            </article>
-          );
-        })}
+              </article>
+            );
+          })}
+        </div>
       </div>
 
       {draft && (
@@ -475,32 +679,281 @@ function ProdutosPage() {
           }}
         />
       )}
+
+      {detailsProduct && (
+        <ProductOverviewSheet
+          product={detailsProduct}
+          catalogSlug={catalog.slug}
+          categoryName={
+            categories?.find((category) => category.id === detailsProduct.category_id)?.name ??
+            t("products.overview.uncategorized")
+          }
+          currency={currency}
+          onClose={() => setDetailsProduct(null)}
+          onEdit={() => {
+            const current = detailsProduct;
+            setDetailsProduct(null);
+            edit(current);
+          }}
+          onCustomizeCheckout={() => {
+            setCheckoutProduct(detailsProduct);
+            setDetailsProduct(null);
+          }}
+          onCopyLink={copySaleLink}
+        />
+      )}
     </div>
   );
 }
 
-function SmallBtn({
-  children,
-  onClick,
-  label,
-  danger,
+function ProductOverviewSheet({
+  product,
+  catalogSlug,
+  categoryName,
+  currency,
+  onClose,
+  onEdit,
+  onCustomizeCheckout,
+  onCopyLink,
 }: {
-  children: React.ReactNode;
-  onClick: () => void;
-  label: string;
-  danger?: boolean;
+  product: Product;
+  catalogSlug: string;
+  categoryName: string;
+  currency: string;
+  onClose: () => void;
+  onEdit: () => void;
+  onCustomizeCheckout: () => void;
+  onCopyLink: (product: Product, priceOptionId?: string) => Promise<void>;
 }) {
+  const { t } = useI18n();
+  const options = product.price_options ?? [];
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
+  const videoPoster = product.video_poster_path
+    ? productVideoPosterUrl(product.video_poster_path)
+    : null;
+  const cover = product.images?.[0] || videoPoster;
+  const mainLink = productSaleLink(product, catalogSlug);
+  const digitalDelivery =
+    product.digital_delivery_mode === "link"
+      ? t("products.digital.modeLink")
+      : product.digital_file_name || t("products.digital.fileTitle");
+
   return (
-    <button
-      type="button"
-      aria-label={label}
-      onClick={onClick}
-      className={`grid size-8 place-items-center rounded-lg border border-border ${
-        danger ? "text-destructive" : "text-muted-foreground"
-      }`}
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={t("products.overview.title")}
+      className="fixed inset-0 z-[80] flex items-end justify-center bg-foreground/40 p-2 sm:items-center sm:p-4"
+      onClick={onClose}
     >
-      {children}
-    </button>
+      <section
+        className="flex max-h-[92dvh] w-full max-w-[30rem] flex-col overflow-hidden rounded-t-3xl bg-background shadow-2xl sm:rounded-3xl"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <header className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
+          <h2 className="truncate text-lg font-bold text-foreground">
+            {t("products.overview.title")}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t("common.close")}
+            className="grid size-9 shrink-0 place-items-center rounded-full border border-border text-muted-foreground hover:bg-accent"
+          >
+            <X className="size-4" />
+          </button>
+        </header>
+
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
+          <div className="flex items-center gap-3">
+            <div className="size-20 shrink-0 overflow-hidden rounded-2xl bg-muted">
+              {cover ? (
+                <img
+                  src={optimizedImageUrl(cover, IMAGE_WIDTHS.thumb) ?? cover}
+                  alt={product.name}
+                  onError={imageFallback(cover)}
+                  className="size-full object-cover"
+                />
+              ) : (
+                <div className="grid size-full place-items-center text-primary">
+                  <ImagePlus className="size-7" />
+                </div>
+              )}
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2">
+                <h3 className="line-clamp-2 font-bold text-foreground">{product.name}</h3>
+                <span
+                  className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                    product.available
+                      ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200"
+                      : "bg-muted text-muted-foreground"
+                  }`}
+                >
+                  {t(product.available ? "products.overview.active" : "products.overview.paused")}
+                </span>
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {t(
+                  product.product_type === "digital"
+                    ? "products.editor.digital"
+                    : "products.editor.physical",
+                )}
+                {" · "}
+                {categoryName}
+              </p>
+              <p className="mt-2 text-lg font-extrabold text-primary">
+                {options.length > 1
+                  ? `${formatMoney(Math.min(...options.map((option) => option.price)), currency)} – ${formatMoney(Math.max(...options.map((option) => option.price)), currency)}`
+                  : formatMoney(
+                      options.length === 1 ? options[0]!.price : productStartingPrice(product),
+                      currency,
+                    )}
+              </p>
+            </div>
+          </div>
+
+          <section className="rounded-2xl border border-border bg-card p-4">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-sm font-semibold text-foreground">
+                {t("products.overview.mainLink")}
+              </p>
+              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                {t("products.overview.saleLink")}
+              </span>
+            </div>
+            <p className="mt-2 truncate rounded-xl bg-muted px-3 py-2 text-xs text-muted-foreground">
+              {mainLink}
+            </p>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => void onCopyLink(product)}
+                className="flex min-h-10 items-center justify-center gap-2 rounded-xl border border-border text-xs font-semibold text-foreground hover:bg-accent"
+              >
+                <Copy className="size-4" />
+                {t("products.overview.copyLink")}
+              </button>
+              <a
+                href={mainLink}
+                target="_blank"
+                rel="noreferrer"
+                className="flex min-h-10 items-center justify-center gap-2 rounded-xl border border-border text-xs font-semibold text-foreground hover:bg-accent"
+              >
+                <ExternalLink className="size-4" />
+                {t("products.overview.openLink")}
+              </a>
+            </div>
+          </section>
+
+          {options.length > 0 && (
+            <section className="rounded-2xl border border-border bg-card p-4">
+              <h3 className="text-sm font-semibold text-foreground">
+                {t("products.overview.options")}
+              </h3>
+              <div className="mt-3 space-y-2">
+                {options.map((option) => {
+                  return (
+                    <div
+                      key={option.id}
+                      className="flex min-w-0 items-center justify-between gap-2 rounded-xl bg-muted/60 px-3 py-2"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-foreground">
+                          {option.label}
+                        </p>
+                        <p className="text-xs font-semibold text-primary">
+                          {formatMoney(Number(option.price), currency)}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => void onCopyLink(product, option.id)}
+                        aria-label={t("products.overview.copyOptionLink", {
+                          option: option.label,
+                        })}
+                        className="grid size-9 shrink-0 place-items-center rounded-lg border border-border bg-card text-muted-foreground hover:text-primary"
+                      >
+                        <Copy className="size-4" />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          <section className="rounded-2xl border border-border bg-card p-4">
+            <h3 className="text-sm font-semibold text-foreground">
+              {t("products.overview.productDetails")}
+            </h3>
+            <div className="mt-3 grid grid-cols-2 gap-3 text-xs">
+              <div>
+                <p className="text-muted-foreground">{t("products.overview.type")}</p>
+                <p className="mt-1 font-semibold text-foreground">
+                  {t(
+                    product.product_type === "digital"
+                      ? "products.editor.digital"
+                      : "products.editor.physical",
+                  )}
+                </p>
+              </div>
+              <div>
+                <p className="text-muted-foreground">{t("products.overview.category")}</p>
+                <p className="mt-1 truncate font-semibold text-foreground">{categoryName}</p>
+              </div>
+              <div>
+                <p className="text-muted-foreground">{t("products.overview.media")}</p>
+                <p className="mt-1 font-semibold text-foreground">
+                  {t("products.overview.photosCount", {
+                    count: (product.images?.length ?? 0) + (product.video_path ? 1 : 0),
+                  })}
+                  {product.video_path && ` · ${t("products.overview.videoIncluded")}`}
+                </p>
+              </div>
+              <div>
+                <p className="text-muted-foreground">{t("products.overview.delivery")}</p>
+                <p className="mt-1 truncate font-semibold text-foreground">
+                  {product.product_type === "digital"
+                    ? digitalDelivery
+                    : t("products.editor.physical")}
+                </p>
+              </div>
+            </div>
+            {product.description && (
+              <p className="mt-3 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
+                {product.description}
+              </p>
+            )}
+          </section>
+        </div>
+
+        <footer className="grid grid-cols-2 gap-2 border-t border-border bg-background p-4">
+          <button
+            type="button"
+            onClick={onEdit}
+            className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground"
+          >
+            <Pencil className="size-4" />
+            {t("products.overview.editProduct")}
+          </button>
+          <button
+            type="button"
+            onClick={onCustomizeCheckout}
+            className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border px-3 text-sm font-semibold text-foreground"
+          >
+            <Palette className="size-4" />
+            {t("products.overview.customizeCheckout")}
+          </button>
+        </footer>
+      </section>
+    </div>
   );
 }
 
@@ -674,7 +1127,9 @@ function ProductEditor({
     if (
       (couponCode && !/^[A-Z0-9_-]{3,32}$/.test(couponCode)) ||
       (couponPercentText &&
-        (!Number.isInteger(couponPercent) || Number(couponPercent) < 1 || Number(couponPercent) > 90)) ||
+        (!Number.isInteger(couponPercent) ||
+          Number(couponPercent) < 1 ||
+          Number(couponPercent) > 90)) ||
       (draft.coupon_active && (!couponCode || couponPercent == null)) ||
       (draft.coupon_active &&
         couponPriceOptionId !== null &&
@@ -760,12 +1215,7 @@ function ProductEditor({
         ...(checkoutLinksDirty ? { checkout_link_overrides: checkoutLinkOverrides } : {}),
       };
       const savedProduct = draft.id
-        ? await supabase
-            .from("products")
-            .update(payload)
-            .eq("id", draft.id)
-            .select("id")
-            .single()
+        ? await supabase.from("products").update(payload).eq("id", draft.id).select("id").single()
         : await supabase
             .from("products")
             .insert({ ...payload, position: nextPosition })
@@ -949,7 +1399,10 @@ function ProductEditor({
                   inputMode="numeric"
                   value={draft.coupon_discount_percent}
                   onChange={(event) =>
-                  set("coupon_discount_percent", event.target.value.replace(/\D/g, "").slice(0, 3))
+                    set(
+                      "coupon_discount_percent",
+                      event.target.value.replace(/\D/g, "").slice(0, 3),
+                    )
                   }
                   placeholder={t("products.editor.couponPercentPlaceholder")}
                   className="input-base pr-7"
@@ -1031,10 +1484,7 @@ function ProductEditor({
                     title={t("products.editor.copyValueLink")}
                     disabled={!draft.id}
                     onClick={() =>
-                      void copyCheckoutLink(
-                        editableCheckoutLink(`value:${opt.id}`, opt.id),
-                        opt.id,
-                      )
+                      void copyCheckoutLink(editableCheckoutLink(`value:${opt.id}`, opt.id), opt.id)
                     }
                     className="grid size-9 shrink-0 place-items-center rounded-xl border border-border text-muted-foreground disabled:opacity-40"
                   >
@@ -1329,58 +1779,58 @@ function ProductEditor({
               </div>
 
               {draft.digital_delivery_mode === "file" && (
-              <>
-              <div>
-                <p className="text-sm font-semibold text-foreground">
-                  {t("products.digital.fileTitle")}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {t("products.digital.fileHint")}
-                </p>
-              </div>
-
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".pdf,.zip,.7z,.rar,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.png,.jpg,.jpeg,.webp,.gif,.mp4,.mp3,.m4a"
-                onChange={(e) => void handleDigitalFile(e.target.files?.[0])}
-                className="hidden"
-              />
-              <button
-                type="button"
-                disabled={uploadingFile}
-                onClick={() => fileInputRef.current?.click()}
-                className="w-full rounded-xl border border-dashed border-border py-3 text-sm font-semibold text-muted-foreground disabled:opacity-60"
-              >
-                {uploadingFile
-                  ? t("products.digital.uploading")
-                  : draft.digital_file_name
-                    ? t("products.digital.replaceFile")
-                    : t("products.digital.chooseFile")}
-              </button>
-
-              {draft.digital_file_name && (
-                <div className="flex items-center justify-between gap-2 rounded-xl bg-muted/60 px-3 py-2.5">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-foreground">
-                      {draft.digital_file_name}
+                <>
+                  <div>
+                    <p className="text-sm font-semibold text-foreground">
+                      {t("products.digital.fileTitle")}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {formatFileSize(draft.digital_file_size)}
-                      {draft.digital_file_mime ? ` · ${draft.digital_file_mime}` : ""}
+                      {t("products.digital.fileHint")}
                     </p>
                   </div>
+
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".pdf,.zip,.7z,.rar,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.png,.jpg,.jpeg,.webp,.gif,.mp4,.mp3,.m4a"
+                    onChange={(e) => void handleDigitalFile(e.target.files?.[0])}
+                    className="hidden"
+                  />
                   <button
                     type="button"
-                    aria-label={t("products.digital.removeFile")}
-                    onClick={() => void clearDigitalFile()}
-                    className="grid size-8 shrink-0 place-items-center rounded-lg border border-border text-destructive"
+                    disabled={uploadingFile}
+                    onClick={() => fileInputRef.current?.click()}
+                    className="w-full rounded-xl border border-dashed border-border py-3 text-sm font-semibold text-muted-foreground disabled:opacity-60"
                   >
-                    <Trash2 className="size-4" />
+                    {uploadingFile
+                      ? t("products.digital.uploading")
+                      : draft.digital_file_name
+                        ? t("products.digital.replaceFile")
+                        : t("products.digital.chooseFile")}
                   </button>
-                </div>
-              )}
-              </>
+
+                  {draft.digital_file_name && (
+                    <div className="flex items-center justify-between gap-2 rounded-xl bg-muted/60 px-3 py-2.5">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-foreground">
+                          {draft.digital_file_name}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {formatFileSize(draft.digital_file_size)}
+                          {draft.digital_file_mime ? ` · ${draft.digital_file_mime}` : ""}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        aria-label={t("products.digital.removeFile")}
+                        onClick={() => void clearDigitalFile()}
+                        className="grid size-8 shrink-0 place-items-center rounded-lg border border-border text-destructive"
+                      >
+                        <Trash2 className="size-4" />
+                      </button>
+                    </div>
+                  )}
+                </>
               )}
 
               {draft.digital_delivery_mode === "link" && (
@@ -1440,9 +1890,7 @@ function ProductEditor({
                   />
                 </label>
               </div>
-              <p className="text-xs text-muted-foreground">
-                {t("products.digital.limitsHint")}
-              </p>
+              <p className="text-xs text-muted-foreground">{t("products.digital.limitsHint")}</p>
             </div>
           )}
 
