@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { Eye, EyeOff, Handshake, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -14,7 +14,10 @@ export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
       { title: "Entrar — Vitrine Criativa" },
-      { name: "description", content: "Acesse o painel da sua loja e gerencie seu catálogo digital." },
+      {
+        name: "description",
+        content: "Acesse o painel da sua loja e gerencie seu catálogo digital.",
+      },
       { property: "og:title", content: "Entrar — Vitrine Criativa" },
       { property: "og:description", content: "Acesse o painel da sua loja no Vitrine Criativa." },
       { name: "robots", content: "noindex" },
@@ -33,12 +36,20 @@ function AuthPage() {
   const { session, loading } = useAuth();
   const { t } = useI18n();
   const [email, setEmail] = useState(() => {
-    try { return localStorage.getItem(REMEMBER_KEY) ?? ""; } catch { return ""; }
+    try {
+      return localStorage.getItem(REMEMBER_KEY) ?? "";
+    } catch {
+      return "";
+    }
   });
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(() => {
-    try { return localStorage.getItem(REMEMBER_KEY) !== null; } catch { return false; }
+    try {
+      return localStorage.getItem(REMEMBER_KEY) !== null;
+    } catch {
+      return false;
+    }
   });
   const [busy, setBusy] = useState(false);
   const [resetSent, setResetSent] = useState(false);
@@ -77,14 +88,12 @@ function AuthPage() {
         } else {
           localStorage.removeItem(REMEMBER_KEY);
         }
-      } catch { /* ignore */ }
+      } catch {
+        /* ignore */
+      }
     } catch (err) {
       const message = err instanceof Error ? err.message : t("auth.loginError");
-      toast.error(
-        message.includes("Invalid login")
-          ? t("auth.invalidCredentials")
-          : message,
-      );
+      toast.error(message.includes("Invalid login") ? t("auth.invalidCredentials") : message);
     } finally {
       setBusy(false);
     }
@@ -186,6 +195,17 @@ function AuthPage() {
           </svg>
           {t("auth.requestAccess")}
         </a>
+      </div>
+
+      <div className="mt-5 rounded-2xl border border-border bg-card p-4 text-center">
+        <p className="text-sm text-muted-foreground">{t("auth.affiliateInvite")}</p>
+        <Link
+          to="/afiliados"
+          className="mt-2 inline-flex items-center justify-center gap-2 text-sm font-bold text-primary underline underline-offset-4"
+        >
+          <Handshake className="size-4" />
+          {t("auth.affiliateJoin")}
+        </Link>
       </div>
     </main>
   );

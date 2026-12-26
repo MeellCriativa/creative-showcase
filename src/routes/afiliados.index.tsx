@@ -206,12 +206,18 @@ function AffiliateMarketplace() {
 
   useEffect(() => {
     const profile = profileQuery.data;
-    if (!profile) return;
-    setProfileName(profile.name);
-    setProfilePhone(profile.phone);
-    setProfilePix(profile.pix_key);
-    setProfileSaved(true);
-  }, [profileQuery.data]);
+    if (profile) {
+      setProfileName(profile.name);
+      setProfilePhone(profile.phone);
+      setProfilePix(profile.pix_key);
+      setProfileSaved(true);
+      return;
+    }
+    if (!user) return;
+    const metadata = user.user_metadata as Record<string, unknown> | undefined;
+    const googleName = String(metadata?.["full_name"] ?? metadata?.["name"] ?? "").trim();
+    if (googleName) setProfileName((current) => current || googleName);
+  }, [profileQuery.data, user]);
 
   useEffect(() => {
     if (!selectedProduct) return;
@@ -271,6 +277,23 @@ function AffiliateMarketplace() {
     } catch {
       toast.error(t("affiliates.loginError"));
     } finally {
+      setBusy(false);
+    }
+  }
+
+  async function signInWithGoogle() {
+    setBusy(true);
+    try {
+      const redirect = new URL("/afiliados", window.location.origin);
+      const productId = new URLSearchParams(window.location.search).get("produto");
+      if (productId) redirect.searchParams.set("produto", productId);
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: redirect.toString() },
+      });
+      if (error) throw error;
+    } catch {
+      toast.error(t("affiliates.googleLoginError"));
       setBusy(false);
     }
   }
@@ -623,6 +646,22 @@ function AffiliateMarketplace() {
                   <h1 className="text-lg font-bold">{t("affiliates.loginTitle")}</h1>
                   <p className="text-xs text-white/55">{t("affiliates.loginHint")}</p>
                 </div>
+              </div>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void signInWithGoogle()}
+                className="mt-4 flex w-full items-center justify-center gap-3 rounded-xl border border-white/15 bg-white px-4 py-3 text-sm font-bold text-slate-800 transition hover:bg-slate-100 disabled:opacity-60"
+              >
+                <span aria-hidden className="text-lg font-extrabold text-[#4285f4]">
+                  G
+                </span>
+                {t("affiliates.googleSignIn")}
+              </button>
+              <div className="my-3 flex items-center gap-3 text-[10px] uppercase tracking-wider text-white/40">
+                <span className="h-px flex-1 bg-white/10" />
+                {t("affiliates.orEmail")}
+                <span className="h-px flex-1 bg-white/10" />
               </div>
               <form onSubmit={signIn} className="mt-4 grid gap-3 sm:grid-cols-2">
                 <input

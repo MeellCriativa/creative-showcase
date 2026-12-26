@@ -15,6 +15,7 @@ const migration = readFileSync(
   "utf8",
 );
 const checkout = readFileSync(new URL("../src/routes/c.$slug.tsx", import.meta.url), "utf8");
+const authPage = readFileSync(new URL("../src/routes/auth.tsx", import.meta.url), "utf8");
 const orders = readFileSync(
   new URL("../supabase/functions/_shared/payments/orders.ts", import.meta.url),
   "utf8",
@@ -152,4 +153,12 @@ test("eligible public storefront products link directly to their affiliate offer
   assert.match(marketplace, /affiliates\.ownStoreCannotAffiliate/);
   assert.match(marketplace, /affiliates\.programUnavailable/);
   assert.match(marketplace, /affiliates\.linkCopyFailed/);
+});
+
+test("affiliate login supports Google and the main login links to affiliate onboarding", () => {
+  assert.match(authPage, /to="\/afiliados"/);
+  assert.match(authPage, /auth\.affiliateJoin/);
+  assert.match(marketplace, /provider: "google"/);
+  assert.match(marketplace, /redirectTo: redirect\.toString\(\)/);
+  assert.match(marketplace, /affiliates\.googleSignIn/);
 });
