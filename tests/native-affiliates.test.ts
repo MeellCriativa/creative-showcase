@@ -144,6 +144,7 @@ test("native affiliate access rules, seller settings, commission confirmation, a
 test("eligible public storefront products link directly to their affiliate offer", () => {
   assert.match(checkout, /loadedCatalog\.affiliates_enabled !== false/);
   assert.match(checkout, /product\.affiliate_enabled/);
+  assert.match(checkout, /affiliate_enabled,affiliate_commission_percent/);
   assert.match(checkout, /catalog\.product\.affiliateLink/);
   assert.match(checkout, /\/afiliados\?produto=\$\{encodeURIComponent\(product\.id\)\}/);
   assert.match(marketplace, /new URLSearchParams\(window\.location\.search\)\.get\("produto"\)/);
