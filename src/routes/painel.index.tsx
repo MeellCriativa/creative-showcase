@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeftRight,
   BarChart3,
@@ -29,11 +29,13 @@ import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { CurrencyPicker } from "@/components/CurrencyPicker";
+import { DailyVisitsTooltip, type DailyVisitPoint } from "@/components/DailyVisitsTooltip";
 import { useAuth } from "@/hooks/useAuth";
 import { useMyCatalog, useProducts } from "@/hooks/useCatalog";
 import { useCommemorativeDates } from "@/hooks/useCommemorativeDates";
 import { useUnreadOrderCount } from "@/hooks/useOrderNotifications";
 import { normalizeWhatsappNumber, slugify, whatsappLink } from "@/lib/catalog";
+import { getCatalogDailyVisits } from "@/lib/catalogAnalytics";
 import { resolveStoreCurrency } from "@/lib/currency";
 import { IMAGE_WIDTHS, imageFallback, optimizedImageUrl } from "@/lib/imageUrls";
 import { SITE_URL } from "@/lib/site";
@@ -57,8 +59,22 @@ function PainelHome() {
   const { data: products } = useProducts(catalog?.id);
   const { events: commemorativeEvents } = useCommemorativeDates(catalog?.id);
   const unreadOrders = useUnreadOrderCount();
-  const { t } = useI18n();
+  const { t, formatDate } = useI18n();
   const announcedDates = useRef(new Set<string>());
+  const linkVisitsQuery = useQuery({
+    queryKey: ["dashboard-catalog-link-visits", catalog?.id],
+    enabled: !!catalog?.id,
+    staleTime: 30_000,
+    refetchInterval: 120_000,
+    queryFn: () => getCatalogDailyVisits(catalog!.id, 7),
+  });
+  const linkVisitPoints = useMemo<DailyVisitPoint[]>(() => {
+    return (linkVisitsQuery.data ?? []).map((point) => ({
+      ...point,
+      label: formatDate(new Date(`${point.date}T12:00:00Z`), { day: "2-digit", month: "2-digit" }),
+    }));
+  }, [formatDate, linkVisitsQuery.data]);
+  const linkViewsToday = linkVisitPoints[linkVisitPoints.length - 1]?.count ?? 0;
 
   const [storeName, setStoreName] = useState("");
   const [creating, setCreating] = useState(false);
@@ -472,6 +488,24 @@ function PainelHome() {
             </p>
           </div>
         </div>
+        <DailyVisitsTooltip
+          title={t("panel.dashboard.storeViewsLast7Days")}
+          points={linkVisitPoints}
+        >
+          <button
+            type="button"
+            className="mt-3 flex w-full items-center justify-between rounded-xl border border-primary/15 bg-primary/5 px-3 py-2.5 text-left transition hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            aria-label={`${t("panel.dashboard.storeViewsToday")}: ${linkViewsToday}`}
+          >
+            <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+              <Eye className="size-4 text-primary" />
+              {t("panel.dashboard.storeViewsToday")}
+            </span>
+            <span className="text-sm font-bold text-primary">
+              {linkVisitsQuery.isLoading ? "…" : linkViewsToday}
+            </span>
+          </button>
+        </DailyVisitsTooltip>
         <label className="mt-3 block">
           <span className="text-xs font-medium text-muted-foreground">
             {t("panel.dashboard.editStoreLink")}
