@@ -2245,7 +2245,7 @@ function PublicCatalog() {
                     ? t("catalog.product.add")
                     : t("catalog.product.soldOut")}
                 </button>
-                {loadedCatalog.affiliates_enabled &&
+                {loadedCatalog.affiliates_enabled !== false &&
                   product.affiliate_enabled &&
                   Number(product.affiliate_commission_percent ?? 0) > 0 && (
                     <a

@@ -142,7 +142,7 @@ test("native affiliate access rules, seller settings, commission confirmation, a
 });
 
 test("eligible public storefront products link directly to their affiliate offer", () => {
-  assert.match(checkout, /loadedCatalog\.affiliates_enabled/);
+  assert.match(checkout, /loadedCatalog\.affiliates_enabled !== false/);
   assert.match(checkout, /product\.affiliate_enabled/);
   assert.match(checkout, /catalog\.product\.affiliateLink/);
   assert.match(checkout, /\/afiliados\?produto=\$\{encodeURIComponent\(product\.id\)\}/);
