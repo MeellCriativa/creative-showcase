@@ -45,6 +45,15 @@ test("contas afiliadas sem loja voltam para a área de afiliados, sem fluxo de c
   assert.match(source, /!ownedCatalogQuery\.data/);
   assert.match(source, /navigate\(\{ to: "\/afiliados" \}\)/);
 });
+test("painel oferece pedido de atualização pelo WhatsApp oficial da Vitrine Criativa", () => {
+  const source = read("src/routes/painel.index.tsx");
+  const messages = read("src/i18n/namespaces/panel.ts");
+  assert.match(source, /VITRINE_SUPPORT_WHATSAPP = "5551985165608"/);
+  assert.match(source, /panel\.dashboard\.featureRequestTitle/);
+  assert.match(source, /panel\.dashboard\.featureRequestMessage/);
+  assert.match(messages, /featureRequestText:/);
+});
+
 test("Recursos permanentes do painel continuam presentes", () => {
   const source = read("src/routes/painel.index.tsx");
   assert.match(source, /panel\.dashboard\.editStoreLink/);

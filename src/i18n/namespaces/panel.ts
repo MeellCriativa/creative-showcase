@@ -166,6 +166,10 @@ export const panel = defineNamespace({
       categoriesText: "Organize sua vitrine",
       ordersText: "Acompanhe os pedidos",
       affiliatesText: "Gerencie o programa e as comissões de afiliados",
+      featureRequestTitle: "Pedir atualização ou sugerir melhoria",
+      featureRequestText: "Vamos avaliar a ideia e informar o valor para acrescentá-la.",
+      featureRequestMessage:
+        "Olá! Gostaria de pedir uma atualização ou sugerir uma melhoria para minha vitrine {{store}} ({{link}}).\n\nMinha ideia: ",
       planFreeText: "Plano gratuito — aproveite todos os recursos básicos.",
       planLifetimeText: "Plano Vitalício — acesso para sempre, sem mensalidade!",
       planPremiumText: "Plano Premium — você é a rainha da vitrine!",
@@ -345,6 +349,10 @@ export const panel = defineNamespace({
       categoriesText: "Organize your storefront",
       ordersText: "Track your orders",
       affiliatesText: "Manage your affiliate program and commissions",
+      featureRequestTitle: "Request an update or suggest an improvement",
+      featureRequestText: "We will review the idea and share the price to add it.",
+      featureRequestMessage:
+        "Hello! I'd like to request an update or suggest an improvement for my storefront {{store}} ({{link}}).\n\nMy idea: ",
       planFreeText: "Free plan — enjoy all the basic features.",
       planLifetimeText: "Lifetime plan — access forever, no monthly fee!",
       planPremiumText: "Premium plan — you're the queen of the storefront!",
@@ -527,6 +535,10 @@ export const panel = defineNamespace({
       categoriesText: "Organiza tu vitrina",
       ordersText: "Sigue tus pedidos",
       affiliatesText: "Gestiona el programa y las comisiones de afiliados",
+      featureRequestTitle: "Pedir una actualización o sugerir una mejora",
+      featureRequestText: "Evaluaremos la idea y te informaremos el precio para añadirla.",
+      featureRequestMessage:
+        "¡Hola! Quisiera pedir una actualización o sugerir una mejora para mi vitrina {{store}} ({{link}}).\n\nMi idea: ",
       planFreeText: "Plan gratuito: aprovecha todos los recursos básicos.",
       planLifetimeText: "Plan Vitalicio: acceso para siempre, ¡sin mensualidad!",
       planPremiumText: "Plan Premium: ¡eres la reina de la vitrina!",

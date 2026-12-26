@@ -13,6 +13,7 @@ import {
   Eye,
   Handshake,
   KeyboardIcon,
+  Lightbulb,
   Loader2,
   LogOut,
   MessageCircle,
@@ -51,6 +52,8 @@ import { showSystemNotification } from "@/lib/pushNotifications";
 export const Route = createFileRoute("/painel/")({
   component: PainelHome,
 });
+
+const VITRINE_SUPPORT_WHATSAPP = "5551985165608";
 
 function PainelHome() {
   const { user } = useAuth();
@@ -775,6 +778,31 @@ function PainelHome() {
           title={t("panel.nav.stats")}
           text={t("panel.dashboard.statsText")}
         />
+        <a
+          href={whatsappLink(
+            VITRINE_SUPPORT_WHATSAPP,
+            t("panel.dashboard.featureRequestMessage", {
+              store: catalog.store_name,
+              link: `${SITE_URL}/c/${catalog.slug}`,
+            }),
+          )}
+          target="_blank"
+          rel="noreferrer"
+          className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:bg-accent"
+        >
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+            <Lightbulb className="size-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold text-foreground">
+              {t("panel.dashboard.featureRequestTitle")}
+            </span>
+            <span className="mt-0.5 block text-xs text-muted-foreground">
+              {t("panel.dashboard.featureRequestText")}
+            </span>
+          </span>
+          <ExternalLink className="size-4 shrink-0 text-muted-foreground" />
+        </a>
         {/* ── Moeda principal da loja ── */}
         <div className="rounded-2xl border border-border bg-card p-4">
           <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
