@@ -16,6 +16,7 @@ test("product manager provides searchable, filterable and sortable product cards
   assert.match(panel, /grid-cols-1 gap-3 min-\[440px\]:grid-cols-2/);
   assert.match(panel, /productStartingPrice/);
   assert.match(panel, /optimizedImageUrl\(coverImage/);
+  assert.match(panel, /className="size-full object-contain"/);
   assert.match(panel, /DropdownMenuContent/);
   assert.match(panel, /products\.actions\.moveUp/);
   assert.match(panel, /products\.actions\.delete/);

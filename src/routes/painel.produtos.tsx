@@ -490,7 +490,7 @@ function ProdutosPage() {
                   onClick={() => setDetailsProduct(product)}
                   className="block w-full min-w-0 text-left"
                 >
-                  <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-primary/10 via-accent/70 to-muted">
+                  <div className="relative aspect-[4/3] overflow-hidden bg-muted/50">
                     {coverImage ? (
                       <img
                         src={optimizedImageUrl(coverImage, IMAGE_WIDTHS.card) ?? coverImage}
@@ -498,7 +498,7 @@ function ProdutosPage() {
                         loading="lazy"
                         decoding="async"
                         onError={imageFallback(coverImage)}
-                        className="size-full object-cover transition-transform duration-300 hover:scale-[1.02]"
+                        className="size-full object-contain"
                       />
                     ) : (
                       <div className="grid size-full place-items-center text-primary/70">
@@ -778,7 +778,7 @@ function ProductOverviewSheet({
                   src={optimizedImageUrl(cover, IMAGE_WIDTHS.thumb) ?? cover}
                   alt={product.name}
                   onError={imageFallback(cover)}
-                  className="size-full object-cover"
+                  className="size-full object-contain"
                 />
               ) : (
                 <div className="grid size-full place-items-center text-primary">
