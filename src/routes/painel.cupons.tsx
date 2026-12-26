@@ -6,7 +6,7 @@ import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { useMyCatalog } from "@/hooks/useCatalog";
+import { useMyCatalog, useProducts } from "@/hooks/useCatalog";
 import { useI18n } from "@/i18n";
 import type { Product } from "@/lib/catalog";
 import { EmptyCatalog } from "./painel.categorias";
@@ -221,6 +221,9 @@ function CuponsPage() {
     );
   }
   if (!catalog) return <EmptyCatalog />;
+  if (Object.hasOwn(catalog, "product_coupons_enabled")) {
+    return <MultiProductCouponsPage catalogId={catalog.id} />;
+  }
 
   return (
     <div className="px-5 pb-10 pt-10">
@@ -505,5 +508,565 @@ function CuponsPage() {
         )}
       </section>
     </div>
+  );
+}
+
+type ProductCouponRow = {
+  id: string;
+  catalog_id: string;
+  product_id: string;
+  code: string;
+  discount_percent: number;
+  price_option_id: string | null;
+  active: boolean;
+  hidden: boolean;
+};
+
+type CouponCustomerCandidate = {
+  phone: string;
+  phoneNormalized: string;
+  name: string;
+};
+
+type MultiCouponDraft = {
+  productId: string;
+  code: string;
+  percent: string;
+  priceOptionId: string;
+  active: boolean;
+  hidden: boolean;
+  phoneNumbers: string[];
+};
+
+const EMPTY_MULTI_COUPON: MultiCouponDraft = {
+  productId: "",
+  code: "",
+  percent: "",
+  priceOptionId: "",
+  active: true,
+  hidden: false,
+  phoneNumbers: [],
+};
+
+function normalizeCouponPhone(phone: string): string {
+  const digits = phone.replace(/\D/g, "");
+  return digits.startsWith("55") && (digits.length === 12 || digits.length === 13)
+    ? digits.slice(2)
+    : digits;
+}
+
+function MultiProductCouponsPage({ catalogId }: { catalogId: string }) {
+  const { t } = useI18n();
+  const queryClient = useQueryClient();
+  const { data: products, isLoading: productsLoading } = useProducts(catalogId);
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingCouponId, setEditingCouponId] = useState<string | null>(null);
+  const [draft, setDraft] = useState<MultiCouponDraft>(EMPTY_MULTI_COUPON);
+  const [manualPhone, setManualPhone] = useState("");
+  const [customerSearch, setCustomerSearch] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [busyCouponId, setBusyCouponId] = useState<string | null>(null);
+
+  const couponsQuery = useQuery({
+    queryKey: ["product-coupons", catalogId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("product_coupons")
+        .select("*")
+        .eq("catalog_id", catalogId)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as ProductCouponRow[];
+    },
+  });
+  const customerOrdersQuery = useQuery({
+    queryKey: ["coupon-customer-history", catalogId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("orders")
+        .select("customer_name,customer_phone")
+        .eq("catalog_id", catalogId)
+        .not("customer_phone", "is", null)
+        .order("created_at", { ascending: false })
+        .limit(1000);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const couponIds = (couponsQuery.data ?? []).map((coupon) => coupon.id);
+  const couponCustomersQuery = useQuery({
+    queryKey: ["product-coupon-customers", catalogId, couponIds.join(",")],
+    enabled: couponIds.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("product_coupon_customers")
+        .select("coupon_id,phone_normalized")
+        .eq("catalog_id", catalogId)
+        .in("coupon_id", couponIds);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const customerByPhone = new Map<string, CouponCustomerCandidate>();
+  for (const order of customerOrdersQuery.data ?? []) {
+    const phone = String(order.customer_phone ?? "");
+    const phoneNormalized = normalizeCouponPhone(phone);
+    if (phoneNormalized.length < 8) continue;
+    const existing = customerByPhone.get(phoneNormalized);
+    if (!existing) {
+      customerByPhone.set(phoneNormalized, {
+        phone,
+        phoneNormalized,
+        name: String(order.customer_name ?? ""),
+      });
+    }
+  }
+  const customerCandidates = [...customerByPhone.values()].filter((customer) => {
+    const query = customerSearch.trim().toLocaleLowerCase();
+    return (
+      !query ||
+      customer.name.toLocaleLowerCase().includes(query) ||
+      customer.phone.includes(query) ||
+      customer.phoneNormalized.includes(query)
+    );
+  });
+  const productById = new Map((products ?? []).map((product) => [product.id, product]));
+  const selectedProduct = productById.get(draft.productId) ?? null;
+
+  function resetForm() {
+    setFormOpen(false);
+    setEditingCouponId(null);
+    setDraft(EMPTY_MULTI_COUPON);
+    setManualPhone("");
+    setCustomerSearch("");
+  }
+
+  function openCreateForm() {
+    setEditingCouponId(null);
+    setDraft({
+      ...EMPTY_MULTI_COUPON,
+      productId: products?.[0]?.id ?? "",
+    });
+    setFormOpen(true);
+  }
+
+  function openEditForm(coupon: ProductCouponRow) {
+    const recipients = (couponCustomersQuery.data ?? [])
+      .filter((customer) => customer.coupon_id === coupon.id)
+      .map((customer) => customer.phone_normalized);
+    setEditingCouponId(coupon.id);
+    setDraft({
+      productId: coupon.product_id,
+      code: coupon.code,
+      percent: String(coupon.discount_percent),
+      priceOptionId: coupon.price_option_id ?? "",
+      active: coupon.active,
+      hidden: coupon.hidden,
+      phoneNumbers: recipients,
+    });
+    setFormOpen(true);
+  }
+
+  function toggleRecipient(phone: string) {
+    setDraft((current) => ({
+      ...current,
+      phoneNumbers: current.phoneNumbers.includes(phone)
+        ? current.phoneNumbers.filter((value) => value !== phone)
+        : [...current.phoneNumbers, phone],
+    }));
+  }
+
+  function addManualPhone() {
+    const phone = normalizeCouponPhone(manualPhone);
+    if (phone.length < 8 || phone.length > 15) {
+      toast.error(t("panel.coupons.phoneInvalid"));
+      return;
+    }
+    setDraft((current) => ({
+      ...current,
+      phoneNumbers: current.phoneNumbers.includes(phone)
+        ? current.phoneNumbers
+        : [...current.phoneNumbers, phone],
+    }));
+    setManualPhone("");
+  }
+
+  async function saveMultiCoupon(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (saving) return;
+    const code = draft.code.trim().toUpperCase();
+    const percent = Number(draft.percent);
+    const phones = [...new Set(draft.phoneNumbers.map(normalizeCouponPhone))];
+    if (
+      !draft.productId ||
+      !/^[A-Z0-9_-]{3,32}$/.test(code) ||
+      !Number.isInteger(percent) ||
+      percent < 1 ||
+      percent > 90 ||
+      (draft.hidden && phones.length === 0)
+    ) {
+      toast.error(
+        draft.hidden && phones.length === 0
+          ? t("panel.coupons.hiddenNeedsCustomers")
+          : t("panel.coupons.invalid"),
+      );
+      return;
+    }
+    setSaving(true);
+    try {
+      const { error } = await supabase.rpc("save_product_coupon", {
+        p_catalog_id: catalogId,
+        p_product_id: draft.productId,
+        p_code: code,
+        p_discount_percent: percent,
+        p_coupon_id: editingCouponId,
+        p_price_option_id: draft.priceOptionId || null,
+        p_active: draft.active,
+        p_hidden: draft.hidden,
+        p_customer_phones: draft.hidden ? phones : [],
+      });
+      if (error) throw error;
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["product-coupons", catalogId] }),
+        queryClient.invalidateQueries({ queryKey: ["product-coupon-customers", catalogId] }),
+        queryClient.invalidateQueries({ queryKey: ["products", catalogId] }),
+        queryClient.invalidateQueries({ queryKey: ["coupon-products", catalogId] }),
+        queryClient.invalidateQueries({ queryKey: ["public-catalog"] }),
+      ]);
+      resetForm();
+      toast.success(t("panel.coupons.saved"));
+    } catch (error) {
+      console.error("[coupons] multi-coupon save failed:", error);
+      toast.error(t("panel.coupons.saveError"));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function deleteMultiCoupon(coupon: ProductCouponRow) {
+    if (!window.confirm(t("panel.coupons.removeConfirm", { code: coupon.code }))) return;
+    setBusyCouponId(coupon.id);
+    try {
+      const { data, error } = await supabase.rpc("delete_product_coupon", {
+        p_coupon_id: coupon.id,
+      });
+      if (error || !data) throw error ?? new Error("Coupon was not deleted.");
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["product-coupons", catalogId] }),
+        queryClient.invalidateQueries({ queryKey: ["product-coupon-customers", catalogId] }),
+        queryClient.invalidateQueries({ queryKey: ["products", catalogId] }),
+        queryClient.invalidateQueries({ queryKey: ["coupon-products", catalogId] }),
+        queryClient.invalidateQueries({ queryKey: ["public-catalog"] }),
+      ]);
+      toast.success(t("panel.coupons.removed"));
+    } catch {
+      toast.error(t("panel.coupons.saveError"));
+    } finally {
+      setBusyCouponId(null);
+    }
+  }
+
+  if (productsLoading || couponsQuery.isLoading) {
+    return (
+      <div className="grid min-h-[50vh] place-items-center">
+        <Loader2 className="size-6 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  return (
+    <main className="px-5 pb-10 pt-8">
+      <header className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">{t("panel.coupons.title")}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {t("panel.coupons.multiCouponsHint")}
+          </p>
+        </div>
+        {!formOpen && (
+          <button
+            type="button"
+            onClick={openCreateForm}
+            disabled={!products?.length}
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-primary px-3 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+          >
+            <Plus className="size-4" />
+            {t("panel.coupons.create")}
+          </button>
+        )}
+      </header>
+
+      {formOpen && (
+        <form
+          onSubmit={saveMultiCoupon}
+          className="mt-5 space-y-4 rounded-2xl border border-border bg-card p-4"
+        >
+          <h2 className="font-bold text-foreground">
+            {t(editingCouponId ? "panel.coupons.editTitle" : "panel.coupons.newTitle")}
+          </h2>
+          <select
+            value={draft.productId}
+            onChange={(event) =>
+              setDraft((current) => ({ ...current, productId: event.target.value }))
+            }
+            disabled={!!editingCouponId}
+            className="input-base"
+            required
+          >
+            {(products ?? []).map((product) => (
+              <option key={product.id} value={product.id}>
+                {product.name}
+              </option>
+            ))}
+          </select>
+          <div className="grid grid-cols-[minmax(0,1fr)_6rem] gap-2">
+            <input
+              value={draft.code}
+              onChange={(event) =>
+                setDraft((current) => ({
+                  ...current,
+                  code: event.target.value.toUpperCase().replace(/\s/g, ""),
+                }))
+              }
+              maxLength={32}
+              autoComplete="off"
+              placeholder={t("panel.coupons.codePlaceholder")}
+              aria-label={t("panel.coupons.code")}
+              className="input-base min-w-0"
+              required
+            />
+            <input
+              inputMode="numeric"
+              value={draft.percent}
+              onChange={(event) =>
+                setDraft((current) => ({
+                  ...current,
+                  percent: event.target.value.replace(/\D/g, "").slice(0, 2),
+                }))
+              }
+              placeholder={t("panel.coupons.percentPlaceholder")}
+              aria-label={t("panel.coupons.percent")}
+              className="input-base"
+              required
+            />
+          </div>
+          <label className="block">
+            <span className="mb-1 block text-xs font-semibold text-foreground">
+              {t("panel.coupons.scope")}
+            </span>
+            <select
+              value={draft.priceOptionId}
+              onChange={(event) =>
+                setDraft((current) => ({ ...current, priceOptionId: event.target.value }))
+              }
+              className="input-base"
+            >
+              <option value="">{t("panel.coupons.allOptions")}</option>
+              {(selectedProduct?.price_options ?? []).map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex items-start gap-3">
+            <input
+              type="checkbox"
+              checked={draft.active}
+              onChange={(event) =>
+                setDraft((current) => ({ ...current, active: event.target.checked }))
+              }
+              className="mt-1 size-4 accent-primary"
+            />
+            <span className="text-sm font-semibold text-foreground">
+              {t("panel.coupons.active")}
+            </span>
+          </label>
+          <section className="space-y-3 rounded-xl border border-border bg-muted/30 p-3">
+            <label className="flex items-start gap-3">
+              <input
+                type="checkbox"
+                checked={draft.hidden}
+                onChange={(event) =>
+                  setDraft((current) => ({ ...current, hidden: event.target.checked }))
+                }
+                className="mt-1 size-4 accent-primary"
+              />
+              <span>
+                <span className="block text-sm font-semibold text-foreground">
+                  {t("panel.coupons.privateCoupon")}
+                </span>
+                <span className="mt-1 block text-xs text-muted-foreground">
+                  {t("panel.coupons.privateHint")}
+                </span>
+              </span>
+            </label>
+            {draft.hidden && (
+              <div className="space-y-3 border-t border-border pt-3">
+                <p className="text-xs font-semibold text-foreground">
+                  {t("panel.coupons.allowedPhones", {
+                    count: draft.phoneNumbers.length,
+                  })}
+                </p>
+                <label className="block">
+                  <span className="mb-1 block text-xs text-muted-foreground">
+                    {t("panel.coupons.searchCustomers")}
+                  </span>
+                  <input
+                    value={customerSearch}
+                    onChange={(event) => setCustomerSearch(event.target.value)}
+                    className="input-base"
+                    placeholder={t("panel.coupons.searchCustomers")}
+                  />
+                </label>
+                {customerOrdersQuery.isLoading ? (
+                  <Loader2 className="size-4 animate-spin text-primary" />
+                ) : customerCandidates.length ? (
+                  <div className="max-h-48 space-y-2 overflow-y-auto rounded-lg border border-border p-2">
+                    {customerCandidates.map((customer) => (
+                      <label
+                        key={customer.phoneNormalized}
+                        className="flex items-center gap-2 text-xs"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={draft.phoneNumbers.includes(customer.phoneNormalized)}
+                          onChange={() => toggleRecipient(customer.phoneNormalized)}
+                          className="size-4 accent-primary"
+                        />
+                        <span className="min-w-0 flex-1 truncate">
+                          {customer.name || customer.phone}
+                        </span>
+                        <span className="text-muted-foreground">{customer.phone}</span>
+                      </label>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-muted-foreground">
+                    {t("panel.coupons.noKnownCustomers")}
+                  </p>
+                )}
+                <div className="flex gap-2">
+                  <input
+                    value={manualPhone}
+                    onChange={(event) => setManualPhone(event.target.value)}
+                    inputMode="tel"
+                    autoComplete="tel"
+                    placeholder={t("panel.coupons.manualPhone")}
+                    aria-label={t("panel.coupons.manualPhone")}
+                    className="input-base min-w-0 flex-1"
+                  />
+                  <button
+                    type="button"
+                    onClick={addManualPhone}
+                    className="rounded-xl border border-border px-3 text-sm font-semibold text-foreground"
+                  >
+                    {t("panel.coupons.addPhone")}
+                  </button>
+                </div>
+                {draft.phoneNumbers.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {draft.phoneNumbers.map((phone) => (
+                      <button
+                        key={phone}
+                        type="button"
+                        onClick={() => toggleRecipient(phone)}
+                        className="rounded-full bg-primary/10 px-2 py-1 text-[10px] font-semibold text-primary"
+                        title={t("panel.coupons.remove")}
+                      >
+                        {phone} ×
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
+          <div className="flex gap-2">
+            <button
+              type="submit"
+              disabled={saving}
+              className="flex-1 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+            >
+              {saving ? t("common.saving") : t("panel.coupons.save")}
+            </button>
+            <button
+              type="button"
+              onClick={resetForm}
+              className="rounded-xl border border-border px-4 py-3 text-sm font-semibold text-foreground"
+            >
+              {t("panel.coupons.cancel")}
+            </button>
+          </div>
+        </form>
+      )}
+
+      <section className="mt-6 space-y-3">
+        {(couponsQuery.data ?? []).length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+            {t("panel.coupons.empty")}
+          </p>
+        ) : (
+          couponsQuery.data!.map((coupon) => (
+            <article key={coupon.id} className="rounded-2xl border border-border bg-card p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="truncate font-semibold text-foreground">
+                    {productById.get(coupon.product_id)?.name ?? t("panel.coupons.product")}
+                  </p>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <code className="rounded-lg bg-primary/10 px-2 py-1 font-mono text-sm font-bold text-primary">
+                      {coupon.code}
+                    </code>
+                    <span className="rounded-full bg-rose-100 px-2 py-1 text-xs font-bold text-rose-700 dark:bg-rose-900/40 dark:text-rose-300">
+                      {coupon.discount_percent}% {t("panel.coupons.off")}
+                    </span>
+                    <span className="rounded-full border border-border px-2 py-1 text-[10px] font-semibold text-muted-foreground">
+                      {t(
+                        coupon.hidden ? "panel.coupons.privateBadge" : "panel.coupons.publicBadge",
+                      )}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    {t(coupon.active ? "panel.coupons.active" : "panel.coupons.paused")}
+                    {coupon.hidden
+                      ? ` · ${t("panel.coupons.selectedRecipients", {
+                          count: (couponCustomersQuery.data ?? []).filter(
+                            (customer) => customer.coupon_id === coupon.id,
+                          ).length,
+                        })}`
+                      : ""}
+                  </p>
+                </div>
+                <div className="flex shrink-0 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openEditForm(coupon)}
+                    className="rounded-lg border border-border p-2 text-muted-foreground hover:text-primary"
+                    aria-label={t("panel.coupons.edit")}
+                  >
+                    <Pencil className="size-4" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busyCouponId === coupon.id}
+                    onClick={() => void deleteMultiCoupon(coupon)}
+                    className="rounded-lg border border-destructive/25 p-2 text-destructive disabled:opacity-50"
+                    aria-label={t("panel.coupons.remove")}
+                  >
+                    {busyCouponId === coupon.id ? (
+                      <Loader2 className="size-4 animate-spin" />
+                    ) : (
+                      <Trash2 className="size-4" />
+                    )}
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))
+        )}
+      </section>
+    </main>
   );
 }

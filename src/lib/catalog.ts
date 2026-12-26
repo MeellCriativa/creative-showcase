@@ -98,6 +98,7 @@ export type Catalog = {
   /** Configuração do programa nativo de afiliados (adicionada pela migration correspondente). */
   affiliates_enabled?: boolean;
   affiliate_approval_mode?: "manual" | "automatic";
+  product_coupons_enabled?: boolean;
 };
 
 export const DELIVERY_METHODS = [

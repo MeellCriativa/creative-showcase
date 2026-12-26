@@ -208,6 +208,7 @@ function ProdutosPage() {
   const [availabilityFilter, setAvailabilityFilter] = useState<ProductAvailabilityFilter>("all");
   const [sortOrder, setSortOrder] = useState<ProductSortOrder>("position");
   const affiliateSchemaAvailable = !!catalog && Object.hasOwn(catalog, "affiliates_enabled");
+  const couponSchemaAvailable = !!catalog && Object.hasOwn(catalog, "product_coupons_enabled");
 
   const currency = resolveStoreCurrency(catalog?.currency);
   const money = (value: number) => formatMoney(value, currency);
@@ -676,6 +677,7 @@ function ProdutosPage() {
           currency={currency}
           categories={categories ?? []}
           affiliateSchemaAvailable={affiliateSchemaAvailable}
+          couponSchemaAvailable={couponSchemaAvailable}
           inventoryConfigured={!!draft.id && inventoryByProduct.has(draft.id)}
           nextPosition={products?.length ?? 0}
           onSaved={() => {
@@ -984,6 +986,7 @@ function ProductEditor({
   currency,
   categories,
   affiliateSchemaAvailable,
+  couponSchemaAvailable,
   nextPosition,
   inventoryConfigured,
   onSaved,
@@ -996,6 +999,7 @@ function ProductEditor({
   currency: string;
   categories: { id: string; name: string }[];
   affiliateSchemaAvailable: boolean;
+  couponSchemaAvailable: boolean;
   nextPosition: number;
   inventoryConfigured: boolean;
   onSaved: () => void;
@@ -1148,15 +1152,16 @@ function ProductEditor({
       draft.affiliate_commission_percent.replace(",", "."),
     );
     if (
-      (couponCode && !/^[A-Z0-9_-]{3,32}$/.test(couponCode)) ||
-      (couponPercentText &&
-        (!Number.isInteger(couponPercent) ||
-          Number(couponPercent) < 1 ||
-          Number(couponPercent) > 90)) ||
-      (draft.coupon_active && (!couponCode || couponPercent == null)) ||
-      (draft.coupon_active &&
-        couponPriceOptionId !== null &&
-        !savedOptionIds.has(couponPriceOptionId))
+      !couponSchemaAvailable &&
+      ((couponCode && !/^[A-Z0-9_-]{3,32}$/.test(couponCode)) ||
+        (couponPercentText &&
+          (!Number.isInteger(couponPercent) ||
+            Number(couponPercent) < 1 ||
+            Number(couponPercent) > 90)) ||
+        (draft.coupon_active && (!couponCode || couponPercent == null)) ||
+        (draft.coupon_active &&
+          couponPriceOptionId !== null &&
+          !savedOptionIds.has(couponPriceOptionId)))
     ) {
       toast.error(t("products.editor.couponInvalid"));
       return;
@@ -1208,10 +1213,6 @@ function ProductEditor({
         description: draft.description.trim() || null,
         price: Number(draft.price.replace(",", ".")) || 0,
         sale_price: draft.sale_price ? Number(draft.sale_price.replace(",", ".")) : null,
-        coupon_active: draft.coupon_active,
-        coupon_code: couponCode || null,
-        coupon_discount_percent: couponPercent,
-        coupon_price_option_id: draft.coupon_active ? couponPriceOptionId : null,
         price_options: savedPriceOptions,
         category_id: draft.category_id || null,
         images: draft.images,
@@ -1246,6 +1247,14 @@ function ProductEditor({
         width_cm: isPhysical && draft.width_cm ? Number(draft.width_cm.replace(",", ".")) : null,
         height_cm: isPhysical && draft.height_cm ? Number(draft.height_cm.replace(",", ".")) : null,
         ...(checkoutLinksDirty ? { checkout_link_overrides: checkoutLinkOverrides } : {}),
+        ...(!couponSchemaAvailable
+          ? {
+              coupon_active: draft.coupon_active,
+              coupon_code: couponCode || null,
+              coupon_discount_percent: couponPercent,
+              coupon_price_option_id: draft.coupon_active ? couponPriceOptionId : null,
+            }
+          : {}),
         ...(affiliateSchemaAvailable
           ? {
               affiliate_enabled: draft.affiliate_enabled,
@@ -1453,6 +1462,19 @@ function ProductEditor({
             </section>
           )}
 
+          {couponSchemaAvailable ? (
+            <section className="rounded-2xl border border-border bg-muted/40 p-4">
+              <p className="text-sm text-muted-foreground">
+                {t("affiliates.couponManagerHint")}
+              </p>
+              <Link
+                to="/painel/cupons"
+                className="mt-2 inline-flex text-sm font-semibold text-primary underline underline-offset-4"
+              >
+                {t("panel.coupons.shortcut")}
+              </Link>
+            </section>
+          ) : (
           <div className="rounded-2xl border border-rose-200 bg-rose-50/60 p-4 dark:border-rose-900 dark:bg-rose-950/30">
             <label className="flex items-start gap-3">
               <input
@@ -1520,6 +1542,7 @@ function ProductEditor({
               </span>
             </label>
           </div>
+          )}
 
           <div className="rounded-2xl border border-border p-4">
             <p className="text-sm font-semibold text-foreground">

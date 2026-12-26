@@ -11,6 +11,7 @@ import { isValidEmail, normalizeEmail } from "../digital_delivery_pure.ts";
 import {
   priceCart,
   computeTotals,
+  percentageDiscountMinor,
   quoteProductCoupon,
   type CartItemInput,
   type OfficialProduct,
@@ -96,6 +97,7 @@ type CouponQuote =
       discountMinor: number;
       discount: number;
       eligibleItemIndexes: number[];
+      codesByItemIndex: string[];
     }
   | { ok: false; status: number; code: string; error: string };
 
@@ -104,13 +106,20 @@ function normalizeCouponCode(value: unknown): string {
 }
 
 async function couponQuote(
+  catalogId: string,
   rawCode: unknown,
+  rawCustomerPhone: unknown,
   products: OfficialProduct[],
   items: PricedItem[],
+  requestedItems: CartItemInput[],
   currency: string,
 ): Promise<CouponQuote> {
-  const code = normalizeCouponCode(rawCode);
-  if (!code) {
+  const requestedCodesByItemIndex = items.map((_, index) =>
+    normalizeCouponCode(requestedItems[index]?.coupon_code || rawCode),
+  );
+  const codesByItemIndex = items.map(() => "");
+  const requestedCodes = [...new Set(requestedCodesByItemIndex.filter(Boolean))];
+  if (requestedCodes.length === 0) {
     return {
       ok: true,
       id: "",
@@ -119,24 +128,208 @@ async function couponQuote(
       discountMinor: 0,
       discount: 0,
       eligibleItemIndexes: [],
+      codesByItemIndex,
     };
   }
-  const quote = quoteProductCoupon(products, items, code, currency);
-  if (!quote.ok) {
-    return { ok: false, status: 400, code: "invalid_coupon", error: "Cupom inválido ou indisponível." };
+
+  const admin = adminClient();
+  const productIds = [...new Set(items.map((item) => item.product_id))];
+  const { data: couponRows, error: couponError } = await admin
+    .from("product_coupons")
+    .select("id,product_id,code,discount_percent,price_option_id,hidden,active")
+    .eq("catalog_id", catalogId)
+    .in("code", requestedCodes)
+    .in("product_id", productIds);
+
+  if (
+    couponError &&
+    (couponError.code === "42P01" ||
+      couponError.code === "PGRST205" ||
+      /product_coupons/i.test(couponError.message ?? ""))
+  ) {
+    // Before the additive migration is applied, preserve the existing single
+    // product coupon path instead of silently dropping that discount.
+    if (requestedCodes.length !== 1) {
+      return {
+        ok: false,
+        status: 400,
+        code: "invalid_coupon",
+        error: "Cupom inválido ou indisponível.",
+      };
+    }
+    const legacy = quoteProductCoupon(products, items, requestedCodes[0]!, currency);
+    if (!legacy.ok) {
+      return {
+        ok: false,
+        status: 400,
+        code: "invalid_coupon",
+        error: "Cupom inválido ou indisponível.",
+      };
+    }
+    const legacyCodes = items.map((_, index) =>
+      legacy.eligibleItemIndexes.includes(index) ? requestedCodes[0]! : "",
+    );
+    return {
+      ok: true,
+      id: "",
+      code: requestedCodes[0]!,
+      percent: legacy.percent,
+      discountMinor: legacy.discountMinor,
+      discount: fromMinorUnits(legacy.discountMinor, currency),
+      eligibleItemIndexes: legacy.eligibleItemIndexes,
+      codesByItemIndex: legacyCodes,
+    };
   }
-  const discountMinor = quote.discountMinor;
+
+  if (couponError) {
+    return {
+      ok: false,
+      status: 503,
+      code: "coupon_unavailable",
+      error: "Não foi possível verificar o cupom agora.",
+    };
+  }
+
+  const hiddenCouponIds = (couponRows ?? [])
+    .filter((coupon) => coupon.hidden && coupon.active)
+    .map((coupon) => coupon.id);
+  const allowedHiddenIds = new Set<string>();
+  const normalizedPhone = normalizeCouponPhone(String(rawCustomerPhone ?? ""));
+  if (hiddenCouponIds.length > 0 && normalizedPhone) {
+    const { data: allowedRows, error: allowlistError } = await admin
+      .from("product_coupon_customers")
+      .select("coupon_id")
+      .eq("catalog_id", catalogId)
+      .eq("phone_normalized", normalizedPhone)
+      .in("coupon_id", hiddenCouponIds);
+    if (allowlistError) {
+      return {
+        ok: false,
+        status: 503,
+        code: "coupon_unavailable",
+        error: "Não foi possível verificar o cupom agora.",
+      };
+    }
+    for (const row of allowedRows ?? []) allowedHiddenIds.add(row.coupon_id);
+  }
+
+  const productsById = new Map(products.map((product) => [product.id, product]));
+  const rowsByProductAndCode = new Map(
+    (couponRows ?? []).map((row) => [`${row.product_id}:${normalizeCouponCode(row.code)}`, row]),
+  );
+  const discountByIndex = new Map<number, number>();
+  const eligibleItemIndexes: number[] = [];
+  const appliedCodes: string[] = [];
+
+  for (const [index, item] of items.entries()) {
+    const code = requestedCodesByItemIndex[index];
+    if (!code) continue;
+    const row = rowsByProductAndCode.get(`${item.product_id}:${code}`);
+    const product = productsById.get(item.product_id);
+    const explicitItemCode = normalizeCouponCode(requestedItems[index]?.coupon_code);
+    let percent: number | null = null;
+
+    if (row) {
+      if (!row.active) {
+        if (explicitItemCode) {
+          return {
+            ok: false,
+            status: 400,
+            code: "invalid_coupon",
+            error: "Cupom inválido ou indisponível.",
+          };
+        }
+        continue;
+      }
+      if (row.price_option_id && row.price_option_id !== item.price_option_id) {
+        continue;
+      }
+      if (row.hidden && !allowedHiddenIds.has(row.id)) {
+        if (explicitItemCode) {
+          return {
+            ok: false,
+            status: 400,
+            code: "invalid_coupon",
+            error: "Cupom inválido ou indisponível.",
+          };
+        }
+        continue;
+      }
+      percent = Number(row.discount_percent);
+    } else if (
+      product?.coupon_active &&
+      normalizeCouponCode(product.coupon_code) === code &&
+      (!product.coupon_price_option_id ||
+        product.coupon_price_option_id === item.price_option_id)
+    ) {
+      // Compatibility for an older product coupon that was not backfilled.
+      percent = Number(product.coupon_discount_percent);
+    } else if (!explicitItemCode) {
+      // A legacy/global code may belong to only one product in the cart.
+      continue;
+    }
+
+    if (!Number.isInteger(percent) || percent! < 1 || percent! > 90) {
+      return {
+        ok: false,
+        status: 400,
+        code: "invalid_coupon",
+        error: "Cupom inválido ou indisponível.",
+      };
+    }
+
+    const lineMinor = toMinorUnits(item.line_total, currency);
+    const lineDiscount = percentageDiscountMinor(lineMinor, percent!);
+    if (lineDiscount <= 0) {
+      return {
+        ok: false,
+        status: 400,
+        code: "invalid_coupon",
+        error: "Cupom inválido ou indisponível.",
+      };
+    }
+    discountByIndex.set(index, lineDiscount);
+    eligibleItemIndexes.push(index);
+    codesByItemIndex[index] = code;
+    appliedCodes.push(code);
+  }
+
+  if (eligibleItemIndexes.length === 0) {
+    return {
+      ok: false,
+      status: 400,
+      code: "invalid_coupon",
+      error: "Cupom inválido ou indisponível.",
+    };
+  }
+
+  const discountMinor = [...discountByIndex.values()].reduce((sum, value) => sum + value, 0);
+  const appliedPercentages = eligibleItemIndexes.map((index) => {
+    const code = codesByItemIndex[index];
+    const row = rowsByProductAndCode.get(`${items[index]!.product_id}:${code}`);
+    return row
+      ? Number(row.discount_percent)
+      : Number(productsById.get(items[index]!.product_id)?.coupon_discount_percent ?? 0);
+  });
+  const percentages = [...new Set(appliedPercentages)];
+
   return {
     ok: true,
-    // `coupon_id` is retained for old order schemas; product coupons have no
-    // catalog-wide row to reference.
     id: "",
-    code: quote.code,
-    percent: quote.percent,
+    code: [...new Set(appliedCodes)].join(", "),
+    percent: percentages.length === 1 ? percentages[0]! : null,
     discountMinor,
     discount: fromMinorUnits(discountMinor, currency),
-    eligibleItemIndexes: quote.eligibleItemIndexes,
+    eligibleItemIndexes,
+    codesByItemIndex,
   };
+}
+
+function normalizeCouponPhone(value: string): string {
+  const phone = digits(value);
+  return phone.startsWith("55") && (phone.length === 12 || phone.length === 13)
+    ? phone.slice(2)
+    : phone;
 }
 
 /** Prévia pública do cupom: produtos e preços são sempre lidos do banco. */
@@ -144,6 +337,7 @@ export async function previewCoupon(input: {
   catalogId: string;
   items: CartItemInput[];
   couponCode: string;
+  customerPhone?: string | null;
 }) {
   const admin = adminClient();
   const { data: catalog } = await admin
@@ -174,9 +368,12 @@ export async function previewCoupon(input: {
     return { ok: false as const, status: 400, code: priced.code, error: priced.error };
   }
   const quote = await couponQuote(
+    input.catalogId,
     input.couponCode,
+    input.customerPhone,
     (products ?? []) as OfficialProduct[],
     priced.items,
+    input.items,
     currency,
   );
   if (!quote.ok) return quote;
@@ -322,9 +519,12 @@ export async function createSecureOrder(input: SecureOrderInput): Promise<Secure
   }
 
   const coupon = await couponQuote(
+    catalog.id,
     input.couponCode,
+    customerPhone,
     (productsData ?? []) as OfficialProduct[],
     priced.items,
+    input.items ?? [],
     currency,
   );
   if (!coupon.ok) return coupon;
@@ -475,6 +675,7 @@ export async function createSecureOrder(input: SecureOrderInput): Promise<Secure
     items: priced.items.map((item, index) => ({
       ...item,
       coupon_eligible: coupon.eligibleItemIndexes.includes(index),
+      coupon_code: coupon.codesByItemIndex[index] || null,
       ...secureStoreAffiliateAttribution(input.items?.[index]),
     })),
     note: cleanText(input.note, MAX_NOTE),

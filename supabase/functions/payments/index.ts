@@ -328,6 +328,7 @@ async function validateCouponAction(ctx: PublicCtx): Promise<Response> {
   const result = await previewCoupon({
     catalogId: readCatalogId(ctx),
     couponCode: String(ctx.body.coupon_code ?? ""),
+    customerPhone: ctx.body.customer_phone == null ? null : String(ctx.body.customer_phone),
     items: Array.isArray(ctx.body.items) ? (ctx.body.items as never) : [],
   });
   if (!result.ok) {

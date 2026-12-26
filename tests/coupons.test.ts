@@ -232,7 +232,10 @@ test("a product coupon restricted to one plan discounts only the matching price 
 
 test("server validates product coupon fields against official product rows at preview and order creation", () => {
   assert.match(orderHandler, /async function couponQuote\(/);
-  assert.match(orderHandler, /quoteProductCoupon\(products, items, code, currency\)/);
+  assert.match(orderHandler, /quoteProductCoupon\(products, items, requestedCodes\[0\]!, currency\)/);
+  assert.match(orderHandler, /from\("product_coupons"\)/);
+  assert.match(orderHandler, /from\("product_coupon_customers"\)/);
+  assert.match(orderHandler, /normalizeCouponPhone\(String\(rawCustomerPhone/);
   assert.match(
     orderHandler,
     /coupon_active, coupon_code, coupon_discount_percent, coupon_price_option_id/,
@@ -245,7 +248,7 @@ test("server validates product coupon fields against official product rows at pr
   );
   assert.match(
     orderHandler,
-    /couponQuote\(\s*input\.couponCode,\s*\(products \?\? \[\]\) as OfficialProduct\[\],\s*priced\.items,\s*currency/s,
+    /couponQuote\(\s*input\.catalogId,\s*input\.couponCode,\s*input\.customerPhone,\s*\(products \?\? \[\]\) as OfficialProduct\[\],\s*priced\.items,\s*input\.items,\s*currency/s,
   );
   assert.match(orderHandler, /discountMinor: coupon\.discountMinor/);
   assert.match(orderHandler, /coupon_code: coupon\.code \|\| null/);
@@ -276,6 +279,8 @@ test("coupon management is available directly from the coupons page", () => {
   );
   assert.match(couponRoute, /update\(\{\s*coupon_active: draft\.active,[\s\S]*coupon_code: code/);
   assert.match(couponRoute, /productHasCoupon/);
+  assert.match(couponRoute, /product_coupons/);
+  assert.match(couponRoute, /save_product_coupon/);
   assert.match(panelHome, /to="\/painel\/cupons"/);
   assert.match(panelHome, /panel\.coupons\.shortcut/);
 });
@@ -283,7 +288,7 @@ test("coupon management is available directly from the coupons page", () => {
 test("checkout never falls back to an unvalidated coupon or creates a direct order with it", () => {
   assert.match(
     checkout,
-    /if \(couponCode\) \{\s*toast\.error\(t\("catalog\.cart\.couponBackendRequired"\)\);\s*return false;\s*\}\s*\n\s*\/\*\*/,
+    /if \(couponCodeSummary\) \{\s*toast\.error\(t\("catalog\.cart\.couponBackendRequired"\)\);\s*return false;\s*\}\s*\n\s*\/\*\*/,
   );
   assert.match(
     checkout,

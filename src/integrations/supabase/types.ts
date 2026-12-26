@@ -237,6 +237,7 @@ export type Database = {
           accent_color: string
           affiliate_approval_mode: string
           affiliates_enabled: boolean
+          product_coupons_enabled: boolean
           background_color: string | null
           banner_autoplay: boolean
           banner_enabled: boolean
@@ -290,6 +291,7 @@ export type Database = {
           accent_color?: string
           affiliate_approval_mode?: string
           affiliates_enabled?: boolean
+          product_coupons_enabled?: boolean
           background_color?: string | null
           banner_autoplay?: boolean
           banner_enabled?: boolean
@@ -343,6 +345,7 @@ export type Database = {
           accent_color?: string
           affiliate_approval_mode?: string
           affiliates_enabled?: boolean
+          product_coupons_enabled?: boolean
           background_color?: string | null
           banner_autoplay?: boolean
           banner_enabled?: boolean
@@ -2036,6 +2039,66 @@ export type Database = {
         }
         Relationships: []
       }
+      product_coupons: {
+        Row: {
+          active: boolean
+          catalog_id: string
+          code: string
+          created_at: string
+          discount_percent: number
+          hidden: boolean
+          id: string
+          price_option_id: string | null
+          product_id: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          catalog_id: string
+          code: string
+          created_at?: string
+          discount_percent: number
+          hidden?: boolean
+          id?: string
+          price_option_id?: string | null
+          product_id: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          catalog_id?: string
+          code?: string
+          created_at?: string
+          discount_percent?: number
+          hidden?: boolean
+          id?: string
+          price_option_id?: string | null
+          product_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      product_coupon_customers: {
+        Row: {
+          catalog_id: string
+          coupon_id: string
+          created_at: string
+          phone_normalized: string
+        }
+        Insert: {
+          catalog_id: string
+          coupon_id: string
+          created_at?: string
+          phone_normalized: string
+        }
+        Update: {
+          catalog_id?: string
+          coupon_id?: string
+          created_at?: string
+          phone_normalized?: string
+        }
+        Relationships: []
+      }
       catalog_affiliates: {
         Row: {
           affiliate_user_id: string
@@ -2476,6 +2539,24 @@ export type Database = {
           store_slug: string
           variations: Json
         }[]
+      }
+      save_product_coupon: {
+        Args: {
+          p_catalog_id: string
+          p_product_id: string
+          p_code: string
+          p_discount_percent: number
+          p_coupon_id?: string | null
+          p_price_option_id?: string | null
+          p_active?: boolean
+          p_hidden?: boolean
+          p_customer_phones?: string[]
+        }
+        Returns: string
+      }
+      delete_product_coupon: {
+        Args: { p_coupon_id: string }
+        Returns: boolean
       }
       request_catalog_affiliation: {
         Args: { p_catalog_id: string }

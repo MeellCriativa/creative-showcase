@@ -157,6 +157,7 @@ export type CreateOrderItem = {
   variation?: string | null;
   /** Opção de preço validada contra o catálogo oficial pelo servidor. */
   price_option_id?: string | null;
+  coupon_code?: string | null;
 };
 
 export type CreateOrderResult = {
@@ -212,6 +213,7 @@ export function createSecureOrder(input: {
 export function validateCoupon(input: {
   catalogId: string;
   couponCode: string;
+  customerPhone?: string | null;
   items: CreateOrderItem[];
 }) {
   return call<{
@@ -224,6 +226,7 @@ export function validateCoupon(input: {
     body: {
       catalog_id: input.catalogId,
       coupon_code: input.couponCode,
+      customer_phone: input.customerPhone ?? null,
       items: input.items,
     },
   });

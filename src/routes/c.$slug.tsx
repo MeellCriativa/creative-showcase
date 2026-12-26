@@ -1216,10 +1216,11 @@ function PublicCatalog() {
         quote?: ShippingQuote | null;
         shippingCost: number;
       },
-      couponCode: string | null,
+      couponCodes: Record<string, string>,
       payment: { provider: PaymentProviderKey | "pix_manual" } | null,
     ): Promise<boolean | PixOrderResult> => {
       if (!catalog) return false;
+      const couponCodeSummary = [...new Set(Object.values(couponCodes).filter(Boolean))].join(", ");
       let orderAffiliateAttribution = affiliateAttribution;
       if (typeof window !== "undefined") {
         try {
@@ -1440,6 +1441,7 @@ function PublicCatalog() {
             quantity: i.quantity,
             variation: i.variation ?? null,
             price_option_id: i.priceOptionId ?? null,
+            coupon_code: couponCodes[i.productId] ?? null,
             affiliate_link_code: i.affiliate_link_code ?? null,
             affiliate_link_clicked_at: i.affiliate_link_clicked_at ?? null,
           })),
@@ -1458,7 +1460,7 @@ function PublicCatalog() {
             : null,
           affiliateRef: orderAffiliateAttribution?.ref ?? null,
           affiliateClickId: orderAffiliateAttribution?.clickId ?? null,
-          couponCode,
+          couponCode: null,
         });
         if (!pixOrder.success || !pixOrder.order_id) {
           toast.error(String(pixOrder.error || t("catalog.pix.invalid")), { duration: 9000 });
@@ -1479,6 +1481,7 @@ function PublicCatalog() {
           quantity: i.quantity,
           variation: i.variation ?? null,
           price_option_id: i.priceOptionId ?? null,
+          coupon_code: couponCodes[i.productId] ?? null,
           affiliate_link_code: i.affiliate_link_code ?? null,
           affiliate_link_clicked_at: i.affiliate_link_clicked_at ?? null,
         })),
@@ -1497,7 +1500,7 @@ function PublicCatalog() {
           : null,
         affiliateRef: orderAffiliateAttribution?.ref ?? null,
         affiliateClickId: orderAffiliateAttribution?.clickId ?? null,
-        couponCode,
+        couponCode: null,
       });
 
       if (!created.success || !created.order_id) {
@@ -1505,7 +1508,7 @@ function PublicCatalog() {
 
         // Sem confirmação server-side não aplicamos nem encaminhamos um
         // desconto por WhatsApp: o pedido precisa ser recriado após validar.
-        if (couponCode) {
+        if (couponCodeSummary) {
           toast.error(t("catalog.cart.couponBackendRequired"));
           return false;
         }
@@ -3105,7 +3108,7 @@ function CartSheet({
       quote?: ShippingQuote | null;
       shippingCost: number;
     },
-    couponCode: string | null,
+    couponCodes: Record<string, string>,
     payment: { provider: PaymentProviderKey | "pix_manual" } | null,
   ) => Promise<boolean | PixOrderResult>;
   onPixReminder: (reminder: PixReminder | null) => void;
@@ -3116,13 +3119,13 @@ function CartSheet({
   const [customerEmail, setCustomerEmail] = useState("");
   const [confirmEmail, setConfirmEmail] = useState("");
   const [observation, setObservation] = useState("");
-  const [couponDraft, setCouponDraft] = useState("");
+  const [couponDrafts, setCouponDrafts] = useState<Record<string, string>>({});
   const [couponLoading, setCouponLoading] = useState(false);
-  const [appliedCoupon, setAppliedCoupon] = useState<{
+  const [appliedCoupons, setAppliedCoupons] = useState<Record<string, {
     code: string;
     amount: number;
     signature: string;
-  } | null>(null);
+  }>>({});
   const [deliveryMethod, setDeliveryMethod] = useState<string>("");
   const [cep, setCep] = useState("");
   const [quotes, setQuotes] = useState<ShippingQuote[]>([]);
@@ -3163,20 +3166,37 @@ function CartSheet({
   const [addressFromCep, setAddressFromCep] = useState(false);
 
   const subtotal = total;
-  const checkoutCartSignature = items
-    .map(
-      (item) =>
-        `${item.productId}:${item.quantity}:${item.priceOptionId ?? ""}:${item.variation ?? ""}`,
-    )
-    .join("|");
-  const currentCoupon =
-    appliedCoupon?.signature === checkoutCartSignature ? appliedCoupon : null;
+  const couponProducts = [
+    ...new Map(
+      items.map((item) => [item.productId, { productId: item.productId, name: item.name }]),
+    ).values(),
+  ];
+  const couponSignatureForProduct = (productId: string) =>
+    `${items
+      .filter((item) => item.productId === productId)
+      .map(
+        (item) =>
+          `${item.key}:${item.quantity}:${item.priceOptionId ?? ""}:${item.variation ?? ""}`,
+      )
+      .join("|")}:${customerPhone.replace(/\D/g, "")}`;
+  const currentCoupons = couponProducts
+    .map((product) => {
+      const applied = appliedCoupons[product.productId];
+      return applied?.signature === couponSignatureForProduct(product.productId)
+        ? { productId: product.productId, ...applied }
+        : null;
+    })
+    .filter((coupon): coupon is NonNullable<typeof coupon> => coupon !== null);
+  const couponCodes = Object.fromEntries(
+    currentCoupons.map((coupon) => [coupon.productId, coupon.code]),
+  );
+  const couponDiscountTotal = currentCoupons.reduce((sum, coupon) => sum + coupon.amount, 0);
   const selected = quotes.find((q) => q.serviceId === selectedQuote) ?? null;
   const shippingCost = deliveryMethod === "melhor_envio" ? (selected?.price ?? 0) : 0;
   const grandTotal = fromMinorUnits(
     toMinorUnits(subtotal, currency) +
       toMinorUnits(shippingCost, currency) -
-      toMinorUnits(currentCoupon?.amount ?? 0, currency),
+      toMinorUnits(couponDiscountTotal, currency),
     currency,
   );
   const hasMelhorEnvio = deliveryMethods.includes("melhor_envio");
@@ -3445,15 +3465,17 @@ function CartSheet({
     quoteSignatureRef.current = "";
   }
 
-  async function applyCoupon() {
-    const code = couponDraft.trim().toUpperCase();
-    if (!code || couponLoading || items.length === 0) return;
+  async function applyCoupon(productId: string) {
+    const code = String(couponDrafts[productId] ?? "").trim().toUpperCase();
+    const productItems = items.filter((item) => item.productId === productId);
+    if (!code || couponLoading || productItems.length === 0) return;
     setCouponLoading(true);
     try {
       const result = await validateCoupon({
         catalogId,
         couponCode: code,
-        items: items.map((item) => ({
+        customerPhone,
+        items: productItems.map((item) => ({
           product_id: item.productId,
           quantity: item.quantity,
           variation: item.variation ?? null,
@@ -3461,18 +3483,32 @@ function CartSheet({
         })),
       });
       if (!result.success) {
-        setAppliedCoupon(null);
+        setAppliedCoupons((current) => {
+          const next = { ...current };
+          delete next[productId];
+          return next;
+        });
         toast.error(result.error || t("catalog.cart.couponInvalid"));
         return;
       }
-      setAppliedCoupon({
-        code: String(result.coupon_code),
-        amount: Number(result.discount_amount),
-        signature: checkoutCartSignature,
-      });
-      setCouponDraft(String(result.coupon_code));
+      setAppliedCoupons((current) => ({
+        ...current,
+        [productId]: {
+          code: String(result.coupon_code),
+          amount: Number(result.discount_amount),
+          signature: couponSignatureForProduct(productId),
+        },
+      }));
+      setCouponDrafts((current) => ({
+        ...current,
+        [productId]: String(result.coupon_code),
+      }));
     } catch {
-      setAppliedCoupon(null);
+      setAppliedCoupons((current) => {
+        const next = { ...current };
+        delete next[productId];
+        return next;
+      });
       toast.error(t("catalog.cart.couponInvalid"));
     } finally {
       setCouponLoading(false);
@@ -3495,7 +3531,7 @@ function CartSheet({
         customerEmail,
         observation,
         shipping,
-        currentCoupon?.code ?? null,
+        couponCodes,
         effectiveProvider ? { provider: effectiveProvider } : null,
       );
       if (result && typeof result === "object" && result.pix) {
@@ -3860,52 +3896,80 @@ function CartSheet({
 
           {items.length > 0 && (
             <div className="space-y-3 rounded-2xl border border-border p-4">
-              <div className="space-y-2 rounded-xl border border-[var(--shop-primary)]/25 bg-[var(--shop-accent)]/30 p-3">
-                <label
-                  htmlFor="checkout-coupon-code"
-                  className="block text-sm font-semibold text-foreground"
-                >
+              <div>
+                <p className="text-sm font-semibold text-foreground">
                   {t("catalog.cart.couponLabel")}
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    id="checkout-coupon-code"
-                    value={couponDraft}
-                    onChange={(event) => {
-                      setCouponDraft(event.target.value.toUpperCase());
-                      setAppliedCoupon(null);
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter") {
-                        event.preventDefault();
-                        void applyCoupon();
-                      }
-                    }}
-                    autoComplete="off"
-                    maxLength={32}
-                    placeholder={t("catalog.cart.couponPlaceholder")}
-                    className="min-w-0 flex-1 rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground outline-none focus:border-[var(--shop-primary)]"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => void applyCoupon()}
-                    disabled={couponLoading || !couponDraft.trim()}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
-                    style={{ background: primary }}
-                  >
-                    {couponLoading && <Loader2 className="size-4 animate-spin" />}
-                    {t("catalog.cart.couponApply")}
-                  </button>
-                </div>
-                {currentCoupon && (
-                  <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                    {t("catalog.cart.couponApplied", {
-                      code: currentCoupon.code,
-                      amount: money(currentCoupon.amount),
-                    })}
-                  </p>
-                )}
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {t("catalog.cart.couponOnePerProductHint")}
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {t("catalog.cart.couponPhoneRequired")}
+                </p>
               </div>
+              {couponProducts.map((product) => {
+                const applied = currentCoupons.find((coupon) => coupon.productId === product.productId);
+                const draft = couponDrafts[product.productId] ?? "";
+                return (
+                  <div
+                    key={product.productId}
+                    className="space-y-2 rounded-xl border border-[var(--shop-primary)]/25 bg-[var(--shop-accent)]/30 p-3"
+                  >
+                    <label
+                      htmlFor={`checkout-coupon-${product.productId}`}
+                      className="block text-sm font-semibold text-foreground"
+                    >
+                      {t("catalog.cart.couponForProduct", { product: product.name })}
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        id={`checkout-coupon-${product.productId}`}
+                        value={draft}
+                        onChange={(event) => {
+                          const value = event.target.value.toUpperCase();
+                          setCouponDrafts((current) => ({
+                            ...current,
+                            [product.productId]: value,
+                          }));
+                          setAppliedCoupons((current) => {
+                            const next = { ...current };
+                            delete next[product.productId];
+                            return next;
+                          });
+                        }}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter") {
+                            event.preventDefault();
+                            void applyCoupon(product.productId);
+                          }
+                        }}
+                        autoComplete="off"
+                        maxLength={32}
+                        placeholder={t("catalog.cart.couponPlaceholder")}
+                        className="min-w-0 flex-1 rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground outline-none focus:border-[var(--shop-primary)]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => void applyCoupon(product.productId)}
+                        disabled={couponLoading || !draft.trim()}
+                        className="inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                        style={{ background: primary }}
+                      >
+                        {couponLoading && <Loader2 className="size-4 animate-spin" />}
+                        {t("catalog.cart.couponApply")}
+                      </button>
+                    </div>
+                    {applied && (
+                      <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                        {t("catalog.cart.couponApplied", {
+                          code: applied.code,
+                          amount: money(applied.amount),
+                        })}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
               {availableDeliveryMethods.length > 1 && (
                 <div>
                   <label className="mb-2 block text-sm font-semibold text-foreground">
@@ -4299,12 +4363,17 @@ function CartSheet({
             <span>{t("common.subtotal")}</span>
             <span>{money(subtotal)}</span>
           </div>
-          {currentCoupon && (
-            <div className="flex items-center justify-between text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-              <span>{t("catalog.cart.couponDiscount", { code: currentCoupon.code })}</span>
-              <span>−{money(currentCoupon.amount)}</span>
+          {currentCoupons.map((coupon) => (
+            <div
+              key={coupon.productId}
+              className="flex items-center justify-between gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400"
+            >
+              <span className="truncate">
+                {t("catalog.cart.couponDiscount", { code: coupon.code })}
+              </span>
+              <span className="shrink-0">−{money(coupon.amount)}</span>
             </div>
-          )}
+          ))}
           {deliveryMethod === "melhor_envio" && (
             <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>
