@@ -1,7 +1,22 @@
 import { useEffect } from "react";
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
-import { BarChart3, ClipboardList, CreditCard, Handshake, LayoutGrid, Loader2, MessageCircle, Package, Palette, Store, Truck } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import {
+  BarChart3,
+  ClipboardList,
+  CreditCard,
+  Handshake,
+  LayoutGrid,
+  Loader2,
+  MessageCircle,
+  Package,
+  Palette,
+  Store,
+  Truck,
+} from "lucide-react";
 
+import { supabase } from "@/integrations/supabase/client";
+import { useMyCatalog } from "@/hooks/useCatalog";
 import { useAuth } from "@/hooks/useAuth";
 import { useOrderNotifications } from "@/hooks/useOrderNotifications";
 import { LanguageSelector, useI18n } from "@/i18n";
@@ -11,7 +26,10 @@ export const Route = createFileRoute("/painel")({
   head: () => ({
     meta: [
       { title: "Painel da loja — Vitrine Criativa" },
-      { name: "description", content: "Gerencie seu catálogo, produtos, pedidos e personalização." },
+      {
+        name: "description",
+        content: "Gerencie seu catálogo, produtos, pedidos e personalização.",
+      },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -38,17 +56,54 @@ const tabs = [
 ] as const;
 
 function PainelLayout() {
-  const { session, loading } = useAuth();
+  const { session, user, loading } = useAuth();
   const { t } = useI18n();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { unreadCount } = useOrderNotifications();
+  const ownedCatalogQuery = useMyCatalog(user?.id);
+  const googleAccount =
+    user?.app_metadata?.["provider"] === "google" ||
+    (Array.isArray(user?.app_metadata?.["providers"]) &&
+      (user.app_metadata["providers"] as string[]).includes("google"));
+  const affiliateProfileQuery = useQuery({
+    queryKey: ["affiliate-account-mode", user?.id],
+    enabled:
+      !!user?.id &&
+      !ownedCatalogQuery.isLoading &&
+      !ownedCatalogQuery.isError &&
+      !ownedCatalogQuery.data &&
+      !googleAccount,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("affiliate_profiles")
+        .select("user_id")
+        .eq("user_id", user!.id)
+        .maybeSingle();
+      if (error) throw error;
+      return !!data;
+    },
+  });
+  const affiliateOnly =
+    !!session &&
+    !ownedCatalogQuery.isLoading &&
+    !ownedCatalogQuery.isError &&
+    !ownedCatalogQuery.data &&
+    (googleAccount || affiliateProfileQuery.data === true);
+  const checkingAccountType =
+    !!session &&
+    (ownedCatalogQuery.isLoading ||
+      (!ownedCatalogQuery.data && !googleAccount && affiliateProfileQuery.isLoading));
 
   useEffect(() => {
     if (!loading && !session) navigate({ to: "/auth" });
   }, [loading, session, navigate]);
 
-  if (loading || !session) {
+  useEffect(() => {
+    if (affiliateOnly) navigate({ to: "/afiliados" });
+  }, [affiliateOnly, navigate]);
+
+  if (loading || !session || checkingAccountType || affiliateOnly) {
     return (
       <div className="app-shell grid place-items-center">
         <Loader2 className="size-6 animate-spin text-primary" aria-label={t("common.loading")} />

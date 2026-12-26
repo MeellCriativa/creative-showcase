@@ -38,6 +38,13 @@ test("Atalho de Afiliados fica disponível no início do painel", () => {
   assert.match(source, /panel\.dashboard\.affiliatesText/);
 });
 
+test("contas afiliadas sem loja voltam para a área de afiliados, sem fluxo de criar vitrine", () => {
+  const source = read("src/routes/painel.tsx");
+  assert.match(source, /googleAccount/);
+  assert.match(source, /affiliate_profiles/);
+  assert.match(source, /!ownedCatalogQuery\.data/);
+  assert.match(source, /navigate\(\{ to: "\/afiliados" \}\)/);
+});
 test("Recursos permanentes do painel continuam presentes", () => {
   const source = read("src/routes/painel.index.tsx");
   assert.match(source, /panel\.dashboard\.editStoreLink/);
