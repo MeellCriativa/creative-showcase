@@ -6,11 +6,13 @@ import {
   Clipboard,
   ExternalLink,
   Handshake,
+  Info,
   Loader2,
   LogIn,
   Search,
   Store,
   Wallet,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -44,9 +46,11 @@ type AffiliateProduct = {
   catalog_id: string;
   store_slug: string;
   store_name: string;
+  affiliate_approval_mode: "manual" | "automatic";
   currency: string;
   product_id: string;
   product_created_at: string;
+  product_type: string | null;
   category_id: string | null;
   category_name: string | null;
   product_name: string;
@@ -136,6 +140,7 @@ function AffiliateMarketplace() {
   const [profilePhone, setProfilePhone] = useState("");
   const [profilePix, setProfilePix] = useState("");
   const [profileSaved, setProfileSaved] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<AffiliateProduct | null>(null);
 
   const productsQuery = useQuery({
     queryKey: ["affiliate-marketplace-products"],
@@ -205,6 +210,15 @@ function AffiliateMarketplace() {
     setProfilePix(profile.pix_key);
     setProfileSaved(true);
   }, [profileQuery.data]);
+
+  useEffect(() => {
+    if (!selectedProduct) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSelectedProduct(null);
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [selectedProduct]);
 
   const membershipsByCatalog = new Map(
     (membershipsQuery.data ?? []).map((membership) => [membership.catalog_id, membership]),
@@ -378,6 +392,14 @@ function AffiliateMarketplace() {
     }
   }
 
+  async function copyAffiliateAreaLink() {
+    if (await writeToClipboard(`${SITE_URL}/afiliados`)) {
+      toast.success(t("affiliates.marketplaceLinkCopied"));
+    } else {
+      toast.error(t("panel.dashboard.copyError"));
+    }
+  }
+
   const payableByCurrency = new Map<string, number>();
   for (const commission of commissionsQuery.data ?? []) {
     if (commission.status !== "payable") continue;
@@ -397,6 +419,23 @@ function AffiliateMarketplace() {
             ? "affiliates.applicationSuspended"
             : "affiliates.applicationPending",
     );
+  const selectedMembership = selectedProduct
+    ? membershipsByCatalog.get(selectedProduct.catalog_id)
+    : null;
+  const selectedLink = selectedProduct
+    ? linksByProduct.get(`${selectedProduct.catalog_id}:${selectedProduct.product_id}`)
+    : null;
+  const selectedSalesUrl =
+    selectedProduct && selectedMembership?.status === "approved" && selectedLink
+      ? buildStoreAffiliateCheckoutUrl(
+          SITE_URL,
+          selectedProduct.store_slug,
+          selectedProduct.product_id,
+          selectedLink.code,
+          null,
+          !hasProductPriceOptions(selectedProduct),
+        )
+      : null;
 
   return (
     <main className="min-h-screen bg-[#0b0c10] text-white">
@@ -690,7 +729,15 @@ function AffiliateMarketplace() {
                             {priceLabel(product)} · {product.commission_percent}%
                           </p>
                         </div>
-                        <div className="mt-auto pt-3">
+                        <div className="mt-auto space-y-2 pt-3">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedProduct(product)}
+                            className="flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 px-2 text-xs font-semibold text-white/80 transition hover:border-primary/60 hover:text-white"
+                          >
+                            <Info className="size-3.5" />
+                            {t("affiliates.affiliateArea")}
+                          </button>
                           {!user ? (
                             <a
                               href="#"
@@ -737,7 +784,7 @@ function AffiliateMarketplace() {
                             href={`${SITE_URL}/c/${product.store_slug}?produto=${product.product_id}`}
                             target="_blank"
                             rel="noreferrer"
-                            className="mt-2 flex items-center justify-center gap-1 text-[10px] font-medium text-white/40 hover:text-white/80"
+                            className="flex items-center justify-center gap-1 text-[10px] font-medium text-white/40 hover:text-white/80"
                           >
                             <ExternalLink className="size-3" />
                             {t("affiliates.productLink")}
@@ -803,6 +850,252 @@ function AffiliateMarketplace() {
           )}
         </div>
       </div>
+
+      {selectedProduct && (
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-black/75"
+          onClick={() => setSelectedProduct(null)}
+        >
+          <aside
+            role="dialog"
+            aria-modal="true"
+            aria-label={t("affiliates.detailsTitle")}
+            className="flex h-full w-full max-w-[27rem] flex-col border-l border-white/10 bg-[#101216] shadow-2xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <header className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-primary">
+                  {t("affiliates.affiliateArea")}
+                </p>
+                <h2 className="mt-1 truncate text-base font-bold text-white">
+                  {t("affiliates.detailsTitle")}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedProduct(null)}
+                aria-label={t("common.close")}
+                className="grid size-9 shrink-0 place-items-center rounded-full border border-white/10 text-white/70 hover:bg-white/10"
+              >
+                <X className="size-4" />
+              </button>
+            </header>
+
+            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
+              <div className="flex items-center gap-3">
+                <div className="size-20 shrink-0 overflow-hidden rounded-xl bg-black/40">
+                  {selectedProduct.images?.[0] ? (
+                    <img
+                      src={
+                        optimizedImageUrl(selectedProduct.images[0], IMAGE_WIDTHS.thumb) ??
+                        selectedProduct.images[0]
+                      }
+                      alt={selectedProduct.product_name}
+                      onError={imageFallback(selectedProduct.images[0])}
+                      className="size-full object-contain"
+                    />
+                  ) : (
+                    <div className="grid size-full place-items-center text-[10px] text-white/35">
+                      {t("affiliates.noImage")}
+                    </div>
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <p className="truncate text-[10px] font-bold uppercase tracking-wide text-primary">
+                    {selectedProduct.store_name}
+                  </p>
+                  <h3 className="mt-1 line-clamp-2 font-bold text-white">
+                    {selectedProduct.product_name}
+                  </h3>
+                  <p className="mt-1 text-lg font-extrabold text-white">
+                    {priceLabel(selectedProduct)}
+                  </p>
+                </div>
+              </div>
+
+              <section className="rounded-xl border border-emerald-400/20 bg-emerald-400/10 p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-emerald-100">
+                    {t("affiliates.commissionRate")}
+                  </span>
+                  <span className="rounded-full bg-emerald-400/15 px-2 py-1 text-xs font-bold text-emerald-300">
+                    {selectedProduct.commission_percent}%
+                  </span>
+                </div>
+                <p className="mt-2 text-[10px] text-white/55">{t("affiliates.earn")}</p>
+                <p className="text-2xl font-extrabold text-emerald-300">
+                  {formatMoney(
+                    (Math.min(...pricesFor(selectedProduct)) * selectedProduct.commission_percent) /
+                      100,
+                    selectedProduct.currency,
+                  )}
+                </p>
+              </section>
+
+              <section className="rounded-xl border border-white/10 bg-black/20 p-3">
+                <h3 className="mb-3 text-xs font-bold uppercase tracking-wide text-primary">
+                  {t("affiliates.productLabel")}
+                </h3>
+                <dl className="space-y-2 text-xs">
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-white/50">{t("affiliates.productCategory")}</dt>
+                    <dd className="text-right font-medium text-white">
+                      {selectedProduct.category_name ?? "—"}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-white/50">{t("affiliates.productType")}</dt>
+                    <dd className="text-right font-medium text-white">
+                      {t(
+                        selectedProduct.product_type === "digital"
+                          ? "products.editor.digital"
+                          : "products.editor.physical",
+                      )}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-white/50">{t("affiliates.productValue")}</dt>
+                    <dd className="text-right font-medium text-white">
+                      {priceLabel(selectedProduct)}
+                    </dd>
+                  </div>
+                </dl>
+                {selectedProduct.description && (
+                  <p className="mt-3 border-t border-white/10 pt-3 text-xs leading-relaxed text-white/70">
+                    {selectedProduct.description}
+                  </p>
+                )}
+              </section>
+
+              <section className="rounded-xl border border-white/10 bg-black/20 p-3">
+                <h3 className="mb-3 text-xs font-bold uppercase tracking-wide text-primary">
+                  {t("affiliates.attribution")}
+                </h3>
+                <dl className="space-y-2 text-xs">
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-white/50">{t("affiliates.lastClick")}</dt>
+                    <dd className="font-semibold text-white">{t("affiliates.lastClick")}</dd>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-white/50">{t("affiliates.cookieDuration")}</dt>
+                    <dd className="font-semibold text-white">
+                      {t("affiliates.days", { count: STORE_AFFILIATE_ATTRIBUTION_DAYS })}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-white/50">{t("affiliates.approvalRequirement")}</dt>
+                    <dd className="text-right font-semibold text-white">
+                      {t(
+                        selectedProduct.affiliate_approval_mode === "automatic"
+                          ? "affiliates.automaticReview"
+                          : "affiliates.manualReview",
+                      )}
+                    </dd>
+                  </div>
+                </dl>
+              </section>
+
+              <section className="space-y-2 rounded-xl border border-white/10 bg-black/20 p-3">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-primary">
+                    {t("affiliates.affiliatePage")}
+                  </p>
+                  <p className="mt-1 break-all text-[11px] text-white/55">{SITE_URL}/afiliados</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void copyAffiliateAreaLink()}
+                  className="flex w-full items-center justify-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold text-white/75 hover:bg-white/5"
+                >
+                  <Clipboard className="size-3.5" />
+                  {t("affiliates.copyAffiliatePage")}
+                </button>
+              </section>
+
+              {selectedSalesUrl ? (
+                <section className="space-y-2 rounded-xl border border-white/10 bg-black/20 p-3">
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-wide text-primary">
+                      {t("affiliates.salesPage")}
+                    </p>
+                    <p className="mt-1 break-all font-mono text-[10px] text-white/55">
+                      {selectedSalesUrl}
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void copyExistingLink(selectedProduct, selectedLink!)}
+                      className="flex items-center justify-center gap-2 rounded-lg border border-white/10 px-2 py-2 text-xs font-semibold text-white/75 hover:bg-white/5"
+                    >
+                      <Clipboard className="size-3.5" />
+                      {t("affiliates.copySalesPage")}
+                    </button>
+                    <a
+                      href={selectedSalesUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex items-center justify-center gap-2 rounded-lg border border-white/10 px-2 py-2 text-xs font-semibold text-white/75 hover:bg-white/5"
+                    >
+                      <ExternalLink className="size-3.5" />
+                      {t("affiliates.openSalesPage")}
+                    </a>
+                  </div>
+                </section>
+              ) : selectedMembership?.status === "approved" ? (
+                <p className="rounded-xl border border-white/10 bg-black/20 p-3 text-xs text-white/55">
+                  {t("affiliates.noSalesLinkYet")}
+                </p>
+              ) : null}
+            </div>
+
+            <footer className="border-t border-white/10 bg-[#101216] p-4">
+              {!user ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedProduct(null);
+                    document.querySelector("input[type=email]")?.scrollIntoView({
+                      behavior: "smooth",
+                      block: "center",
+                    });
+                  }}
+                  className="w-full rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground"
+                >
+                  {t("affiliates.loginTitle")}
+                </button>
+              ) : !selectedMembership || selectedMembership.status === "rejected" ? (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void applyToStore(selectedProduct.catalog_id)}
+                  className="w-full rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground disabled:opacity-50"
+                >
+                  {selectedMembership ? t("affiliates.applyAgain") : t("affiliates.apply")}
+                </button>
+              ) : selectedMembership.status === "approved" ? (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() =>
+                    selectedLink
+                      ? void copyExistingLink(selectedProduct, selectedLink)
+                      : void generateOrCopyLink(selectedProduct)
+                  }
+                  className="w-full rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground disabled:opacity-50"
+                >
+                  {selectedLink ? t("affiliates.copyLink") : t("affiliates.obtainAffiliateLink")}
+                </button>
+              ) : (
+                <p className="rounded-xl border border-white/10 px-4 py-3 text-center text-xs font-semibold text-white/65">
+                  {statusText(selectedMembership.status)}
+                </p>
+              )}
+            </footer>
+          </aside>
+        </div>
+      )}
     </main>
   );
 }

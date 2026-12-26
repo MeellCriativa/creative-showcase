@@ -126,6 +126,11 @@ test("native affiliate access rules, seller settings, commission confirmation, a
   assert.match(migration, /confirm_affiliate_offline_sale_received/);
   assert.match(migration, /affiliate_approval_mode in \('manual', 'automatic'\)/);
   assert.match(marketplace, /list_affiliate_products/);
+  assert.match(marketplace, /role="dialog"/);
+  assert.match(marketplace, /affiliates\.affiliateArea/);
+  assert.match(marketplace, /affiliates\.lastClick/);
+  assert.match(marketplace, /affiliates\.cookieDuration/);
+  assert.match(marketplace, /affiliates\.obtainAffiliateLink/);
   assert.match(marketplace, /create_affiliate_product_link/);
   assert.match(marketplace, /buildStoreAffiliateCheckoutUrl/);
   assert.match(sellerPanel, /manualApproval/);

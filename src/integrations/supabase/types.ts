@@ -2462,12 +2462,14 @@ export type Database = {
           category_name: string | null
           commission_percent: number
           currency: string
+          affiliate_approval_mode: string
           description: string | null
           images: string[] | null
           price: number
           price_options: Json
           product_id: string
           product_created_at: string
+          product_type: string
           product_name: string
           sale_price: number | null
           store_name: string
