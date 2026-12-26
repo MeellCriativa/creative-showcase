@@ -51,6 +51,8 @@ test("painel oferece pedido de atualização pelo WhatsApp oficial da Vitrine Cr
   assert.match(source, /VITRINE_SUPPORT_WHATSAPP = "5551985165608"/);
   assert.match(source, /panel\.dashboard\.featureRequestTitle/);
   assert.match(source, /panel\.dashboard\.featureRequestMessage/);
+  assert.match(source, /border-amber-300\/80 bg-amber-50\/80/);
+  assert.match(source, /fill-amber-300 text-amber-600 drop-shadow-/);
   assert.match(messages, /featureRequestText:/);
 });
 

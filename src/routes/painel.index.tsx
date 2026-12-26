@@ -788,20 +788,20 @@ function PainelHome() {
           )}
           target="_blank"
           rel="noreferrer"
-          className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:bg-accent"
+          className="group flex items-center gap-3 rounded-2xl border border-amber-300/80 bg-amber-50/80 p-4 transition-colors hover:bg-amber-100 dark:border-amber-500/40 dark:bg-amber-950/20 dark:hover:bg-amber-950/35"
         >
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
-            <Lightbulb className="size-5" />
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-amber-200/70 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">
+            <Lightbulb className="size-5 fill-amber-300 text-amber-600 drop-shadow-[0_0_6px_rgba(234,179,8,0.7)] transition-all duration-300 group-hover:fill-yellow-200 group-hover:text-amber-500 group-hover:drop-shadow-[0_0_12px_rgba(250,204,21,0.95)] dark:text-amber-300 dark:group-hover:text-yellow-200" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-sm font-semibold text-foreground">
+            <span className="block text-sm font-semibold text-amber-950 dark:text-amber-100">
               {t("panel.dashboard.featureRequestTitle")}
             </span>
-            <span className="mt-0.5 block text-xs text-muted-foreground">
+            <span className="mt-0.5 block text-xs text-amber-800 dark:text-amber-200/80">
               {t("panel.dashboard.featureRequestText")}
             </span>
           </span>
-          <ExternalLink className="size-4 shrink-0 text-muted-foreground" />
+          <ExternalLink className="size-4 shrink-0 text-amber-700/70 dark:text-amber-200/70" />
         </a>
         {/* ── Moeda principal da loja ── */}
         <div className="rounded-2xl border border-border bg-card p-4">
