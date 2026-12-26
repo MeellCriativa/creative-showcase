@@ -110,6 +110,30 @@ type Draft = {
   affiliate_commission_percent: string;
 };
 
+type ProductCouponDraft = {
+  code: string;
+  percent: string;
+  priceOptionId: string;
+  hidden: boolean;
+  phoneNumbers: string[];
+};
+
+type ProductCouponRow = {
+  id: string;
+  code: string;
+  discount_percent: number;
+  price_option_id: string | null;
+  active: boolean;
+  hidden: boolean;
+};
+
+function normalizeCouponPhone(phone: string) {
+  const digits = phone.replace(/\D/g, "");
+  return digits.startsWith("55") && (digits.length === 12 || digits.length === 13)
+    ? digits.slice(2)
+    : digits;
+}
+
 const emptyDraft: Draft = {
   name: "",
   description: "",
@@ -567,13 +591,14 @@ function ProdutosPage() {
                           {product.coupon_discount_percent}% OFF
                         </span>
                       )}
-                      {product.affiliate_enabled && (product.affiliate_commission_percent ?? 0) > 0 && (
-                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
-                          {t("affiliates.commission", {
-                            percent: product.affiliate_commission_percent,
-                          })}
-                        </span>
-                      )}
+                      {product.affiliate_enabled &&
+                        (product.affiliate_commission_percent ?? 0) > 0 && (
+                          <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
+                            {t("affiliates.commission", {
+                              percent: product.affiliate_commission_percent,
+                            })}
+                          </span>
+                        )}
                     </div>
                     <div className="mt-3 min-w-0">
                       {priceRange ? (
@@ -1015,6 +1040,28 @@ function ProductEditor({
   const checkoutLinkInputs = useRef<Record<string, HTMLInputElement | null>>({});
   /** Texto bruto dos valores das opções: preserva a vírgula enquanto o usuário digita. */
   const [priceOptionInputs, setPriceOptionInputs] = useState<Record<string, string>>({});
+  const [pendingCoupons, setPendingCoupons] = useState<ProductCouponDraft[]>([]);
+  const [couponCode, setCouponCode] = useState("");
+  const [couponPercent, setCouponPercent] = useState("");
+  const [couponPriceOptionId, setCouponPriceOptionId] = useState("");
+  const [couponHidden, setCouponHidden] = useState(false);
+  const [couponPhoneInput, setCouponPhoneInput] = useState("");
+  const [couponSaving, setCouponSaving] = useState(false);
+  const queryClient = useQueryClient();
+  const productCouponsQuery = useQuery({
+    queryKey: ["product-coupons", catalogId, draft.id ?? "new"],
+    enabled: couponSchemaAvailable && Boolean(draft.id),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("product_coupons")
+        .select("id,code,discount_percent,price_option_id,active,hidden")
+        .eq("catalog_id", catalogId)
+        .eq("product_id", draft.id!)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as ProductCouponRow[];
+    },
+  });
 
   useEffect(() => {
     setCheckoutLinksDirty(false);
@@ -1110,6 +1157,92 @@ function ProductEditor({
     set("variations", next);
   }
 
+  async function addProductCoupon() {
+    if (saving || couponSaving) return;
+    const code = couponCode.trim().toUpperCase();
+    const percent = Number(couponPercent);
+    const priceOptionId = couponPriceOptionId || "";
+    const phoneEntries = couponPhoneInput
+      .split(/[,\n;]+/)
+      .map((phone) => phone.trim())
+      .filter(Boolean);
+    const phoneNumbers = [...new Set(phoneEntries.map(normalizeCouponPhone))];
+    const hasInvalidPhone = phoneNumbers.some((phone) => phone.length < 8 || phone.length > 15);
+    const validOption =
+      !priceOptionId || draft.price_options.some((option) => option.id === priceOptionId);
+
+    if (
+      !/^[A-Z0-9_-]{3,32}$/.test(code) ||
+      !Number.isInteger(percent) ||
+      percent < 1 ||
+      percent > 90 ||
+      !validOption ||
+      (couponHidden && (!phoneNumbers.length || hasInvalidPhone))
+    ) {
+      toast.error(
+        couponHidden && (!phoneNumbers.length || hasInvalidPhone)
+          ? t("panel.coupons.phoneInvalid")
+          : t("panel.coupons.invalid"),
+      );
+      return;
+    }
+
+    const duplicate =
+      productCouponsQuery.data?.some((coupon) => coupon.code.toUpperCase() === code) ||
+      pendingCoupons.some((coupon) => coupon.code.toUpperCase() === code);
+    if (duplicate) {
+      toast.error(t("panel.coupons.duplicateProductCode"));
+      return;
+    }
+
+    const coupon: ProductCouponDraft = {
+      code,
+      percent: String(percent),
+      priceOptionId,
+      hidden: couponHidden,
+      phoneNumbers: couponHidden ? phoneNumbers : [],
+    };
+
+    if (!draft.id) {
+      setPendingCoupons((current) => [...current, coupon]);
+      toast.success(t("panel.coupons.queuedForProduct"));
+    } else {
+      setCouponSaving(true);
+      try {
+        const { error } = await supabase.rpc("save_product_coupon", {
+          p_catalog_id: catalogId,
+          p_product_id: draft.id,
+          p_code: coupon.code,
+          p_discount_percent: Number(coupon.percent),
+          p_coupon_id: null,
+          p_price_option_id: coupon.priceOptionId || null,
+          p_active: true,
+          p_hidden: coupon.hidden,
+          p_customer_phones: coupon.phoneNumbers,
+        });
+        if (error) throw error;
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: ["product-coupons", catalogId] }),
+          queryClient.invalidateQueries({ queryKey: ["products", catalogId] }),
+          queryClient.invalidateQueries({ queryKey: ["public-catalog"] }),
+        ]);
+        toast.success(t("panel.coupons.saved"));
+      } catch (error) {
+        console.error("[produtos] falha ao criar cupom:", error);
+        toast.error(t("panel.coupons.saveError"));
+        return;
+      } finally {
+        setCouponSaving(false);
+      }
+    }
+
+    setCouponCode("");
+    setCouponPercent("");
+    setCouponPriceOptionId("");
+    setCouponHidden(false);
+    setCouponPhoneInput("");
+  }
+
   async function save(e: React.FormEvent) {
     e.preventDefault();
     const isPhysical = draft.product_type !== "digital";
@@ -1148,9 +1281,16 @@ function ProductEditor({
     const couponPercent = couponPercentText ? Number(couponPercentText) : null;
     const couponPriceOptionId = draft.coupon_price_option_id.trim() || null;
     const savedOptionIds = new Set(savedPriceOptions.map((option) => option.id));
-    const affiliateCommissionPercent = Number(
-      draft.affiliate_commission_percent.replace(",", "."),
-    );
+    if (
+      couponSchemaAvailable &&
+      pendingCoupons.some(
+        (coupon) => coupon.priceOptionId && !savedOptionIds.has(coupon.priceOptionId),
+      )
+    ) {
+      toast.error(t("panel.coupons.invalid"));
+      return;
+    }
+    const affiliateCommissionPercent = Number(draft.affiliate_commission_percent.replace(",", "."));
     if (
       !couponSchemaAvailable &&
       ((couponCode && !/^[A-Z0-9_-]{3,32}$/.test(couponCode)) ||
@@ -1295,6 +1435,7 @@ function ProductEditor({
         );
       }
       const productId = String(saved?.id ?? draft.id ?? "");
+      if (productId && productId !== draft.id) setDraft({ ...draft, id: productId });
       if (productId && (draft.manage_stock || inventoryConfigured)) {
         const quantity = Number(draft.quantity_on_hand);
         const minimum = Number(draft.minimum_quantity);
@@ -1320,6 +1461,36 @@ function ProductEditor({
         if (inventoryResult.error) {
           console.error("[produtos] falha ao salvar estoque:", inventoryResult.error);
           toast.error(`${t("products.inventory.saveFailed")} ${inventoryResult.error}`);
+          return;
+        }
+      }
+      if (productId && couponSchemaAvailable && pendingCoupons.length > 0) {
+        const failedCoupons: ProductCouponDraft[] = [];
+        for (const coupon of pendingCoupons) {
+          const { error: couponError } = await supabase.rpc("save_product_coupon", {
+            p_catalog_id: catalogId,
+            p_product_id: productId,
+            p_code: coupon.code,
+            p_discount_percent: Number(coupon.percent),
+            p_coupon_id: null,
+            p_price_option_id: coupon.priceOptionId || null,
+            p_active: true,
+            p_hidden: coupon.hidden,
+            p_customer_phones: coupon.phoneNumbers,
+          });
+          if (couponError) {
+            console.error("[produtos] falha ao salvar cupom:", couponError);
+            failedCoupons.push(coupon);
+          }
+        }
+        setPendingCoupons(failedCoupons);
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: ["product-coupons", catalogId] }),
+          queryClient.invalidateQueries({ queryKey: ["products", catalogId] }),
+          queryClient.invalidateQueries({ queryKey: ["public-catalog"] }),
+        ]);
+        if (failedCoupons.length > 0) {
+          toast.error(t("panel.coupons.saveError"));
           return;
         }
       }
@@ -1444,9 +1615,7 @@ function ProductEditor({
                       type="text"
                       inputMode="decimal"
                       value={draft.affiliate_commission_percent}
-                      onChange={(event) =>
-                        set("affiliate_commission_percent", event.target.value)
-                      }
+                      onChange={(event) => set("affiliate_commission_percent", event.target.value)}
                       aria-label={t("affiliates.product.percent")}
                       className="input-base pr-8"
                     />
@@ -1463,85 +1632,256 @@ function ProductEditor({
           )}
 
           {couponSchemaAvailable ? (
-            <section className="rounded-2xl border border-border bg-muted/40 p-4">
-              <p className="text-sm text-muted-foreground">
-                {t("affiliates.couponManagerHint")}
-              </p>
+            <section className="space-y-3 rounded-2xl border border-border bg-muted/40 p-4">
+              <div>
+                <p className="text-sm font-semibold text-foreground">
+                  {t("panel.coupons.inlineTitle")}
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {t("panel.coupons.inlineHint")}
+                </p>
+              </div>
+
+              {draft.id && productCouponsQuery.isLoading && (
+                <Loader2
+                  className="size-4 animate-spin text-muted-foreground"
+                  aria-label={t("common.loading")}
+                />
+              )}
+              {draft.id && productCouponsQuery.isError && (
+                <p className="text-xs text-destructive">{t("panel.coupons.loadError")}</p>
+              )}
+              {(productCouponsQuery.data ?? []).map((coupon) => (
+                <div
+                  key={coupon.id}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background px-3 py-2"
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-semibold text-foreground">
+                      {coupon.code} · {coupon.discount_percent}%
+                    </span>
+                    <span className="block text-xs text-muted-foreground">
+                      {coupon.hidden
+                        ? t("panel.coupons.privateBadge")
+                        : t("panel.coupons.publicBadge")}
+                      {" · "}
+                      {t(coupon.active ? "panel.coupons.active" : "panel.coupons.paused")}
+                    </span>
+                  </span>
+                </div>
+              ))}
+              {pendingCoupons.map((coupon, index) => (
+                <div
+                  key={`${coupon.code}-${index}`}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-primary/40 bg-background px-3 py-2"
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-semibold text-foreground">
+                      {coupon.code} · {coupon.percent}%
+                    </span>
+                    <span className="block text-xs text-muted-foreground">
+                      {t("panel.coupons.pendingForProduct")}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPendingCoupons((current) => current.filter((_, item) => item !== index))
+                    }
+                    aria-label={t("panel.coupons.remove")}
+                    className="shrink-0 rounded-lg p-2 text-muted-foreground hover:bg-accent hover:text-foreground"
+                  >
+                    <Trash2 className="size-4" />
+                  </button>
+                </div>
+              ))}
+
+              <div className="grid grid-cols-[minmax(0,1fr)_6rem] gap-2">
+                <label className="min-w-0">
+                  <span className="mb-1 block text-xs font-semibold text-foreground">
+                    {t("panel.coupons.code")}
+                  </span>
+                  <input
+                    value={couponCode}
+                    onChange={(event) =>
+                      setCouponCode(event.target.value.toUpperCase().replace(/\s/g, ""))
+                    }
+                    autoComplete="off"
+                    maxLength={32}
+                    placeholder={t("panel.coupons.codePlaceholder")}
+                    className="input-base min-w-0"
+                  />
+                </label>
+                <label>
+                  <span className="mb-1 block text-xs font-semibold text-foreground">
+                    {t("panel.coupons.percent")}
+                  </span>
+                  <div className="relative">
+                    <input
+                      inputMode="numeric"
+                      value={couponPercent}
+                      onChange={(event) =>
+                        setCouponPercent(event.target.value.replace(/\D/g, "").slice(0, 3))
+                      }
+                      placeholder={t("panel.coupons.percentPlaceholder")}
+                      className="input-base pr-7"
+                    />
+                    <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+                      %
+                    </span>
+                  </div>
+                </label>
+              </div>
+
+              {draft.price_options.length > 0 && (
+                <label className="block">
+                  <span className="mb-1 block text-xs font-semibold text-foreground">
+                    {t("panel.coupons.scope")}
+                  </span>
+                  <select
+                    value={couponPriceOptionId}
+                    onChange={(event) => setCouponPriceOptionId(event.target.value)}
+                    className="input-base"
+                  >
+                    <option value="">{t("panel.coupons.allOptions")}</option>
+                    {draft.price_options.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {option.label.trim() || t("panel.coupons.unnamedOption")}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+
+              <label className="flex items-start gap-3 rounded-xl border border-border bg-background px-3 py-3">
+                <input
+                  type="checkbox"
+                  checked={couponHidden}
+                  onChange={(event) => setCouponHidden(event.target.checked)}
+                  className="mt-0.5 size-4 accent-primary"
+                />
+                <span>
+                  <span className="block text-sm font-medium text-foreground">
+                    {t("panel.coupons.privateCoupon")}
+                  </span>
+                  <span className="mt-1 block text-xs text-muted-foreground">
+                    {t("panel.coupons.privateHint")}
+                  </span>
+                </span>
+              </label>
+              {couponHidden && (
+                <label className="block">
+                  <span className="mb-1 block text-xs font-semibold text-foreground">
+                    {t("panel.coupons.privatePhoneNumbers")}
+                  </span>
+                  <textarea
+                    value={couponPhoneInput}
+                    onChange={(event) => setCouponPhoneInput(event.target.value)}
+                    placeholder={t("panel.coupons.privatePhoneNumbersPlaceholder")}
+                    rows={2}
+                    className="input-base resize-y"
+                  />
+                  <span className="mt-1 block text-xs text-muted-foreground">
+                    {t("panel.coupons.privatePhoneNumbersHint")}
+                  </span>
+                </label>
+              )}
+
+              <button
+                type="button"
+                onClick={() => void addProductCoupon()}
+                disabled={
+                  saving ||
+                  couponSaving ||
+                  Boolean(
+                    draft.id && (productCouponsQuery.isLoading || productCouponsQuery.isError),
+                  )
+                }
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-primary/30 bg-background px-3 py-2.5 text-sm font-semibold text-primary hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {couponSaving ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <Plus className="size-4" />
+                )}
+                {t("panel.coupons.create")}
+              </button>
+              <p className="text-xs text-muted-foreground">{t("panel.coupons.multiCouponsHint")}</p>
               <Link
                 to="/painel/cupons"
-                className="mt-2 inline-flex text-sm font-semibold text-primary underline underline-offset-4"
+                className="inline-flex text-sm font-semibold text-primary underline underline-offset-4"
               >
-                {t("panel.coupons.shortcut")}
+                {t("panel.coupons.manageAll")}
               </Link>
             </section>
           ) : (
-          <div className="rounded-2xl border border-rose-200 bg-rose-50/60 p-4 dark:border-rose-900 dark:bg-rose-950/30">
-            <label className="flex items-start gap-3">
-              <input
-                type="checkbox"
-                checked={draft.coupon_active}
-                onChange={(event) => set("coupon_active", event.target.checked)}
-                className="mt-1 size-4 accent-primary"
-              />
-              <span>
-                <span className="block text-sm font-semibold text-foreground">
-                  {t("products.editor.couponTitle")}
-                </span>
-                <span className="mt-1 block text-xs text-muted-foreground">
-                  {t("products.editor.couponHint")}
-                </span>
-              </span>
-            </label>
-            <div className="mt-3 grid grid-cols-[minmax(0,1fr)_6rem] gap-2">
-              <input
-                value={draft.coupon_code}
-                onChange={(event) =>
-                  set("coupon_code", event.target.value.toUpperCase().replace(/\s/g, ""))
-                }
-                autoComplete="off"
-                maxLength={32}
-                placeholder={t("products.editor.couponCodePlaceholder")}
-                className="input-base min-w-0"
-              />
-              <div className="relative">
+            <div className="rounded-2xl border border-rose-200 bg-rose-50/60 p-4 dark:border-rose-900 dark:bg-rose-950/30">
+              <label className="flex items-start gap-3">
                 <input
-                  inputMode="numeric"
-                  value={draft.coupon_discount_percent}
-                  onChange={(event) =>
-                    set(
-                      "coupon_discount_percent",
-                      event.target.value.replace(/\D/g, "").slice(0, 3),
-                    )
-                  }
-                  placeholder={t("products.editor.couponPercentPlaceholder")}
-                  className="input-base pr-7"
+                  type="checkbox"
+                  checked={draft.coupon_active}
+                  onChange={(event) => set("coupon_active", event.target.checked)}
+                  className="mt-1 size-4 accent-primary"
                 />
-                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
-                  %
+                <span>
+                  <span className="block text-sm font-semibold text-foreground">
+                    {t("products.editor.couponTitle")}
+                  </span>
+                  <span className="mt-1 block text-xs text-muted-foreground">
+                    {t("products.editor.couponHint")}
+                  </span>
                 </span>
+              </label>
+              <div className="mt-3 grid grid-cols-[minmax(0,1fr)_6rem] gap-2">
+                <input
+                  value={draft.coupon_code}
+                  onChange={(event) =>
+                    set("coupon_code", event.target.value.toUpperCase().replace(/\s/g, ""))
+                  }
+                  autoComplete="off"
+                  maxLength={32}
+                  placeholder={t("products.editor.couponCodePlaceholder")}
+                  className="input-base min-w-0"
+                />
+                <div className="relative">
+                  <input
+                    inputMode="numeric"
+                    value={draft.coupon_discount_percent}
+                    onChange={(event) =>
+                      set(
+                        "coupon_discount_percent",
+                        event.target.value.replace(/\D/g, "").slice(0, 3),
+                      )
+                    }
+                    placeholder={t("products.editor.couponPercentPlaceholder")}
+                    className="input-base pr-7"
+                  />
+                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+                    %
+                  </span>
+                </div>
               </div>
+              <label className="mt-3 block">
+                <span className="mb-1 block text-xs font-semibold text-foreground">
+                  {t("products.editor.couponScopeLabel")}
+                </span>
+                <select
+                  value={draft.coupon_price_option_id}
+                  onChange={(event) => set("coupon_price_option_id", event.target.value)}
+                  className="input-base"
+                >
+                  <option value="">{t("products.editor.couponScopeAll")}</option>
+                  {draft.price_options.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.label.trim() || t("products.editor.optionNamePlaceholder")}
+                    </option>
+                  ))}
+                </select>
+                <span className="mt-1 block text-xs text-muted-foreground">
+                  {t("products.editor.couponScopeHint")}
+                </span>
+              </label>
             </div>
-            <label className="mt-3 block">
-              <span className="mb-1 block text-xs font-semibold text-foreground">
-                {t("products.editor.couponScopeLabel")}
-              </span>
-              <select
-                value={draft.coupon_price_option_id}
-                onChange={(event) => set("coupon_price_option_id", event.target.value)}
-                className="input-base"
-              >
-                <option value="">{t("products.editor.couponScopeAll")}</option>
-                {draft.price_options.map((option) => (
-                  <option key={option.id} value={option.id}>
-                    {option.label.trim() || t("products.editor.optionNamePlaceholder")}
-                  </option>
-                ))}
-              </select>
-              <span className="mt-1 block text-xs text-muted-foreground">
-                {t("products.editor.couponScopeHint")}
-              </span>
-            </label>
-          </div>
           )}
 
           <div className="rounded-2xl border border-border p-4">

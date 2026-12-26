@@ -13,6 +13,10 @@ const couponPanel = readFileSync(
   new URL("../src/routes/painel.cupons.tsx", import.meta.url),
   "utf8",
 );
+const productEditor = readFileSync(
+  new URL("../src/routes/painel.produtos.tsx", import.meta.url),
+  "utf8",
+);
 const checkout = readFileSync(new URL("../src/routes/c.$slug.tsx", import.meta.url), "utf8");
 const orderBackend = readFileSync(
   new URL("../supabase/functions/_shared/payments/orders.ts", import.meta.url),
@@ -26,6 +30,16 @@ test("product coupons preserve legacy coupons and support several codes per prod
   assert.match(couponPanel, /useProducts\(catalogId\)/);
   assert.match(couponPanel, /product_coupons/);
   assert.match(couponPanel, /save_product_coupon/);
+});
+
+test("product editor can add multiple public or private coupons without leaving the product form", () => {
+  assert.match(productEditor, /panel\.coupons\.inlineTitle/);
+  assert.match(productEditor, /pendingCoupons/);
+  assert.match(productEditor, /setPendingCoupons\(\(current\) => \[\.\.\.current, coupon\]\)/);
+  assert.match(productEditor, /save_product_coupon/);
+  assert.match(productEditor, /p_product_id: productId/);
+  assert.match(productEditor, /p_customer_phones: coupon\.phoneNumbers/);
+  assert.match(productEditor, /panel\.coupons\.privatePhoneNumbers/);
 });
 
 test("hidden coupons are allowlisted by normalized phone and never exposed to anonymous table access", () => {
