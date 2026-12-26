@@ -16,8 +16,10 @@ import { Route as PainelRouteImport } from './routes/painel'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
 import { Route as TermosRouteImport } from './routes/termos'
+import { Route as AfiliadosIndexRouteImport } from './routes/afiliados.index'
 import { Route as CSlugRouteImport } from './routes/c.$slug'
 import { Route as PainelIndexRouteImport } from './routes/painel.index'
+import { Route as PainelAfiliadosRouteImport } from './routes/painel.afiliados'
 import { Route as PainelCategoriasRouteImport } from './routes/painel.categorias'
 import { Route as PainelConversorRouteImport } from './routes/painel.conversor'
 import { Route as PainelCuponsRouteImport } from './routes/painel.cupons'
@@ -69,6 +71,11 @@ const TermosRoute = TermosRouteImport.update({
   path: '/termos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AfiliadosIndexRoute = AfiliadosIndexRouteImport.update({
+  id: '/afiliados/',
+  path: '/afiliados/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CSlugRoute = CSlugRouteImport.update({
   id: '/c/$slug',
   path: '/c/$slug',
@@ -77,6 +84,11 @@ const CSlugRoute = CSlugRouteImport.update({
 const PainelIndexRoute = PainelIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => PainelRoute,
+} as any)
+const PainelAfiliadosRoute = PainelAfiliadosRouteImport.update({
+  id: '/afiliados',
+  path: '/afiliados',
   getParentRoute: () => PainelRoute,
 } as any)
 const PainelCategoriasRoute = PainelCategoriasRouteImport.update({
@@ -165,6 +177,7 @@ export interface FileRoutesByFullPath {
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/termos': typeof TermosRoute
   '/c/$slug': typeof CSlugRoute
+  '/painel/afiliados': typeof PainelAfiliadosRoute
   '/painel/categorias': typeof PainelCategoriasRoute
   '/painel/conversor': typeof PainelConversorRoute
   '/painel/cupons': typeof PainelCuponsRoute
@@ -180,6 +193,7 @@ export interface FileRoutesByFullPath {
   '/painel/senha': typeof PainelSenhaRoute
   '/painel/whatsapp': typeof PainelWhatsappRoute
   '/s/$code': typeof SCodeRoute
+  '/afiliados/': typeof AfiliadosIndexRoute
   '/painel/': typeof PainelIndexRoute
 }
 export interface FileRoutesByTo {
@@ -190,6 +204,7 @@ export interface FileRoutesByTo {
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/termos': typeof TermosRoute
   '/c/$slug': typeof CSlugRoute
+  '/painel/afiliados': typeof PainelAfiliadosRoute
   '/painel/categorias': typeof PainelCategoriasRoute
   '/painel/conversor': typeof PainelConversorRoute
   '/painel/cupons': typeof PainelCuponsRoute
@@ -205,6 +220,7 @@ export interface FileRoutesByTo {
   '/painel/senha': typeof PainelSenhaRoute
   '/painel/whatsapp': typeof PainelWhatsappRoute
   '/s/$code': typeof SCodeRoute
+  '/afiliados': typeof AfiliadosIndexRoute
   '/painel': typeof PainelIndexRoute
 }
 export interface FileRoutesById {
@@ -217,6 +233,7 @@ export interface FileRoutesById {
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/termos': typeof TermosRoute
   '/c/$slug': typeof CSlugRoute
+  '/painel/afiliados': typeof PainelAfiliadosRoute
   '/painel/categorias': typeof PainelCategoriasRoute
   '/painel/conversor': typeof PainelConversorRoute
   '/painel/cupons': typeof PainelCuponsRoute
@@ -232,6 +249,7 @@ export interface FileRoutesById {
   '/painel/senha': typeof PainelSenhaRoute
   '/painel/whatsapp': typeof PainelWhatsappRoute
   '/s/$code': typeof SCodeRoute
+  '/afiliados/': typeof AfiliadosIndexRoute
   '/painel/': typeof PainelIndexRoute
 }
 export interface FileRouteTypes {
@@ -245,6 +263,7 @@ export interface FileRouteTypes {
     | '/redefinir-senha'
     | '/termos'
     | '/c/$slug'
+    | '/painel/afiliados'
     | '/painel/categorias'
     | '/painel/conversor'
     | '/painel/cupons'
@@ -260,6 +279,7 @@ export interface FileRouteTypes {
     | '/painel/senha'
     | '/painel/whatsapp'
     | '/s/$code'
+    | '/afiliados/'
     | '/painel/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -270,6 +290,7 @@ export interface FileRouteTypes {
     | '/redefinir-senha'
     | '/termos'
     | '/c/$slug'
+    | '/painel/afiliados'
     | '/painel/categorias'
     | '/painel/conversor'
     | '/painel/cupons'
@@ -285,6 +306,7 @@ export interface FileRouteTypes {
     | '/painel/senha'
     | '/painel/whatsapp'
     | '/s/$code'
+    | '/afiliados'
     | '/painel'
   id:
     | '__root__'
@@ -296,6 +318,7 @@ export interface FileRouteTypes {
     | '/redefinir-senha'
     | '/termos'
     | '/c/$slug'
+    | '/painel/afiliados'
     | '/painel/categorias'
     | '/painel/conversor'
     | '/painel/cupons'
@@ -311,6 +334,7 @@ export interface FileRouteTypes {
     | '/painel/senha'
     | '/painel/whatsapp'
     | '/s/$code'
+    | '/afiliados/'
     | '/painel/'
   fileRoutesById: FileRoutesById
 }
@@ -324,6 +348,7 @@ export interface RootRouteChildren {
   TermosRoute: typeof TermosRoute
   CSlugRoute: typeof CSlugRoute
   SCodeRoute: typeof SCodeRoute
+  AfiliadosIndexRoute: typeof AfiliadosIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -377,6 +402,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/afiliados/': {
+      id: '/afiliados/'
+      path: '/afiliados'
+      fullPath: '/afiliados/'
+      preLoaderRoute: typeof AfiliadosIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/c/$slug': {
       id: '/c/$slug'
       path: '/c/$slug'
@@ -389,6 +421,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/painel/'
       preLoaderRoute: typeof PainelIndexRouteImport
+      parentRoute: typeof PainelRoute
+    }
+    '/painel/afiliados': {
+      id: '/painel/afiliados'
+      path: '/afiliados'
+      fullPath: '/painel/afiliados'
+      preLoaderRoute: typeof PainelAfiliadosRouteImport
       parentRoute: typeof PainelRoute
     }
     '/painel/categorias': {
@@ -500,6 +539,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface PainelRouteChildren {
+  PainelAfiliadosRoute: typeof PainelAfiliadosRoute
   PainelCategoriasRoute: typeof PainelCategoriasRoute
   PainelConversorRoute: typeof PainelConversorRoute
   PainelCuponsRoute: typeof PainelCuponsRoute
@@ -518,6 +558,7 @@ interface PainelRouteChildren {
 }
 
 const PainelRouteChildren: PainelRouteChildren = {
+  PainelAfiliadosRoute: PainelAfiliadosRoute,
   PainelCategoriasRoute: PainelCategoriasRoute,
   PainelConversorRoute: PainelConversorRoute,
   PainelCuponsRoute: PainelCuponsRoute,
@@ -548,6 +589,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermosRoute: TermosRoute,
   CSlugRoute: CSlugRoute,
   SCodeRoute: SCodeRoute,
+  AfiliadosIndexRoute: AfiliadosIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

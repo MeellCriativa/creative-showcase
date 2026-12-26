@@ -89,6 +89,11 @@ import {
   readStoredAffiliateAttribution,
   resolveAffiliateAttribution,
 } from "@/lib/affiliateAttribution";
+import {
+  parseStoreAffiliateAttribution,
+  readStoredStoreAffiliateAttribution,
+  resolveStoreAffiliateAttribution,
+} from "@/lib/storeAffiliateAttribution";
 import { notifySellerAboutOrder } from "@/lib/sellerNotifications";
 import { buildProductGallery } from "@/lib/productVideoPure";
 import { productVideoPosterUrl, productVideoUrl } from "@/lib/productVideoStorage";
@@ -249,6 +254,8 @@ type CartItem = {
   width_cm?: number | null;
   height_cm?: number | null;
   priceOptionId?: string | null;
+  affiliate_link_code?: string | null;
+  affiliate_link_clicked_at?: string | null;
 };
 
 /**
@@ -539,6 +546,14 @@ function PixReminderCard({
 
 function PublicCatalog() {
   const { slug } = Route.useParams();
+  const [storeAffiliateAttribution] = useState(() => {
+    if (typeof window === "undefined") return null;
+    try {
+      return resolveStoreAffiliateAttribution(slug, window.location.search, window.localStorage);
+    } catch {
+      return parseStoreAffiliateAttribution(window.location.search);
+    }
+  });
   const [affiliateAttribution] = useState(() => {
     if (typeof window === "undefined") return null;
     try {
@@ -738,11 +753,17 @@ function PublicCatalog() {
    * escolhida pelo comprador. Nunca altera preços gravados nem valores de
    * cobrança — o pagamento continua na moeda da loja.
    */
-  const money = (value: number) => {
-    if (selectedCurrency === currency) return formatMoney(value, currency);
-    const converted = convertAmount(value, currency, selectedCurrency, rates);
-    return formatMoney(converted ? converted.value : value, converted ? selectedCurrency : currency);
-  };
+  const money = useCallback(
+    (value: number) => {
+      if (selectedCurrency === currency) return formatMoney(value, currency);
+      const converted = convertAmount(value, currency, selectedCurrency, rates);
+      return formatMoney(
+        converted ? converted.value : value,
+        converted ? selectedCurrency : currency,
+      );
+    },
+    [selectedCurrency, currency, rates],
+  );
 
   useEffect(() => {
     if (!catalog) return;
@@ -1090,35 +1111,76 @@ function PublicCatalog() {
 
   const count = cart.reduce((sum, item) => sum + item.quantity, 0);
 
+  const withNativeAffiliateLink = useCallback(
+    (item: CartItem): CartItem => {
+      if (typeof window === "undefined") return item;
+      if (item.affiliate_link_code && item.affiliate_link_clicked_at) return item;
+      try {
+        const saved = readStoredStoreAffiliateAttribution(
+          slug,
+          item.productId,
+          window.localStorage,
+        );
+        const fromUrl =
+          storeAffiliateAttribution?.productId === item.productId ? storeAffiliateAttribution : null;
+        return {
+          ...item,
+          affiliate_link_code: saved?.linkCode ?? fromUrl?.linkCode ?? item.affiliate_link_code ?? null,
+          affiliate_link_clicked_at:
+            (saved ?? fromUrl)?.capturedAt != null
+              ? new Date((saved ?? fromUrl)!.capturedAt).toISOString()
+              : item.affiliate_link_clicked_at ?? null,
+        };
+      } catch {
+        return item;
+      }
+    },
+    [slug, storeAffiliateAttribution],
+  );
+
   const addToCart = useCallback(
     (item: CartItem) => {
+      const attributedItem = withNativeAffiliateLink(item);
       setCart((prev) => {
-        const existing = prev.find((i) => i.key === item.key);
+        const existing = prev.find((i) => i.key === attributedItem.key);
         if (existing) {
           return prev.map((i) =>
-            i.key === item.key ? { ...i, quantity: i.quantity + item.quantity } : i,
+            i.key === attributedItem.key
+              ? {
+                  ...i,
+                  quantity: i.quantity + attributedItem.quantity,
+                  affiliate_link_code:
+                    attributedItem.affiliate_link_code ?? i.affiliate_link_code ?? null,
+                }
+              : i,
           );
         }
-        return [...prev, item];
+        return [...prev, attributedItem];
       });
       setCartBump((b) => b + 1);
       setSelected(null);
       toast.success(t("catalog.toast.addedToCart"));
     },
-    [t],
+    [t, withNativeAffiliateLink],
   );
 
   const buyNow = useCallback((item: CartItem) => {
+    const attributedItem = withNativeAffiliateLink(item);
     setCart((prev) => {
-      const existing = prev.find((current) => current.key === item.key);
+      const existing = prev.find((current) => current.key === attributedItem.key);
       if (existing) {
         return prev.map((current) =>
-          current.key === item.key
-            ? { ...current, quantity: Math.max(current.quantity, item.quantity) }
+          current.key === attributedItem.key
+            ? {
+                ...current,
+                quantity: Math.max(current.quantity, attributedItem.quantity),
+                affiliate_link_code:
+                  attributedItem.affiliate_link_code ?? current.affiliate_link_code ?? null,
+              }
             : current,
         );
       }
-      return [...prev, item];
+      return [...prev, attributedItem];
     });
     setCartBump((b) => b + 1);
     setCartShippingCost(0);
@@ -1127,7 +1189,7 @@ function PublicCatalog() {
     setSelected(null);
     setEntryOverride(true);
     setCartOpen(true);
-  }, []);
+  }, [withNativeAffiliateLink]);
 
   const changeQty = useCallback((key: string, delta: number) => {
     setCart((prev) =>
@@ -1308,6 +1370,8 @@ function PublicCatalog() {
             length_cm: i.length_cm ?? null,
             width_cm: i.width_cm ?? null,
             height_cm: i.height_cm ?? null,
+            affiliate_link_code: i.affiliate_link_code ?? null,
+            affiliate_link_clicked_at: i.affiliate_link_clicked_at ?? null,
           })),
           note: note.trim() || null,
           subtotal: total,
@@ -1376,6 +1440,8 @@ function PublicCatalog() {
             quantity: i.quantity,
             variation: i.variation ?? null,
             price_option_id: i.priceOptionId ?? null,
+            affiliate_link_code: i.affiliate_link_code ?? null,
+            affiliate_link_clicked_at: i.affiliate_link_clicked_at ?? null,
           })),
           deliveryMethod: shipping.deliveryMethod || null,
           shippingZip: shipping.shippingZip ? shipping.shippingZip.replace(/\D/g, "") : null,
@@ -1413,6 +1479,8 @@ function PublicCatalog() {
           quantity: i.quantity,
           variation: i.variation ?? null,
           price_option_id: i.priceOptionId ?? null,
+          affiliate_link_code: i.affiliate_link_code ?? null,
+          affiliate_link_clicked_at: i.affiliate_link_clicked_at ?? null,
         })),
         deliveryMethod: shipping.deliveryMethod || null,
         shippingZip: shipping.shippingZip ? shipping.shippingZip.replace(/\D/g, "") : null,
@@ -1568,7 +1636,18 @@ function PublicCatalog() {
       setCartOpen(false);
       return true;
     },
-    [affiliateAttribution, catalog, cart, currency, paymentMethods, pixConfig, slug, t, total],
+    [
+      affiliateAttribution,
+      catalog,
+      cart,
+      currency,
+      money,
+      paymentMethods,
+      pixConfig,
+      slug,
+      t,
+      total,
+    ],
   );
 
   if (isLoading) {
@@ -2383,7 +2462,7 @@ function ProductSheet({
   const [checkoutTestimonials, setCheckoutTestimonials] = useState<TestimonialConfig[]>([]);
   const [countdownNow, setCountdownNow] = useState(Date.now());
   const scrollRef = useRef<HTMLDivElement>(null);
-  const images = product.images ?? [];
+  const images = useMemo(() => product.images ?? [], [product.images]);
   const gallery = useMemo(
     () =>
       buildProductGallery(

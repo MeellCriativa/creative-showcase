@@ -51,6 +51,8 @@ export type CartItemInput = {
   quantity?: number | string;
   variation?: string | null;
   price_option_id?: string | null;
+  affiliate_link_code?: string | null;
+  affiliate_link_clicked_at?: string | null;
 };
 
 export type PricedItem = {

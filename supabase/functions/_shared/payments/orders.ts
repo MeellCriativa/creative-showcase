@@ -66,6 +66,26 @@ const MAX_NOTE = 1000;
 const AFFILIATE_CODE_RE = /^[A-F0-9]{8}$/i;
 const AFFILIATE_CLICK_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const STORE_AFFILIATE_LINK_RE = /^[a-f0-9]{32}$/i;
+const STORE_AFFILIATE_ATTRIBUTION_MS = 30 * 24 * 60 * 60 * 1000;
+
+function secureStoreAffiliateAttribution(item: CartItemInput | undefined) {
+  const linkCode = String(item?.affiliate_link_code ?? "").trim().toLowerCase();
+  const capturedAt = Date.parse(String(item?.affiliate_link_clicked_at ?? ""));
+  const now = Date.now();
+  if (
+    !STORE_AFFILIATE_LINK_RE.test(linkCode) ||
+    !Number.isFinite(capturedAt) ||
+    capturedAt > now + 5 * 60 * 1000 ||
+    capturedAt < now - STORE_AFFILIATE_ATTRIBUTION_MS
+  ) {
+    return {};
+  }
+  return {
+    affiliate_link_code: linkCode,
+    affiliate_link_clicked_at: new Date(capturedAt).toISOString(),
+  };
+}
 
 type CouponQuote =
   | {
@@ -455,6 +475,7 @@ export async function createSecureOrder(input: SecureOrderInput): Promise<Secure
     items: priced.items.map((item, index) => ({
       ...item,
       coupon_eligible: coupon.eligibleItemIndexes.includes(index),
+      ...secureStoreAffiliateAttribution(input.items?.[index]),
     })),
     note: cleanText(input.note, MAX_NOTE),
     subtotal: totals.subtotal,

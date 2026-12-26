@@ -7,6 +7,7 @@
 import type { Locale } from "./config.ts";
 import type { MessagePaths, PluralPaths } from "./types.ts";
 
+import { affiliates } from "./namespaces/affiliates.ts";
 import { auth } from "./namespaces/auth.ts";
 import { catalog } from "./namespaces/catalog.ts";
 import { commemorativeDates } from "./namespaces/commemorativeDates.ts";
@@ -50,6 +51,7 @@ export const messages = {
   password: password.ptBR,
   forms: forms.ptBR,
   legal: legal.ptBR,
+  affiliates: affiliates.ptBR,
 };
 
 export type Messages = typeof messages;
@@ -79,6 +81,7 @@ export const messagesByLocale: Record<Locale, Messages> = {
     password: password.en,
     forms: forms.en,
     legal: legal.en,
+    affiliates: affiliates.en,
   },
   es: {
     common: common.es,
@@ -101,5 +104,6 @@ export const messagesByLocale: Record<Locale, Messages> = {
     password: password.es,
     forms: forms.es,
     legal: legal.es,
+    affiliates: affiliates.es,
   },
 };

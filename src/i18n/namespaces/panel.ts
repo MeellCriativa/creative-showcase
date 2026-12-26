@@ -64,6 +64,7 @@ export const panel = defineNamespace({
       shipping: "Envio",
       payments: "Pagamentos",
       stats: "Métricas",
+      affiliates: "Afiliados",
       mainNavigation: "Navegação do painel",
     },
     dashboard: {
@@ -225,6 +226,7 @@ export const panel = defineNamespace({
       shipping: "Shipping",
       payments: "Payments",
       stats: "Statistics",
+      affiliates: "Affiliates",
       mainNavigation: "Dashboard navigation",
     },
     dashboard: {
@@ -387,6 +389,7 @@ export const panel = defineNamespace({
       shipping: "Envío",
       payments: "Pagos",
       stats: "Estadísticas",
+      affiliates: "Afiliados",
       mainNavigation: "Navegación del panel",
     },
     dashboard: {

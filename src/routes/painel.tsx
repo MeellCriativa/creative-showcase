@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
-import { BarChart3, ClipboardList, CreditCard, LayoutGrid, Loader2, MessageCircle, Package, Palette, Store, Truck } from "lucide-react";
+import { BarChart3, ClipboardList, CreditCard, Handshake, LayoutGrid, Loader2, MessageCircle, Package, Palette, Store, Truck } from "lucide-react";
 
 import { useAuth } from "@/hooks/useAuth";
 import { useOrderNotifications } from "@/hooks/useOrderNotifications";
@@ -34,6 +34,7 @@ const tabs = [
   { to: "/painel/envio", labelKey: "panel.nav.shipping", icon: Truck, exact: false },
   { to: "/painel/pagamentos", labelKey: "panel.nav.payments", icon: CreditCard, exact: false },
   { to: "/painel/estatisticas", labelKey: "panel.nav.stats", icon: BarChart3, exact: false },
+  { to: "/painel/afiliados", labelKey: "panel.nav.affiliates", icon: Handshake, exact: false },
 ] as const;
 
 function PainelLayout() {

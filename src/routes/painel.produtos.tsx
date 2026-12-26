@@ -106,6 +106,8 @@ type Draft = {
   show_quantity: boolean;
   ready_for_delivery: boolean;
   allow_oversell: boolean;
+  affiliate_enabled: boolean;
+  affiliate_commission_percent: string;
 };
 
 const emptyDraft: Draft = {
@@ -150,6 +152,8 @@ const emptyDraft: Draft = {
   show_quantity: false,
   ready_for_delivery: false,
   allow_oversell: false,
+  affiliate_enabled: false,
+  affiliate_commission_percent: "10",
 };
 
 type ProductAvailabilityFilter = "all" | "available" | "unavailable";
@@ -203,6 +207,7 @@ function ProdutosPage() {
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [availabilityFilter, setAvailabilityFilter] = useState<ProductAvailabilityFilter>("all");
   const [sortOrder, setSortOrder] = useState<ProductSortOrder>("position");
+  const affiliateSchemaAvailable = !!catalog && Object.hasOwn(catalog, "affiliates_enabled");
 
   const currency = resolveStoreCurrency(catalog?.currency);
   const money = (value: number) => formatMoney(value, currency);
@@ -303,6 +308,11 @@ function ProdutosPage() {
         id: option.id || crypto.randomUUID(),
       })),
       checkout_link_overrides: product.checkout_link_overrides ?? {},
+      affiliate_enabled: product.affiliate_enabled ?? false,
+      affiliate_commission_percent:
+        product.affiliate_commission_percent != null
+          ? String(product.affiliate_commission_percent)
+          : "10",
       category_id: product.category_id ?? "",
       images: product.images ?? [],
       video: product.video_path
@@ -556,6 +566,13 @@ function ProdutosPage() {
                           {product.coupon_discount_percent}% OFF
                         </span>
                       )}
+                      {product.affiliate_enabled && (product.affiliate_commission_percent ?? 0) > 0 && (
+                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
+                          {t("affiliates.commission", {
+                            percent: product.affiliate_commission_percent,
+                          })}
+                        </span>
+                      )}
                     </div>
                     <div className="mt-3 min-w-0">
                       {priceRange ? (
@@ -658,6 +675,7 @@ function ProdutosPage() {
           catalogSlug={catalog.slug}
           currency={currency}
           categories={categories ?? []}
+          affiliateSchemaAvailable={affiliateSchemaAvailable}
           inventoryConfigured={!!draft.id && inventoryByProduct.has(draft.id)}
           nextPosition={products?.length ?? 0}
           onSaved={() => {
@@ -965,6 +983,7 @@ function ProductEditor({
   catalogSlug,
   currency,
   categories,
+  affiliateSchemaAvailable,
   nextPosition,
   inventoryConfigured,
   onSaved,
@@ -976,6 +995,7 @@ function ProductEditor({
   catalogSlug: string;
   currency: string;
   categories: { id: string; name: string }[];
+  affiliateSchemaAvailable: boolean;
   nextPosition: number;
   inventoryConfigured: boolean;
   onSaved: () => void;
@@ -1124,6 +1144,9 @@ function ProductEditor({
     const couponPercent = couponPercentText ? Number(couponPercentText) : null;
     const couponPriceOptionId = draft.coupon_price_option_id.trim() || null;
     const savedOptionIds = new Set(savedPriceOptions.map((option) => option.id));
+    const affiliateCommissionPercent = Number(
+      draft.affiliate_commission_percent.replace(",", "."),
+    );
     if (
       (couponCode && !/^[A-Z0-9_-]{3,32}$/.test(couponCode)) ||
       (couponPercentText &&
@@ -1136,6 +1159,16 @@ function ProductEditor({
         !savedOptionIds.has(couponPriceOptionId))
     ) {
       toast.error(t("products.editor.couponInvalid"));
+      return;
+    }
+    if (
+      affiliateSchemaAvailable &&
+      draft.affiliate_enabled &&
+      (!Number.isFinite(affiliateCommissionPercent) ||
+        affiliateCommissionPercent <= 0 ||
+        affiliateCommissionPercent > 90)
+    ) {
+      toast.error(t("affiliates.product.invalidCommission"));
       return;
     }
     const checkoutLinkOverrides = Object.fromEntries(
@@ -1213,6 +1246,14 @@ function ProductEditor({
         width_cm: isPhysical && draft.width_cm ? Number(draft.width_cm.replace(",", ".")) : null,
         height_cm: isPhysical && draft.height_cm ? Number(draft.height_cm.replace(",", ".")) : null,
         ...(checkoutLinksDirty ? { checkout_link_overrides: checkoutLinkOverrides } : {}),
+        ...(affiliateSchemaAvailable
+          ? {
+              affiliate_enabled: draft.affiliate_enabled,
+              affiliate_commission_percent: Number.isFinite(affiliateCommissionPercent)
+                ? affiliateCommissionPercent
+                : 0,
+            }
+          : {}),
       };
       const savedProduct = draft.id
         ? await supabase.from("products").update(payload).eq("id", draft.id).select("id").single()
@@ -1365,6 +1406,52 @@ function ProductEditor({
               className="input-base"
             />
           </div>
+
+          {affiliateSchemaAvailable && (
+            <section className="space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4 dark:border-emerald-900 dark:bg-emerald-950/20">
+              <label className="flex items-start gap-3">
+                <input
+                  type="checkbox"
+                  checked={draft.affiliate_enabled}
+                  onChange={(event) => set("affiliate_enabled", event.target.checked)}
+                  className="mt-1 size-4 accent-primary"
+                />
+                <span>
+                  <span className="block text-sm font-semibold text-foreground">
+                    {t("affiliates.product.allow")}
+                  </span>
+                  <span className="mt-1 block text-xs text-muted-foreground">
+                    {t("affiliates.product.allowHint")}
+                  </span>
+                </span>
+              </label>
+              {draft.affiliate_enabled && (
+                <label className="block">
+                  <span className="mb-1 block text-xs font-semibold text-foreground">
+                    {t("affiliates.product.percent")}
+                  </span>
+                  <div className="relative">
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={draft.affiliate_commission_percent}
+                      onChange={(event) =>
+                        set("affiliate_commission_percent", event.target.value)
+                      }
+                      aria-label={t("affiliates.product.percent")}
+                      className="input-base pr-8"
+                    />
+                    <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+                      %
+                    </span>
+                  </div>
+                  <span className="mt-1 block text-xs text-muted-foreground">
+                    {t("affiliates.product.percentHint")}
+                  </span>
+                </label>
+              )}
+            </section>
+          )}
 
           <div className="rounded-2xl border border-rose-200 bg-rose-50/60 p-4 dark:border-rose-900 dark:bg-rose-950/30">
             <label className="flex items-start gap-3">

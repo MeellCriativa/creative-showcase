@@ -21,10 +21,10 @@ export function normalizeVariationGroups(
   const indexByName = new Map<string, number>();
   for (const g of list) {
     if (!g) continue;
-    const name = String((g as any).name ?? "").trim();
+    const name = String(g.name ?? "").trim();
     if (!name) continue;
-    const options = Array.isArray((g as any).options)
-      ? (g as any).options.map((o: unknown) => String(o ?? "").trim()).filter(Boolean)
+    const options = Array.isArray(g.options)
+      ? g.options.map((o) => String(o ?? "").trim()).filter(Boolean)
       : [];
     const existingIdx = indexByName.get(name);
     if (existingIdx === undefined) {
@@ -95,6 +95,9 @@ export type Catalog = {
   pix_qr_path?: string | null;
   pix_qr_name?: string | null;
   plan?: string;
+  /** Configuração do programa nativo de afiliados (adicionada pela migration correspondente). */
+  affiliates_enabled?: boolean;
+  affiliate_approval_mode?: "manual" | "automatic";
 };
 
 export const DELIVERY_METHODS = [
@@ -159,6 +162,8 @@ export type Product = {
   coupon_code?: string | null;
   coupon_discount_percent?: number | null;
   coupon_price_option_id?: string | null;
+  affiliate_enabled?: boolean;
+  affiliate_commission_percent?: number | null;
   price_options: PriceOption[];
   checkout_link_overrides?: Record<string, string> | null;
   images: string[];

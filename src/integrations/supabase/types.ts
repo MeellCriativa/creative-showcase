@@ -235,6 +235,8 @@ export type Database = {
       catalogs: {
         Row: {
           accent_color: string
+          affiliate_approval_mode: string
+          affiliates_enabled: boolean
           background_color: string | null
           banner_autoplay: boolean
           banner_enabled: boolean
@@ -286,6 +288,8 @@ export type Database = {
         }
         Insert: {
           accent_color?: string
+          affiliate_approval_mode?: string
+          affiliates_enabled?: boolean
           background_color?: string | null
           banner_autoplay?: boolean
           banner_enabled?: boolean
@@ -337,6 +341,8 @@ export type Database = {
         }
         Update: {
           accent_color?: string
+          affiliate_approval_mode?: string
+          affiliates_enabled?: boolean
           background_color?: string | null
           banner_autoplay?: boolean
           banner_enabled?: boolean
@@ -1833,6 +1839,8 @@ export type Database = {
       }
       products: {
         Row: {
+          affiliate_commission_percent: number
+          affiliate_enabled: boolean
           additional_info: string | null
           available: boolean
           catalog_id: string
@@ -1880,6 +1888,8 @@ export type Database = {
           width_cm: number | null
         }
         Insert: {
+          affiliate_commission_percent?: number
+          affiliate_enabled?: boolean
           additional_info?: string | null
           available?: boolean
           catalog_id: string
@@ -1927,6 +1937,8 @@ export type Database = {
           width_cm?: number | null
         }
         Update: {
+          affiliate_commission_percent?: number
+          affiliate_enabled?: boolean
           additional_info?: string | null
           available?: boolean
           catalog_id?: string
@@ -1996,6 +2008,150 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      affiliate_profiles: {
+        Row: {
+          email: string
+          name: string
+          phone: string
+          pix_key: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          email: string
+          name: string
+          phone: string
+          pix_key: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          email?: string
+          name?: string
+          phone?: string
+          pix_key?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      catalog_affiliates: {
+        Row: {
+          affiliate_user_id: string
+          applied_at: string
+          catalog_id: string
+          id: string
+          reviewed_at: string | null
+          status: string
+        }
+        Insert: {
+          affiliate_user_id: string
+          applied_at?: string
+          catalog_id: string
+          id?: string
+          reviewed_at?: string | null
+          status?: string
+        }
+        Update: {
+          affiliate_user_id?: string
+          applied_at?: string
+          catalog_id?: string
+          id?: string
+          reviewed_at?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
+      affiliate_product_links: {
+        Row: {
+          catalog_affiliate_id: string
+          catalog_id: string
+          code: string
+          created_at: string
+          id: string
+          is_active: boolean
+          product_id: string
+        }
+        Insert: {
+          catalog_affiliate_id: string
+          catalog_id: string
+          code?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          product_id: string
+        }
+        Update: {
+          catalog_affiliate_id?: string
+          catalog_id?: string
+          code?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          product_id?: string
+        }
+        Relationships: []
+      }
+      affiliate_commissions: {
+        Row: {
+          affiliate_link_id: string | null
+          catalog_affiliate_id: string
+          catalog_id: string
+          commission_amount: number
+          commission_percent: number
+          created_at: string
+          currency: string
+          id: string
+          order_id: string
+          order_item_index: number
+          paid_at: string | null
+          payable_at: string | null
+          payout_reference: string | null
+          product_amount: number
+          product_id: string | null
+          product_name: string
+          status: string
+        }
+        Insert: {
+          affiliate_link_id: string | null
+          catalog_affiliate_id: string
+          catalog_id: string
+          commission_amount: number
+          commission_percent: number
+          created_at?: string
+          currency?: string
+          id?: string
+          order_id: string
+          order_item_index: number
+          paid_at?: string | null
+          payable_at?: string | null
+          payout_reference?: string | null
+          product_amount: number
+          product_id: string | null
+          product_name: string
+          status?: string
+        }
+        Update: {
+          affiliate_link_id?: string | null
+          catalog_affiliate_id?: string
+          catalog_id?: string
+          commission_amount?: number
+          commission_percent?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          order_id?: string
+          order_item_index?: number
+          paid_at?: string | null
+          payable_at?: string | null
+          payout_reference?: string | null
+          product_amount?: number
+          product_id?: string | null
+          product_name?: string
+          status?: string
+        }
+        Relationships: []
       }
       seller_order_notifications: {
         Row: {
@@ -2297,6 +2453,47 @@ export type Database = {
           ready_for_delivery: boolean
           status: string
         }[]
+      }
+      list_affiliate_products: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          catalog_id: string
+          category_id: string | null
+          category_name: string | null
+          commission_percent: number
+          currency: string
+          description: string | null
+          images: string[] | null
+          price: number
+          price_options: Json
+          product_id: string
+          product_created_at: string
+          product_name: string
+          sale_price: number | null
+          store_name: string
+          store_slug: string
+          variations: Json
+        }[]
+      }
+      request_catalog_affiliation: {
+        Args: { p_catalog_id: string }
+        Returns: { affiliate_id: string; affiliate_status: string }[]
+      }
+      create_affiliate_product_link: {
+        Args: { p_catalog_affiliate_id: string; p_product_id: string }
+        Returns: { link_code: string; link_id: string }[]
+      }
+      mark_affiliate_commissions_paid: {
+        Args: {
+          p_catalog_id: string
+          p_commission_ids: string[]
+          p_reference?: string | null
+        }
+        Returns: number
+      }
+      confirm_affiliate_offline_sale_received: {
+        Args: { p_commission_id: string }
+        Returns: boolean
       }
       save_product_inventory_settings: {
         Args: {

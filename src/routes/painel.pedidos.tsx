@@ -87,6 +87,13 @@ type OrderRow = {
   /** Moeda do pedido no momento da compra. NULL = pedido anterior à Etapa 1. */
   currency: string | null;
 };
+type NativeAffiliateSale = {
+  commission_amount: number;
+  currency: string;
+  product_name: string;
+  status: "pending_payment" | "payable" | "paid" | "void" | "review";
+  affiliate_name: string;
+};
 
 const STATUSES = [
   "novo",
@@ -165,6 +172,84 @@ function PedidosPage() {
   const affiliateIdentityByOrder = new Map(
     (affiliateIdentityQuery.data ?? []).map((identity) => [identity.order_id, identity]),
   );
+  const nativeAffiliateCommissionsQuery = useQuery({
+    queryKey: ["native-affiliate-order-commissions", catalog?.id],
+    enabled: !!catalog?.id,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("affiliate_commissions")
+        .select("order_id,catalog_affiliate_id,product_name,currency,commission_amount,status")
+        .eq("catalog_id", catalog!.id);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const commissionAffiliateIds = [
+    ...new Set(
+      (nativeAffiliateCommissionsQuery.data ?? []).map((commission) =>
+        commission.catalog_affiliate_id,
+      ),
+    ),
+  ];
+  const nativeAffiliateMembershipsQuery = useQuery({
+    queryKey: ["native-affiliate-order-memberships", catalog?.id, commissionAffiliateIds.join(",")],
+    enabled: !!catalog?.id && commissionAffiliateIds.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("catalog_affiliates")
+        .select("id,affiliate_user_id")
+        .in("id", commissionAffiliateIds);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const commissionAffiliateUserIds = [
+    ...new Set(
+      (nativeAffiliateMembershipsQuery.data ?? []).map(
+        (membership) => membership.affiliate_user_id,
+      ),
+    ),
+  ];
+  const nativeAffiliateProfilesQuery = useQuery({
+    queryKey: [
+      "native-affiliate-order-profiles",
+      catalog?.id,
+      commissionAffiliateUserIds.join(","),
+    ],
+    enabled: !!catalog?.id && commissionAffiliateUserIds.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("affiliate_profiles")
+        .select("user_id,name")
+        .in("user_id", commissionAffiliateUserIds);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const profileNameByUser = new Map(
+    (nativeAffiliateProfilesQuery.data ?? []).map((profile) => [profile.user_id, profile.name]),
+  );
+  const userByMembership = new Map(
+    (nativeAffiliateMembershipsQuery.data ?? []).map((membership) => [
+      membership.id,
+      membership.affiliate_user_id,
+    ]),
+  );
+  const nativeAffiliateSalesByOrder = new Map<string, NativeAffiliateSale[]>();
+  for (const commission of nativeAffiliateCommissionsQuery.data ?? []) {
+    const userId = userByMembership.get(commission.catalog_affiliate_id);
+    const sale: NativeAffiliateSale = {
+      commission_amount: Number(commission.commission_amount),
+      currency: commission.currency,
+      product_name: commission.product_name,
+      status: commission.status as NativeAffiliateSale["status"],
+      affiliate_name: userId ? (profileNameByUser.get(userId) ?? "") : "",
+    };
+    nativeAffiliateSalesByOrder.set(commission.order_id, [
+      ...(nativeAffiliateSalesByOrder.get(commission.order_id) ?? []),
+      sale,
+    ]);
+  }
 
   // O e-mail do comprador e os detalhes das entregas vêm de uma Edge Function
   // autenticada: RLS direta não expõe hash de token nem dados a anônimos.
@@ -364,6 +449,7 @@ function PedidosPage() {
             showAffiliateIdentity={catalog?.slug === "meell-criativa"}
             affiliateIdentity={affiliateIdentityByOrder.get(order.id) ?? null}
             affiliateIdentityUnavailable={affiliateIdentityQuery.isError}
+            nativeAffiliateSales={nativeAffiliateSalesByOrder.get(order.id) ?? []}
             deliveries={(deliveries ?? []).filter((d) => d.order_id === order.id)}
             onStatusChange={updateStatus}
             onDiscardOrder={discardOrder}
@@ -440,6 +526,7 @@ function OrderCard({
   showAffiliateIdentity,
   affiliateIdentity,
   affiliateIdentityUnavailable,
+  nativeAffiliateSales,
   deliveries,
   onStatusChange,
   onDiscardOrder,
@@ -449,6 +536,7 @@ function OrderCard({
   showAffiliateIdentity: boolean;
   affiliateIdentity: AffiliateOrderIdentity | null;
   affiliateIdentityUnavailable: boolean;
+  nativeAffiliateSales: NativeAffiliateSale[];
   deliveries: DigitalDelivery[];
   onStatusChange: (id: string, status: string) => Promise<boolean>;
   onDiscardOrder: (id: string) => Promise<boolean>;
@@ -796,6 +884,35 @@ function OrderCard({
               aff_click: {order.affiliate_click_id}
             </p>
           )}
+        </div>
+      )}
+
+      {nativeAffiliateSales.length > 0 && (
+        <div className="mt-3 space-y-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-950 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-100">
+          {nativeAffiliateSales.map((sale, index) => (
+            <div key={`${sale.product_name}:${index}`}>
+              <p className="font-semibold">
+                {t("affiliates.commissionAffiliate")}: {sale.affiliate_name || "—"}
+              </p>
+              <p className="mt-0.5">
+                {sale.product_name} · {t("affiliates.commission")}:{" "}
+                {formatMoney(sale.commission_amount, sale.currency)}
+              </p>
+              <p className="mt-0.5 text-emerald-800 dark:text-emerald-200">
+                {t(
+                  sale.status === "payable"
+                    ? "affiliates.payable"
+                    : sale.status === "paid"
+                      ? "affiliates.paid"
+                      : sale.status === "void"
+                        ? "affiliates.void"
+                        : sale.status === "review"
+                          ? "affiliates.review"
+                          : "affiliates.pendingPayment",
+                )}
+              </p>
+            </div>
+          ))}
         </div>
       )}
 
