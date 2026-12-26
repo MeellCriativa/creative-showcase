@@ -220,6 +220,14 @@ function AffiliateMarketplace() {
     return () => document.removeEventListener("keydown", closeOnEscape);
   }, [selectedProduct]);
 
+  useEffect(() => {
+    if (!productsQuery.data?.length || typeof window === "undefined") return;
+    const productId = new URLSearchParams(window.location.search).get("produto");
+    if (!productId) return;
+    const product = productsQuery.data.find((item) => item.product_id === productId);
+    if (product) setSelectedProduct(product);
+  }, [productsQuery.data, user?.id]);
+
   const membershipsByCatalog = new Map(
     (membershipsQuery.data ?? []).map((membership) => [membership.catalog_id, membership]),
   );

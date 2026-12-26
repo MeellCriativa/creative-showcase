@@ -11,9 +11,18 @@ test("catalog starts with the first ordered category selected and keeps category
   const hook = read("src/hooks/useCatalog.ts");
   const styles = read("src/styles.css");
 
-  assert.match(catalog, /const activeFilter = filter \?\? data\?\.categories\[0\]\?\.id \?\? "all"/);
-  assert.match(catalog, /categories\.map\(\(c\) => \(\{ id: c\.id, label: c\.name \}\)\),\s*\.\.\.FILTERS/);
-  assert.match(catalog, /className="category-filter-scroll mt-5 flex gap-2 overflow-x-auto px-5 pb-2"/);
+  assert.match(
+    catalog,
+    /const activeFilter = filter \?\? data\?\.categories\[0\]\?\.id \?\? "all"/,
+  );
+  assert.match(
+    catalog,
+    /categories\.map\(\(c\) => \(\{ id: c\.id, label: c\.name \}\)\),\s*\.\.\.FILTERS/,
+  );
+  assert.match(
+    catalog,
+    /className="category-filter-scroll mt-5 flex gap-2 overflow-x-auto px-5 pb-2"/,
+  );
   assert.match(hook, /\.order\("position"\)/);
   assert.match(styles, /\.category-filter-scroll::-webkit-scrollbar-thumb/);
   assert.match(styles, /scrollbar-width: thin/);
@@ -54,4 +63,17 @@ test("category editor explains that arrow order controls the default highlighted
   assert.match(page, /move\(categories, index, -1\)/);
   assert.match(page, /move\(categories, index, 1\)/);
   assert.match(messages, /orderHint:/);
+});
+
+test("category editor can rename categories and assign uncategorized products", () => {
+  const page = read("src/routes/painel.categorias.tsx");
+  const messages = read("src/i18n/namespaces/categories.ts");
+
+  assert.match(page, /saveCategoryName/);
+  assert.match(page, /\.from\("categories"\)\s*\.update\(\{ name: editingName\.trim\(\) \}\)/);
+  assert.match(page, /useProducts\(catalog\?\.id\)/);
+  assert.match(page, /uncategorizedTitle/);
+  assert.match(page, /\.update\(\{ category_id: categoryId \|\| null \}\)/);
+  assert.match(messages, /uncategorizedHint:/);
+  assert.match(messages, /rename:/);
 });

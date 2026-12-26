@@ -47,6 +47,7 @@ export const catalog = defineNamespace({
     product: {
       add: "+ Adicionar",
       soldOut: "Esgotado",
+      affiliateLink: "Obter link · {{percent}}%",
       soldOutTitle: "Produto esgotado",
       addWithPrice: "Adicionar • {{price}}",
       buyNowWithPrice: "Comprar agora • {{price}}",
@@ -352,6 +353,7 @@ export const catalog = defineNamespace({
     product: {
       add: "+ Add",
       soldOut: "Sold out",
+      affiliateLink: "Get link · {{percent}}%",
       soldOutTitle: "Product sold out",
       addWithPrice: "Add • {{price}}",
       buyNowWithPrice: "Buy now • {{price}}",
@@ -651,6 +653,7 @@ export const catalog = defineNamespace({
     product: {
       add: "+ Agregar",
       soldOut: "Agotado",
+      affiliateLink: "Obtener enlace · {{percent}}%",
       soldOutTitle: "Producto agotado",
       addWithPrice: "Agregar • {{price}}",
       buyNowWithPrice: "Comprar ahora • {{price}}",

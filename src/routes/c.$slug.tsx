@@ -5,6 +5,7 @@ import {
   Check,
   ChevronLeft,
   Copy,
+  Handshake,
   LayoutGrid,
   Loader2,
   MessageCircle,
@@ -2244,6 +2245,19 @@ function PublicCatalog() {
                     ? t("catalog.product.add")
                     : t("catalog.product.soldOut")}
                 </button>
+                {loadedCatalog.affiliates_enabled &&
+                  product.affiliate_enabled &&
+                  Number(product.affiliate_commission_percent ?? 0) > 0 && (
+                    <a
+                      href={`/afiliados?produto=${encodeURIComponent(product.id)}`}
+                      className="mt-1 flex w-full items-center justify-center gap-1 rounded-lg border border-border px-1.5 py-1.5 text-[10px] font-semibold text-primary transition-colors hover:bg-accent"
+                    >
+                      <Handshake className="size-3 shrink-0" />
+                      {t("catalog.product.affiliateLink", {
+                        percent: Number(product.affiliate_commission_percent),
+                      })}
+                    </a>
+                  )}
               </div>
             </article>
           );

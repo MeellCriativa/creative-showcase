@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowDown, ArrowUp, Loader2, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { useCategories, useMyCatalog } from "@/hooks/useCatalog";
+import { useCategories, useMyCatalog, useProducts } from "@/hooks/useCatalog";
 import { useI18n } from "@/i18n";
 import type { Category } from "@/lib/catalog";
 
@@ -20,10 +20,16 @@ function CategoriasPage() {
   const queryClient = useQueryClient();
   const { data: catalog } = useMyCatalog(user?.id);
   const { data: categories, isLoading } = useCategories(catalog?.id);
+  const { data: products } = useProducts(catalog?.id);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingName, setEditingName] = useState("");
 
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ["categories", catalog?.id] });
+  const refresh = () => {
+    void queryClient.invalidateQueries({ queryKey: ["categories", catalog?.id] });
+    void queryClient.invalidateQueries({ queryKey: ["products", catalog?.id] });
+  };
 
   async function addCategory(e: React.FormEvent) {
     e.preventDefault();
@@ -47,6 +53,39 @@ function CategoriasPage() {
     const { error } = await supabase.from("categories").delete().eq("id", id);
     if (error) toast.error(t("categories.errors.deleteFailed"));
     else void refresh();
+  }
+
+  async function saveCategoryName(id: string) {
+    if (!catalog || !editingName.trim()) return;
+    setBusy(true);
+    const { error } = await supabase
+      .from("categories")
+      .update({ name: editingName.trim() })
+      .eq("id", id)
+      .eq("catalog_id", catalog.id);
+    setBusy(false);
+    if (error) {
+      toast.error(t("categories.errors.updateFailed"));
+      return;
+    }
+    setEditingId(null);
+    setEditingName("");
+    toast.success(t("categories.saved"));
+    void refresh();
+  }
+
+  async function assignProduct(productId: string, categoryId: string) {
+    if (!catalog) return;
+    const { error } = await supabase
+      .from("products")
+      .update({ category_id: categoryId || null })
+      .eq("id", productId)
+      .eq("catalog_id", catalog.id);
+    if (error) {
+      toast.error(t("categories.errors.assignFailed"));
+      return;
+    }
+    void refresh();
   }
 
   async function move(list: Category[], index: number, direction: -1 | 1) {
@@ -100,21 +139,124 @@ function CategoriasPage() {
             key={cat.id}
             className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-2xl border border-border bg-card p-3"
           >
-            <p className="truncate font-medium text-foreground">{cat.name}</p>
-            <div className="flex shrink-0 items-center gap-1">
-              <IconBtn label={t("categories.moveUp")} onClick={() => move(categories, index, -1)}>
-                <ArrowUp className="size-4" />
-              </IconBtn>
-              <IconBtn label={t("categories.moveDown")} onClick={() => move(categories, index, 1)}>
-                <ArrowDown className="size-4" />
-              </IconBtn>
-              <IconBtn label={t("categories.delete")} onClick={() => remove(cat.id)} danger>
-                <Trash2 className="size-4" />
-              </IconBtn>
-            </div>
+            {editingId === cat.id ? (
+              <form
+                className="flex min-w-0 gap-2"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void saveCategoryName(cat.id);
+                }}
+              >
+                <input
+                  value={editingName}
+                  onChange={(event) => setEditingName(event.target.value)}
+                  aria-label={t("categories.namePlaceholder")}
+                  className="min-w-0 flex-1 rounded-xl border border-input bg-background px-3 py-2 text-sm outline-none focus:border-primary"
+                  autoFocus
+                />
+                <IconBtn label={t("categories.save")} onClick={() => void saveCategoryName(cat.id)}>
+                  <Check className="size-4" />
+                </IconBtn>
+                <IconBtn
+                  label={t("categories.cancel")}
+                  onClick={() => {
+                    setEditingId(null);
+                    setEditingName("");
+                  }}
+                >
+                  <X className="size-4" />
+                </IconBtn>
+              </form>
+            ) : (
+              <>
+                <div className="min-w-0">
+                  <p className="truncate font-medium text-foreground">{cat.name}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {t("categories.productCount", {
+                      count:
+                        products?.filter((product) => product.category_id === cat.id).length ?? 0,
+                    })}
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-1">
+                  <IconBtn
+                    label={t("categories.rename")}
+                    onClick={() => {
+                      setEditingId(cat.id);
+                      setEditingName(cat.name);
+                    }}
+                  >
+                    <Pencil className="size-4" />
+                  </IconBtn>
+                  <IconBtn
+                    label={t("categories.moveUp")}
+                    onClick={() => move(categories, index, -1)}
+                  >
+                    <ArrowUp className="size-4" />
+                  </IconBtn>
+                  <IconBtn
+                    label={t("categories.moveDown")}
+                    onClick={() => move(categories, index, 1)}
+                  >
+                    <ArrowDown className="size-4" />
+                  </IconBtn>
+                  <IconBtn label={t("categories.delete")} onClick={() => remove(cat.id)} danger>
+                    <Trash2 className="size-4" />
+                  </IconBtn>
+                </div>
+              </>
+            )}
           </div>
         ))}
       </div>
+
+      {!!products?.filter((product) => !product.category_id).length && (
+        <section className="mt-8 space-y-3">
+          <div>
+            <h2 className="font-semibold text-foreground">
+              {t("categories.uncategorizedTitle", {
+                count: products.filter((product) => !product.category_id).length,
+              })}
+            </h2>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {t("categories.uncategorizedHint")}
+            </p>
+          </div>
+          <div className="space-y-2">
+            {products
+              .filter((product) => !product.category_id)
+              .map((product) => (
+                <label
+                  key={product.id}
+                  className="grid grid-cols-[minmax(0,1fr)_minmax(9rem,auto)] items-center gap-3 rounded-xl border border-border bg-card p-3"
+                >
+                  <span className="truncate text-sm font-medium text-foreground">
+                    {product.name}
+                  </span>
+                  <select
+                    value=""
+                    onChange={(event) => void assignProduct(product.id, event.target.value)}
+                    aria-label={t("categories.assignProduct", { product: product.name })}
+                    className="min-w-0 rounded-lg border border-input bg-background px-2 py-2 text-xs"
+                  >
+                    <option value="">{t("categories.assignCategory")}</option>
+                    {categories?.map((category) => (
+                      <option key={category.id} value={category.id}>
+                        {category.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+          </div>
+          <Link
+            to="/painel/produtos"
+            className="inline-flex text-sm font-semibold text-primary underline underline-offset-4"
+          >
+            {t("categories.goToProducts")}
+          </Link>
+        </section>
+      )}
     </div>
   );
 }
