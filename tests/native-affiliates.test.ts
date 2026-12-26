@@ -148,4 +148,8 @@ test("eligible public storefront products link directly to their affiliate offer
   assert.match(checkout, /catalog\.product\.affiliateLink/);
   assert.match(checkout, /\/afiliados\?produto=\$\{encodeURIComponent\(product\.id\)\}/);
   assert.match(marketplace, /new URLSearchParams\(window\.location\.search\)\.get\("produto"\)/);
+  assert.match(marketplace, /ownedCatalog\?\.id === product\.catalog_id/);
+  assert.match(marketplace, /affiliates\.ownStoreCannotAffiliate/);
+  assert.match(marketplace, /affiliates\.programUnavailable/);
+  assert.match(marketplace, /affiliates\.linkCopyFailed/);
 });

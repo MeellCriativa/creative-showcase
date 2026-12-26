@@ -31,6 +31,11 @@ export const affiliates = defineNamespace({
     saveProfile: "Salvar dados",
     profileSaved: "Dados salvos.",
     profileRequired: "Preencha nome, celular e chave Pix antes de se candidatar.",
+    ownStoreCannotAffiliate:
+      "Você não pode se afiliar à sua própria loja. Entre com uma conta de afiliado diferente.",
+    programUnavailable:
+      "Este programa de afiliados não está disponível para esta conta. Confira se a loja aceita afiliados.",
+    productUnavailable: "Este produto não está mais disponível para afiliados.",
     loginError: "Não foi possível entrar. Confira o e-mail e a senha.",
     registerSent: "Conta criada. Confira seu e-mail para confirmar o cadastro e depois entre.",
     registerError: "Não foi possível criar a conta. Verifique se o e-mail já está cadastrado.",
@@ -47,6 +52,8 @@ export const affiliates = defineNamespace({
     copyLink: "Copiar link",
     linkCopied: "Link de afiliado copiado.",
     linkError: "Não foi possível gerar o link.",
+    linkCopyFailed:
+      "Link criado, mas não foi possível copiar. O endereço ficará disponível nesta tela.",
     myLinks: "Meus links",
     myCommissions: "Minhas comissões",
     noLinks: "Gere seu link exclusivo para começar a divulgar.",
@@ -171,6 +178,11 @@ export const affiliates = defineNamespace({
     saveProfile: "Save details",
     profileSaved: "Details saved.",
     profileRequired: "Enter your name, phone, and Pix key before applying.",
+    ownStoreCannotAffiliate:
+      "You can't affiliate your own store. Sign in with a separate affiliate account.",
+    programUnavailable:
+      "This affiliate program is unavailable for this account. Check whether the store accepts affiliates.",
+    productUnavailable: "This product is no longer available for affiliates.",
     loginError: "Could not sign in. Check your email and password.",
     registerSent: "Account created. Confirm it by email, then sign in.",
     registerError: "Could not create the account. Check whether the email is already registered.",
@@ -187,6 +199,8 @@ export const affiliates = defineNamespace({
     copyLink: "Copy link",
     linkCopied: "Affiliate link copied.",
     linkError: "Could not generate the link.",
+    linkCopyFailed:
+      "Link created, but it could not be copied. The address will remain available here.",
     myLinks: "My links",
     myCommissions: "My commissions",
     noLinks: "Generate your exclusive link to start promoting.",
@@ -310,6 +324,11 @@ export const affiliates = defineNamespace({
     saveProfile: "Guardar datos",
     profileSaved: "Datos guardados.",
     profileRequired: "Completa nombre, móvil y clave Pix antes de solicitar.",
+    ownStoreCannotAffiliate:
+      "No puedes afiliarte a tu propia tienda. Inicia sesión con otra cuenta de afiliado.",
+    programUnavailable:
+      "Este programa de afiliados no está disponible para esta cuenta. Comprueba si la tienda acepta afiliados.",
+    productUnavailable: "Este producto ya no está disponible para afiliados.",
     loginError: "No se pudo iniciar sesión. Revisa el correo y la contraseña.",
     registerSent: "Cuenta creada. Confírmala por correo y luego inicia sesión.",
     registerError: "No se pudo crear la cuenta. Comprueba si el correo ya existe.",
@@ -326,6 +345,7 @@ export const affiliates = defineNamespace({
     copyLink: "Copiar enlace",
     linkCopied: "Enlace de afiliado copiado.",
     linkError: "No se pudo generar el enlace.",
+    linkCopyFailed: "Enlace creado, pero no se pudo copiar. La dirección seguirá disponible aquí.",
     myLinks: "Mis enlaces",
     myCommissions: "Mis comisiones",
     noLinks: "Genera tu enlace exclusivo para empezar a promocionar.",

@@ -17,6 +17,7 @@ import {
 import { toast } from "sonner";
 
 import { useAuth } from "@/hooks/useAuth";
+import { useMyCatalog } from "@/hooks/useCatalog";
 import { supabase } from "@/integrations/supabase/client";
 import { LanguageSelector, useI18n } from "@/i18n";
 import { formatMoney } from "@/lib/currency";
@@ -129,6 +130,7 @@ function priceLabel(product: AffiliateProduct): string {
 function AffiliateMarketplace() {
   const { t } = useI18n();
   const { user, loading: authLoading } = useAuth();
+  const { data: ownedCatalog } = useMyCatalog(user?.id);
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
@@ -318,8 +320,27 @@ function AffiliateMarketplace() {
     }
   }
 
+  function showAffiliateFlowError(error: unknown, catalogId: string, fallback: string) {
+    const errorMessage = error instanceof Error ? error.message : String(error ?? "");
+    if (ownedCatalog?.id === catalogId) {
+      toast.error(t("affiliates.ownStoreCannotAffiliate"));
+    } else if (errorMessage.includes("affiliate_program_unavailable")) {
+      toast.error(t("affiliates.programUnavailable"));
+    } else if (errorMessage.includes("affiliate_profile_required")) {
+      toast.error(t("affiliates.profileRequired"));
+    } else if (errorMessage.includes("affiliate_product_unavailable")) {
+      toast.error(t("affiliates.productUnavailable"));
+    } else {
+      toast.error(fallback);
+    }
+  }
+
   async function applyToStore(catalogId: string) {
     if (!user) return;
+    if (ownedCatalog?.id === catalogId) {
+      toast.error(t("affiliates.ownStoreCannotAffiliate"));
+      return;
+    }
     if (!profileSaved || !profileName.trim() || !profilePhone.trim() || !profilePix.trim()) {
       toast.error(t("affiliates.profileRequired"));
       document.getElementById("affiliate-profile")?.scrollIntoView({ behavior: "smooth" });
@@ -333,8 +354,8 @@ function AffiliateMarketplace() {
       if (error) throw error;
       await queryClient.invalidateQueries({ queryKey: ["affiliate-memberships", user.id] });
       toast.success(t("affiliates.applySuccess"));
-    } catch {
-      toast.error(t("affiliates.applyError"));
+    } catch (error) {
+      showAffiliateFlowError(error, catalogId, t("affiliates.applyError"));
     } finally {
       setBusy(false);
     }
@@ -347,8 +368,8 @@ function AffiliateMarketplace() {
     setBusy(true);
     try {
       await createAndCopyAffiliateLink(product, membership.id);
-    } catch {
-      toast.error(t("affiliates.linkError"));
+    } catch (error) {
+      showAffiliateFlowError(error, product.catalog_id, t("affiliates.linkError"));
     } finally {
       setBusy(false);
     }
@@ -381,15 +402,20 @@ function AffiliateMarketplace() {
       null,
       !hasProductPriceOptions(product),
     );
-    if (!(await writeToClipboard(url))) throw new Error("clipboard_failed");
-    toast.success(t("affiliates.linkCopied"));
+    const copied = await writeToClipboard(url);
     if (user) {
       await queryClient.invalidateQueries({ queryKey: ["affiliate-product-links", user.id] });
     }
+    if (copied) toast.success(t("affiliates.linkCopied"));
+    else toast.info(t("affiliates.linkCopyFailed"));
   }
 
   async function obtainAutomaticLink(product: AffiliateProduct) {
     if (!user) return;
+    if (ownedCatalog?.id === product.catalog_id) {
+      toast.error(t("affiliates.ownStoreCannotAffiliate"));
+      return;
+    }
     if (!profileSaved || !profileName.trim() || !profilePhone.trim() || !profilePix.trim()) {
       toast.error(t("affiliates.profileRequired"));
       document.getElementById("affiliate-profile")?.scrollIntoView({ behavior: "smooth" });
@@ -412,28 +438,24 @@ function AffiliateMarketplace() {
       }
 
       await createAndCopyAffiliateLink(product, membership.affiliate_id);
-    } catch {
-      toast.error(t("affiliates.linkError"));
+    } catch (error) {
+      showAffiliateFlowError(error, product.catalog_id, t("affiliates.linkError"));
     } finally {
       setBusy(false);
     }
   }
 
   async function copyExistingLink(product: AffiliateProduct, link: AffiliateLink) {
-    try {
-      const url = buildStoreAffiliateCheckoutUrl(
-        SITE_URL,
-        product.store_slug,
-        product.product_id,
-        link.code,
-        null,
-        !hasProductPriceOptions(product),
-      );
-      if (!(await writeToClipboard(url))) throw new Error("clipboard_failed");
-      toast.success(t("affiliates.linkCopied"));
-    } catch {
-      toast.error(t("affiliates.linkError"));
-    }
+    const url = buildStoreAffiliateCheckoutUrl(
+      SITE_URL,
+      product.store_slug,
+      product.product_id,
+      link.code,
+      null,
+      !hasProductPriceOptions(product),
+    );
+    if (await writeToClipboard(url)) toast.success(t("affiliates.linkCopied"));
+    else toast.info(t("affiliates.linkCopyFailed"));
   }
 
   async function copyAffiliateAreaLink() {
