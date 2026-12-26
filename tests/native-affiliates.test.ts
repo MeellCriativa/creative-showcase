@@ -132,6 +132,9 @@ test("native affiliate access rules, seller settings, commission confirmation, a
   assert.match(marketplace, /affiliates\.cookieDuration/);
   assert.match(marketplace, /affiliates\.obtainAffiliateLink/);
   assert.match(marketplace, /create_affiliate_product_link/);
+  assert.match(marketplace, /async function obtainAutomaticLink/);
+  assert.match(marketplace, /membership\.affiliate_status !== "approved"/);
+  assert.match(marketplace, /product\.affiliate_approval_mode === "automatic"/);
   assert.match(marketplace, /buildStoreAffiliateCheckoutUrl/);
   assert.match(sellerPanel, /manualApproval/);
   assert.match(sellerPanel, /automaticApproval/);

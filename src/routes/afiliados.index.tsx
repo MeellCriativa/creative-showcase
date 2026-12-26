@@ -338,36 +338,72 @@ function AffiliateMarketplace() {
     if (!membership || membership.status !== "approved") return;
     setBusy(true);
     try {
-      let link = linksByProduct.get(`${product.catalog_id}:${product.product_id}`);
-      if (!link) {
-        const { data, error } = await supabase.rpc("create_affiliate_product_link", {
-          p_catalog_affiliate_id: membership.id,
-          p_product_id: product.product_id,
-        });
-        if (error) throw error;
-        const created = data?.[0];
-        if (!created) throw new Error("link_not_created");
-        link = {
-          id: created.link_id,
-          code: created.link_code,
-          catalog_affiliate_id: membership.id,
-          catalog_id: product.catalog_id,
-          product_id: product.product_id,
-          is_active: true,
-        };
-      }
-      const url = buildStoreAffiliateCheckoutUrl(
-        SITE_URL,
-        product.store_slug,
-        product.product_id,
-        link.code,
-        null,
-        !hasProductPriceOptions(product),
-      );
-      const copied = await writeToClipboard(url);
-      if (!copied) throw new Error("clipboard_failed");
-      toast.success(t("affiliates.linkCopied"));
+      await createAndCopyAffiliateLink(product, membership.id);
+    } catch {
+      toast.error(t("affiliates.linkError"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function createAndCopyAffiliateLink(product: AffiliateProduct, membershipId: string) {
+    let link = linksByProduct.get(`${product.catalog_id}:${product.product_id}`);
+    if (!link) {
+      const { data, error } = await supabase.rpc("create_affiliate_product_link", {
+        p_catalog_affiliate_id: membershipId,
+        p_product_id: product.product_id,
+      });
+      if (error) throw error;
+      const created = data?.[0];
+      if (!created) throw new Error("link_not_created");
+      link = {
+        id: created.link_id,
+        code: created.link_code,
+        catalog_affiliate_id: membershipId,
+        catalog_id: product.catalog_id,
+        product_id: product.product_id,
+        is_active: true,
+      };
+    }
+    const url = buildStoreAffiliateCheckoutUrl(
+      SITE_URL,
+      product.store_slug,
+      product.product_id,
+      link.code,
+      null,
+      !hasProductPriceOptions(product),
+    );
+    if (!(await writeToClipboard(url))) throw new Error("clipboard_failed");
+    toast.success(t("affiliates.linkCopied"));
+    if (user) {
       await queryClient.invalidateQueries({ queryKey: ["affiliate-product-links", user.id] });
+    }
+  }
+
+  async function obtainAutomaticLink(product: AffiliateProduct) {
+    if (!user) return;
+    if (!profileSaved || !profileName.trim() || !profilePhone.trim() || !profilePix.trim()) {
+      toast.error(t("affiliates.profileRequired"));
+      document.getElementById("affiliate-profile")?.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+
+    setBusy(true);
+    try {
+      const { data, error } = await supabase.rpc("request_catalog_affiliation", {
+        p_catalog_id: product.catalog_id,
+      });
+      if (error) throw error;
+      const membership = data?.[0];
+      if (!membership?.affiliate_id) throw new Error("affiliate_membership_not_created");
+      await queryClient.invalidateQueries({ queryKey: ["affiliate-memberships", user.id] });
+
+      if (membership.affiliate_status !== "approved") {
+        toast.success(t("affiliates.applySuccess"));
+        return;
+      }
+
+      await createAndCopyAffiliateLink(product, membership.affiliate_id);
     } catch {
       toast.error(t("affiliates.linkError"));
     } finally {
@@ -752,14 +788,22 @@ function AffiliateMarketplace() {
                             >
                               {t("affiliates.loginTitle")}
                             </a>
-                          ) : !membership ? (
+                          ) : !membership || membership.status === "rejected" ? (
                             <button
                               type="button"
                               disabled={busy}
-                              onClick={() => void applyToStore(product.catalog_id)}
+                              onClick={() =>
+                                product.affiliate_approval_mode === "automatic"
+                                  ? void obtainAutomaticLink(product)
+                                  : void applyToStore(product.catalog_id)
+                              }
                               className="min-h-10 w-full rounded-xl bg-primary px-2 text-xs font-bold text-primary-foreground disabled:opacity-50"
                             >
-                              {t("affiliates.apply")}
+                              {product.affiliate_approval_mode === "automatic"
+                                ? t("affiliates.obtainAffiliateLink")
+                                : membership
+                                  ? t("affiliates.applyAgain")
+                                  : t("affiliates.apply")}
                             </button>
                           ) : membership.status === "approved" ? (
                             <button
@@ -1069,10 +1113,18 @@ function AffiliateMarketplace() {
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={() => void applyToStore(selectedProduct.catalog_id)}
+                  onClick={() =>
+                    selectedProduct.affiliate_approval_mode === "automatic"
+                      ? void obtainAutomaticLink(selectedProduct)
+                      : void applyToStore(selectedProduct.catalog_id)
+                  }
                   className="w-full rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground disabled:opacity-50"
                 >
-                  {selectedMembership ? t("affiliates.applyAgain") : t("affiliates.apply")}
+                  {selectedProduct.affiliate_approval_mode === "automatic"
+                    ? t("affiliates.obtainAffiliateLink")
+                    : selectedMembership
+                      ? t("affiliates.applyAgain")
+                      : t("affiliates.apply")}
                 </button>
               ) : selectedMembership.status === "approved" ? (
                 <button
