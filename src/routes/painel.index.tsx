@@ -11,6 +11,7 @@ import {
   Copy,
   ExternalLink,
   Eye,
+  Handshake,
   KeyboardIcon,
   Loader2,
   LogOut,
@@ -727,6 +728,12 @@ function PainelHome() {
           icon={Tag}
           title={t("panel.coupons.shortcut")}
           text={t("panel.coupons.shortcutText")}
+        />
+        <ShortcutLink
+          to="/painel/afiliados"
+          icon={Handshake}
+          title={t("panel.nav.affiliates")}
+          text={t("panel.dashboard.affiliatesText")}
         />
         <ShortcutLink
           to="/painel/estoque"

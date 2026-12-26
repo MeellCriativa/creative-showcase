@@ -31,6 +31,13 @@ test("Atalho de cupons fica disponível no início do painel", () => {
   assert.match(source, /panel\.coupons\.shortcutText/);
 });
 
+test("Atalho de Afiliados fica disponível no início do painel", () => {
+  const source = read("src/routes/painel.index.tsx");
+  assert.match(source, /to="\/painel\/afiliados"/);
+  assert.match(source, /panel\.nav\.affiliates/);
+  assert.match(source, /panel\.dashboard\.affiliatesText/);
+});
+
 test("Recursos permanentes do painel continuam presentes", () => {
   const source = read("src/routes/painel.index.tsx");
   assert.match(source, /panel\.dashboard\.editStoreLink/);
