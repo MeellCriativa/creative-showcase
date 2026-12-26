@@ -28,6 +28,17 @@ test("catalog starts with the first ordered category selected and keeps category
   assert.match(styles, /scrollbar-width: thin/);
 });
 
+test("public product cards follow the larger product-manager layout", () => {
+  const catalog = read("src/routes/c.$slug.tsx");
+  const productManager = read("src/routes/painel.produtos.tsx");
+
+  assert.match(catalog, /grid grid-cols-1 gap-3 px-5 min-\[440px\]:grid-cols-2/);
+  assert.match(catalog, /aspect-\[4\/3\].*bg-muted\/50/);
+  assert.match(catalog, /className="size-full object-contain"/);
+  assert.match(catalog, /text-lg font-extrabold tracking-tight/);
+  assert.match(productManager, /aspect-\[4\/3\]/);
+});
+
 test("catalog view includes direct social buttons, how-to and store details", () => {
   const catalog = read("src/routes/c.$slug.tsx");
   const messages = read("src/i18n/namespaces/catalog.ts");

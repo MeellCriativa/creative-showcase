@@ -10,6 +10,7 @@ import {
   Loader2,
   MessageCircle,
   Minus,
+  Package,
   Play,
   Plus,
   Trash2,
@@ -2099,7 +2100,7 @@ function PublicCatalog() {
 
       <section
         hidden={directCheckoutActive || directCheckoutError}
-        className="mt-5 grid grid-cols-3 gap-2 px-5"
+        className="mt-5 grid grid-cols-1 gap-3 px-5 min-[440px]:grid-cols-2"
       >
         {products.length === 0 && (
           <p className="col-span-2 rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
@@ -2142,15 +2143,19 @@ function PublicCatalog() {
           return (
             <article
               key={product.id}
-              className="overflow-hidden rounded-2xl border border-border bg-card"
+              className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow hover:shadow-md"
             >
-              <button onClick={() => setSelected(product)} className="block w-full text-left">
-                <div className="relative aspect-square w-full bg-muted">
+              <button
+                type="button"
+                onClick={() => setSelected(product)}
+                className="block w-full min-w-0 text-left"
+              >
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted/50">
                   {cardImage && (
                     <img
                       src={optimizedImageUrl(cardImage, IMAGE_WIDTHS.card) ?? cardImage}
                       srcSet={optimizedImageSrcSet(cardImage) ?? undefined}
-                      sizes="(max-width: 640px) 33vw, 240px"
+                      sizes="(max-width: 440px) 90vw, 220px"
                       alt={product.name}
                       width={IMAGE_WIDTHS.card}
                       height={IMAGE_WIDTHS.card}
@@ -2158,8 +2163,13 @@ function PublicCatalog() {
                       fetchPriority={index === 0 ? "high" : "auto"}
                       decoding="async"
                       onError={imageFallback(cardImage)}
-                      className="h-full w-full object-cover"
+                      className="size-full object-contain"
                     />
+                  )}
+                  {!cardImage && (
+                    <div className="grid size-full place-items-center text-primary/60">
+                      <Package className="size-10" aria-hidden />
+                    </div>
                   )}
                   {couponPercent !== null && (
                     <span className="absolute left-2 top-2 rounded-full bg-rose-600 px-2.5 py-1 text-[11px] font-extrabold text-white shadow">
@@ -2174,28 +2184,31 @@ function PublicCatalog() {
                     </span>
                   )}
                 </div>
-                <div className="p-2">
-                  <p className="line-clamp-2 text-xs font-semibold text-foreground">
+                <div className="min-w-0 p-3">
+                  <p className="line-clamp-2 text-sm font-bold text-foreground">
                     {product.name}
+                  </p>
+                  <p className="mt-1 line-clamp-2 min-h-8 text-xs leading-relaxed text-muted-foreground">
+                    {product.description || t("products.overview.noDescription")}
                   </p>
                   {product.inventory && (
                     <div className="mt-1">
                       <InventoryStatusBadge inventory={product.inventory} compact />
                     </div>
                   )}
-                  <p className="mt-0.5 text-xs">
+                  <p className="mt-2 text-sm">
                     {couponPercent !== null ? (
                       <>
-                        <span className="mr-1 text-[11px] text-muted-foreground line-through">
+                        <span className="mr-1 text-xs text-muted-foreground line-through">
                           {priceRange(basePrices)}
                         </span>
-                        <span className="font-bold text-rose-700 dark:text-rose-300">
+                        <span className="text-lg font-extrabold tracking-tight text-rose-700 dark:text-rose-300">
                           {priceRange(discountedPrices)}
                         </span>
                       </>
                     ) : product.price_options && product.price_options.length > 0 ? (
                       <span
-                        className="font-bold"
+                        className="text-lg font-extrabold tracking-tight"
                         style={{ color: loadedCatalog.primary_color ?? "#8b5cf6" }}
                       >
                         {product.price_options.length === 1
@@ -2208,14 +2221,14 @@ function PublicCatalog() {
                           {money(Number(product.price))}
                         </span>{" "}
                         <span
-                          className="font-bold"
+                          className="text-lg font-extrabold tracking-tight"
                           style={{ color: loadedCatalog.primary_color ?? "#8b5cf6" }}
                         >
                           {money(Number(product.sale_price))}
                         </span>
                       </>
                     ) : (
-                      <span className="font-bold text-foreground">
+                      <span className="text-lg font-extrabold tracking-tight text-primary">
                         {money(Number(product.price))}
                       </span>
                     )}
@@ -2234,11 +2247,11 @@ function PublicCatalog() {
                   )}
                 </div>
               </button>
-              <div className="px-2 pb-2">
+              <div className="mt-auto space-y-2 px-3 pb-3">
                 <button
                   disabled={!canPurchaseProduct(product)}
                   onClick={() => setSelected(product)}
-                  className="btn-shimmer btn-elevated w-full rounded-lg py-1.5 text-xs font-semibold text-white disabled:opacity-50 transition-transform hover:scale-[1.02]"
+                  className="btn-shimmer btn-elevated w-full rounded-xl py-2.5 text-sm font-semibold text-white transition-transform hover:scale-[1.02] disabled:opacity-50"
                   style={{ background: loadedCatalog.primary_color ?? "#8b5cf6" }}
                 >
                   {canPurchaseProduct(product)
