@@ -108,7 +108,7 @@ test("vitrine usa miniaturas, srcSet, dimensões e carregamento prioritário", (
   const store = read("src/routes/c.$slug.tsx");
   assert.match(store, /from "@\/lib\/imageUrls"/);
   assert.match(store, /optimizedImageSrcSet\(cardImage\)/);
-  assert.match(store, /sizes="\(max-width: 640px\) 33vw, 240px"/);
+  assert.match(store, /sizes="\(max-width: 440px\) 90vw, 220px"/);
   assert.match(store, /loading=\{index === 0 \? "eager" : "lazy"\}/);
   assert.match(store, /fetchPriority=\{index === 0 \? "high" : "auto"\}/);
   assert.match(store, /onError=\{imageFallback\(cardImage\)\}/);
