@@ -2188,7 +2188,7 @@ function PublicCatalog() {
                   <p className="line-clamp-2 text-sm font-bold text-foreground">
                     {product.name}
                   </p>
-                  <p className="mt-1 line-clamp-2 min-h-8 text-xs leading-relaxed text-muted-foreground">
+                  <p className="mt-1 whitespace-pre-line break-words text-xs leading-relaxed text-muted-foreground">
                     {product.description || t("products.overview.noDescription")}
                   </p>
                   {product.inventory && (

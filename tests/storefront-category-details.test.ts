@@ -36,6 +36,11 @@ test("public product cards follow the larger product-manager layout", () => {
   assert.match(catalog, /aspect-\[4\/3\].*bg-muted\/50/);
   assert.match(catalog, /className="size-full object-contain"/);
   assert.match(catalog, /text-lg font-extrabold tracking-tight/);
+  assert.match(
+    catalog,
+    /whitespace-pre-line break-words text-xs leading-relaxed text-muted-foreground/,
+  );
+  assert.doesNotMatch(catalog, /line-clamp-2 min-h-8 text-xs leading-relaxed text-muted-foreground/);
   assert.match(productManager, /aspect-\[4\/3\]/);
 });
 
