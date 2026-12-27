@@ -11,6 +11,7 @@ import {
   Copy,
   ExternalLink,
   Eye,
+  Gamepad2,
   Handshake,
   KeyboardIcon,
   Lightbulb,
@@ -290,6 +291,7 @@ function PainelHome() {
 
   const plan = catalog.plan ?? "free";
   const isVip = plan === "premium" || plan === "vitalicio";
+  const hasGamesPlanIcon = catalog.slug === "max-games";
   const planLabel =
     plan === "premium"
       ? t("panel.dashboard.planPremium")
@@ -424,7 +426,11 @@ function PainelHome() {
             </p>
             <h2 className="mt-0.5 flex items-center gap-1.5 text-lg font-bold text-foreground">
               {planLabel}
-              {isVip && <span className="text-xl">👑</span>}
+              {hasGamesPlanIcon ? (
+                <Gamepad2 className="size-5 text-primary" aria-hidden="true" />
+              ) : (
+                isVip && <span className="text-xl">👑</span>
+              )}
             </h2>
             <p className="mt-0.5 text-xs text-muted-foreground">{planDescription}</p>
           </div>
