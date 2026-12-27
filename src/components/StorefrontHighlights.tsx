@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+﻿import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  ArrowDown,
+  ArrowUp,
   Camera,
   ChevronLeft,
   ChevronRight,
@@ -447,6 +449,31 @@ export function StorefrontHighlightsManager({
     await queryClient.invalidateQueries({ queryKey: ["catalog-highlights", catalogId] });
   }
 
+  async function moveHighlight(index: number, direction: -1 | 1) {
+    const target = index + direction;
+    if (target < 0 || target >= highlights.length) return;
+    const a = highlights[index];
+    const b = highlights[target];
+    if (!a || !b) return;
+    const [resA, resB] = await Promise.all([
+      supabase
+        .from("catalog_highlights")
+        .update({ position: target })
+        .eq("id", a.id)
+        .eq("catalog_id", catalogId),
+      supabase
+        .from("catalog_highlights")
+        .update({ position: index })
+        .eq("id", b.id)
+        .eq("catalog_id", catalogId),
+    ]);
+    if (resA.error || resB.error) {
+      toast.error(t("customize.highlights.reorderFailed"));
+      return;
+    }
+    await queryClient.invalidateQueries({ queryKey: ["catalog-highlights", catalogId] });
+  }
+
   return (
     <section className="mt-7 rounded-2xl border border-pink-100 bg-gradient-to-br from-pink-50/60 via-white to-rose-50/40 p-4 dark:border-pink-900/50 dark:from-pink-950/15 dark:via-card dark:to-rose-950/15">
       <div className="flex items-start gap-2">
@@ -742,7 +769,7 @@ export function StorefrontHighlightsManager({
           </p>
         ) : (
           <div className="flex flex-wrap gap-3">
-            {highlights.map((highlight) => {
+            {highlights.map((highlight, index) => {
               const savedMedia = getHighlightMedia(highlight);
               const firstMedia = savedMedia[0];
               const coverImage =
@@ -793,6 +820,26 @@ export function StorefrontHighlightsManager({
                   <p className="mt-1 truncate text-[10px] font-medium text-foreground">
                     {highlight.title}
                   </p>
+                  <div className="mt-1 flex justify-center gap-1">
+                    <button
+                      type="button"
+                      aria-label={t("customize.highlights.moveUp", { title: highlight.title })}
+                      disabled={index === 0}
+                      onClick={() => void moveHighlight(index, -1)}
+                      className="grid size-6 place-items-center rounded-full border border-border bg-background text-foreground disabled:opacity-35"
+                    >
+                      <ArrowUp className="size-3" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={t("customize.highlights.moveDown", { title: highlight.title })}
+                      disabled={index === highlights.length - 1}
+                      onClick={() => void moveHighlight(index, 1)}
+                      className="grid size-6 place-items-center rounded-full border border-border bg-background text-foreground disabled:opacity-35"
+                    >
+                      <ArrowDown className="size-3" />
+                    </button>
+                  </div>
                 </div>
               );
             })}
@@ -1127,3 +1174,4 @@ export function StorefrontHighlightViewer({
     </div>
   );
 }
+
