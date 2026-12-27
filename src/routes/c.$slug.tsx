@@ -81,6 +81,7 @@ import {
   optimizedImageUrl,
   publicImageUrl,
 } from "@/lib/imageUrls";
+import { socialPreviewUrl } from "@/lib/socialPreview";
 import {
   AGENDA_CREATOR_PRODUCT_ID,
   isValidDirectCheckoutTarget,
@@ -222,7 +223,10 @@ export const Route = createFileRoute("/c/$slug")({
         { property: "og:type", content: "website" },
         // Sem o canonical por loja, redes sociais associam o preview da vitrine
         // à homepage e reaproveitam o cache da imagem genérica.
-        { property: "og:url", content: `${SITE_URL}/c/${params.slug}` },
+        {
+          property: "og:url",
+          content: socialPreviewUrl(`${SITE_URL}/c/${params.slug}`, ogImage),
+        },
         { property: "og:image", content: ogImage },
         { property: "og:image:alt", content: storeName },
         ...(shareImage
@@ -821,7 +825,7 @@ function PublicCatalog() {
       "og:description",
       catalog.store_description || `Catálogo ${catalog.store_name} — Vitrine Criativa`,
     );
-    setMeta("og:url", storeUrl);
+    setMeta("og:url", socialPreviewUrl(storeUrl, ogImage));
     setMeta("og:image", ogImage);
     setMeta("og:image:alt", catalog.store_name);
     setMeta("twitter:image", ogImage, "name");

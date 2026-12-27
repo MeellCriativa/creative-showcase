@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { publicImageUrl } from "../src/lib/imageUrls.ts";
+import { socialPreviewUrl } from "../src/lib/socialPreview.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (path: string) => readFileSync(`${root}${path}`, "utf8");
@@ -29,16 +30,30 @@ test("URLs já públicas, otimizadas ou externas não são alteradas", () => {
   assert.equal(publicImageUrl(null), null);
 });
 
+test("a identidade da prévia social muda quando a miniatura muda", () => {
+  const page = "https://vitrinecriativa.link/c/minha-loja";
+  const oldImage = "https://cdn.example/old.jpg";
+  const newImage = "https://cdn.example/new.jpg";
+  assert.notEqual(socialPreviewUrl(page, oldImage), socialPreviewUrl(page, newImage));
+  assert.match(
+    socialPreviewUrl(page, newImage),
+    /^https:\/\/vitrinecriativa\.link\/c\/minha-loja\?vc_preview=/,
+  );
+});
+
 test("vitrine pública usa a imagem de compartilhamento antes de capa e logo", () => {
   const source = read("src/routes/c.$slug.tsx");
   assert.match(source, /store_name, store_description, logo_url, cover_url/);
   assert.match(source, /error\.message\.includes\("share_image_url"\)/);
   assert.match(source, /const shareImage = publicImageUrl\(catalog\?\.share_image_url\)/);
   assert.match(source, /shareImage \|\|[\s\S]*?publicImageUrl\(catalog\?\.cover_url\)/);
-  assert.match(source, /property: "og:url", content: `\$\{SITE_URL\}\/c\/\$\{params\.slug\}`/);
+  assert.match(
+    source,
+    /content: socialPreviewUrl\(`\$\{SITE_URL\}\/c\/\$\{params\.slug\}`, ogImage\)/,
+  );
   assert.match(source, /property: "og:image:width", content: "1200"/);
   assert.match(source, /name: "twitter:image", content: ogImage/);
-  assert.match(source, /setMeta\("og:url", storeUrl\)/);
+  assert.match(source, /setMeta\("og:url", socialPreviewUrl\(storeUrl, ogImage\)\)/);
   assert.match(source, /setMeta\("twitter:image", ogImage, "name"\)/);
 });
 
