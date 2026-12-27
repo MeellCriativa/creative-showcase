@@ -119,6 +119,8 @@ function PersonalizarPage() {
   const [bannerInterval, setBannerInterval] = useState(4);
   const [bannerIndicators, setBannerIndicators] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingCount, setUploadingCount] = useState(0);
+  const imageBusy = uploadingCount > 0;
   const [storeDescription, setStoreDescription] = useState("");
   const [instagramUrl, setInstagramUrl] = useState("");
   const [paymentMethods, setPaymentMethods] = useState<string[]>([]);
@@ -233,6 +235,10 @@ function PersonalizarPage() {
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
+    if (imageBusy) {
+      toast.info(t("customize.errors.imageUploading"));
+      return;
+    }
     setSaving(true);
 
     const payload = {
@@ -364,11 +370,11 @@ function PersonalizarPage() {
       <div className="sticky top-11 z-20 -mx-5 mt-5 flex items-center justify-end border-b border-border bg-background/95 px-5 py-2 backdrop-blur">
         <button
           type="submit"
-          disabled={saving}
+          disabled={saving || imageBusy}
           className="flex shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm disabled:opacity-60"
         >
-          {saving && <Loader2 className="size-4 animate-spin" />}
-          {t("customize.saveChanges")}
+          {(saving || imageBusy) && <Loader2 className="size-4 animate-spin" />}
+          {imageBusy ? t("customize.uploadingImage") : t("customize.saveChanges")}
         </button>
       </div>
 
@@ -540,6 +546,7 @@ function PersonalizarPage() {
           shape="circle"
           label={t("customize.uploads.logo")}
           downloadable
+          onBusyChange={(busy) => setUploadingCount((count) => count + (busy ? 1 : -1))}
         />
       </Field>
 
@@ -552,6 +559,7 @@ function PersonalizarPage() {
           shape="wide"
           label={t("customize.uploads.cover")}
           downloadable
+          onBusyChange={(busy) => setUploadingCount((count) => count + (busy ? 1 : -1))}
         />
       </Field>
 
@@ -564,6 +572,7 @@ function PersonalizarPage() {
           shape="wide"
           label={t("customize.uploads.shareImage")}
           downloadable
+          onBusyChange={(busy) => setUploadingCount((count) => count + (busy ? 1 : -1))}
         />
       </Field>
 
@@ -1098,11 +1107,11 @@ function PersonalizarPage() {
       {/* ── Botão Salvar ── */}
       <button
         type="submit"
-        disabled={saving}
+        disabled={saving || imageBusy}
         className="mt-8 flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-5 py-4 font-semibold text-primary-foreground shadow-lg shadow-primary/25 disabled:opacity-60"
       >
-        {saving && <Loader2 className="size-4 animate-spin" />}
-        {t("customize.saveChanges")}
+        {(saving || imageBusy) && <Loader2 className="size-4 animate-spin" />}
+        {imageBusy ? t("customize.uploadingImage") : t("customize.saveChanges")}
       </button>
     </form>
   );

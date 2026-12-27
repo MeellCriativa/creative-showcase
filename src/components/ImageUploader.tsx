@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+﻿import { useRef, useState } from "react";
 import { Camera, Download, ImagePlus, Images, Loader2, X } from "lucide-react";
 import { toast } from "sonner";
 
@@ -17,6 +17,7 @@ type Props = {
   shape?: "square" | "wide" | "circle";
   downloadable?: boolean;
   cameraAndGallery?: boolean;
+  onBusyChange?: (busy: boolean) => void;
 };
 
 export function ImageUploader({
@@ -28,6 +29,7 @@ export function ImageUploader({
   shape = "square",
   downloadable = false,
   cameraAndGallery = false,
+  onBusyChange,
 }: Props) {
   const { t } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -37,16 +39,18 @@ export function ImageUploader({
   async function handleFiles(files: FileList | null) {
     if (!files?.length) return;
     setBusy(true);
+    onBusyChange?.(true);
     try {
       const remaining = max - value.length;
       const list = Array.from(files).slice(0, Math.max(remaining, 0));
       const urls: string[] = [];
       for (const file of list) urls.push(await uploadImage(file, userId));
-      onChange([...value, ...urls]);
+      if (urls.length > 0) onChange([...value, ...urls]);
     } catch {
       toast.error(t("forms.uploader.uploadFailed"));
     } finally {
       setBusy(false);
+      onBusyChange?.(false);
       if (inputRef.current) inputRef.current.value = "";
       if (cameraInputRef.current) cameraInputRef.current.value = "";
     }
@@ -100,8 +104,8 @@ export function ImageUploader({
         </div>
       ))}
 
-      {value.length < max && (
-        cameraAndGallery ? (
+      {value.length < max &&
+        (cameraAndGallery ? (
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
@@ -109,11 +113,7 @@ export function ImageUploader({
               onClick={() => cameraInputRef.current?.click()}
               className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-primary/25 bg-primary/5 px-3 py-2 text-xs font-semibold text-primary disabled:opacity-60"
             >
-              {busy ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : (
-                <Camera className="size-4" />
-              )}
+              {busy ? <Loader2 className="size-4 animate-spin" /> : <Camera className="size-4" />}
               {t("forms.uploader.takePhoto")}
             </button>
             <button
@@ -122,11 +122,7 @@ export function ImageUploader({
               onClick={() => inputRef.current?.click()}
               className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-muted/60 px-3 py-2 text-xs font-semibold text-foreground disabled:opacity-60"
             >
-              {busy ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : (
-                <Images className="size-4" />
-              )}
+              {busy ? <Loader2 className="size-4 animate-spin" /> : <Images className="size-4" />}
               {t("forms.uploader.chooseFromGallery")}
             </button>
           </div>
@@ -143,8 +139,7 @@ export function ImageUploader({
             {busy ? <Loader2 className="size-5 animate-spin" /> : <ImagePlus className="size-5" />}
             <span className="px-1 text-center leading-tight">{labelText}</span>
           </button>
-        )
-      )}
+        ))}
 
       <input
         ref={inputRef}

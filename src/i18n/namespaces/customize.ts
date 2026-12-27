@@ -6,6 +6,7 @@ export const customize = defineNamespace({
     title: "Personalizar vitrine",
     subtitle: "Deixe o catálogo com a cara da sua marca.",
     saveChanges: "Salvar alterações",
+    uploadingImage: "Enviando imagem...",
     logoPlaceholder: "Logo",
     logoAlt: "Logo",
     coverAlt: "Capa",
@@ -212,6 +213,7 @@ export const customize = defineNamespace({
     },
     errors: {
       slugInUse: "Esse endereço de link já está em uso.",
+      imageUploading: "Aguarde o envio da imagem terminar antes de salvar.",
       currencyColumnMissing:
         "A coluna de moeda ainda não existe no banco. Rode a migration 20261111120000_add_catalog_currency.sql no Supabase.",
       databaseConfig: "Erro de configuração do banco. Execute a migration SQL no Supabase.",
@@ -228,6 +230,7 @@ export const customize = defineNamespace({
     title: "Customize storefront",
     subtitle: "Give your catalog the look of your brand.",
     saveChanges: "Save changes",
+    uploadingImage: "Uploading image...",
     logoPlaceholder: "Logo",
     logoAlt: "Logo",
     coverAlt: "Cover",
@@ -435,6 +438,7 @@ export const customize = defineNamespace({
     },
     errors: {
       slugInUse: "That link address is already in use.",
+      imageUploading: "Wait for the image upload to finish before saving.",
       currencyColumnMissing:
         "The currency column doesn't exist in the database yet. Run migration 20261111120000_add_catalog_currency.sql in Supabase.",
       databaseConfig: "Database configuration error. Run the SQL migration in Supabase.",
@@ -451,6 +455,7 @@ export const customize = defineNamespace({
     title: "Personalizar vitrina",
     subtitle: "Dale a tu catálogo la cara de tu marca.",
     saveChanges: "Guardar cambios",
+    uploadingImage: "Subiendo imagen...",
     logoPlaceholder: "Logo",
     logoAlt: "Logo",
     coverAlt: "Portada",
@@ -659,6 +664,7 @@ export const customize = defineNamespace({
     },
     errors: {
       slugInUse: "Esa dirección de enlace ya está en uso.",
+      imageUploading: "Espera a que termine la subida de la imagen antes de guardar.",
       currencyColumnMissing:
         "La columna de moneda todavía no existe en la base de datos. Ejecuta la migración 20261111120000_add_catalog_currency.sql en Supabase.",
       databaseConfig:
