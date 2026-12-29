@@ -7,8 +7,19 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useCategories, useMyCatalog, useProducts } from "@/hooks/useCatalog";
-import { useI18n } from "@/i18n";
-import type { Category } from "@/lib/catalog";
+import { useI18n, type MessageKey } from "@/i18n";
+import {
+  moveCategoryFilterOrder,
+  normalizeCategoryFilterOrder,
+  STOREFRONT_FILTER_IDS,
+} from "@/lib/categoryFilterOrder";
+
+const FILTER_LABELS: Record<(typeof STOREFRONT_FILTER_IDS)[number], MessageKey> = {
+  all: "catalog.filters.all",
+  new: "catalog.filters.new",
+  bestsellers: "catalog.filters.bestsellers",
+  sales: "catalog.filters.sales",
+};
 
 export const Route = createFileRoute("/painel/categorias")({
   component: CategoriasPage,
@@ -27,10 +38,21 @@ function CategoriasPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState("");
 
-  const refresh = () => {
-    void queryClient.invalidateQueries({ queryKey: ["categories", catalog?.id] });
-    void queryClient.invalidateQueries({ queryKey: ["products", catalog?.id] });
-  };
+  const refresh = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["my-catalog", user?.id] }),
+      queryClient.invalidateQueries({ queryKey: ["categories", catalog?.id] }),
+      queryClient.invalidateQueries({ queryKey: ["products", catalog?.id] }),
+    ]);
+  const orderedIds = normalizeCategoryFilterOrder(
+    catalog?.category_filter_order,
+    (categories ?? []).map((category) => category.id),
+  );
+  const orderedItems = orderedIds.map((id) => ({
+    id,
+    category: categories?.find((category) => category.id === id),
+    filter: FILTER_LABELS[id as keyof typeof FILTER_LABELS],
+  }));
 
   async function addCategory(e: React.FormEvent) {
     e.preventDefault();
@@ -89,16 +111,15 @@ function CategoriasPage() {
     void refresh();
   }
 
-  async function move(list: Category[], index: number, direction: -1 | 1) {
-    if (!catalog || moving) return;
-    const target = index + direction;
-    if (target < 0 || target >= list.length) return;
-    const reordered = [...list];
-    [reordered[index], reordered[target]] = [reordered[target]!, reordered[index]!];
+  async function move(list: string[], index: number, direction: -1 | 1) {
+    if (!catalog || !user || !categories || isLoading || moving) return;
+    const reordered = moveCategoryFilterOrder(list, index, direction);
+    if (reordered.every((id, position) => id === list[position])) return;
+    const originalPositions = categories ?? [];
     setMoving(true);
     const restoreOriginalOrder = () =>
       Promise.all(
-        list.map((category) =>
+        originalPositions.map((category) =>
           supabase
             .from("categories")
             .update({ position: category.position })
@@ -107,20 +128,25 @@ function CategoriasPage() {
         ),
       );
     try {
-      const results = await Promise.all(
-        reordered.map((category, position) =>
+      const categoryIds = new Set(originalPositions.map((category) => category.id));
+      const reorderedCategories = reordered.filter((id) => categoryIds.has(id));
+      const positionResults = await Promise.all(
+        reorderedCategories.map((categoryId, position) =>
           supabase
             .from("categories")
             .update({ position })
-            .eq("id", category.id)
+            .eq("id", categoryId)
             .eq("catalog_id", catalog.id),
         ),
       );
-      const failed = results.some((result) => result.error);
-      if (failed) {
-        await restoreOriginalOrder();
-        toast.error(t("categories.errors.reorderFailed"));
-      }
+      if (positionResults.some((result) => result.error))
+        throw new Error("category position failed");
+      const { error } = await supabase
+        .from("catalogs")
+        .update({ category_filter_order: reordered })
+        .eq("id", catalog.id)
+        .eq("user_id", user.id);
+      if (error) throw error;
     } catch {
       await restoreOriginalOrder();
       toast.error(t("categories.errors.reorderFailed"));
@@ -164,12 +190,12 @@ function CategoriasPage() {
             {t("categories.empty")}
           </p>
         )}
-        {categories?.map((cat, index) => (
+        {orderedItems.map(({ id, category: cat, filter }, index) => (
           <div
-            key={cat.id}
+            key={id}
             className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-2xl border border-border bg-card p-3"
           >
-            {editingId === cat.id ? (
+            {cat && editingId === cat.id ? (
               <form
                 className="flex min-w-0 gap-2"
                 onSubmit={(event) => {
@@ -203,41 +229,54 @@ function CategoriasPage() {
                   <span className="mb-1 inline-flex rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">
                     {t("categories.positionLabel", { position: index + 1 })}
                   </span>
-                  <p className="truncate font-medium text-foreground">{cat.name}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {t("categories.productCount", {
-                      count:
-                        products?.filter((product) => product.category_id === cat.id).length ?? 0,
-                    })}
+                  {!cat && (
+                    <span className="mb-1 ml-1 inline-flex rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                      {t("categories.systemFilter")}
+                    </span>
+                  )}
+                  <p className="truncate font-medium text-foreground">
+                    {cat?.name ?? (filter ? t(filter) : id)}
                   </p>
+                  {cat && (
+                    <p className="text-xs text-muted-foreground">
+                      {t("categories.productCount", {
+                        count:
+                          products?.filter((product) => product.category_id === cat.id).length ?? 0,
+                      })}
+                    </p>
+                  )}
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
-                  <IconBtn
-                    label={t("categories.rename")}
-                    onClick={() => {
-                      setEditingId(cat.id);
-                      setEditingName(cat.name);
-                    }}
-                  >
-                    <Pencil className="size-4" />
-                  </IconBtn>
+                  {cat && (
+                    <IconBtn
+                      label={t("categories.rename")}
+                      onClick={() => {
+                        setEditingId(cat.id);
+                        setEditingName(cat.name);
+                      }}
+                    >
+                      <Pencil className="size-4" />
+                    </IconBtn>
+                  )}
                   <IconBtn
                     label={t("categories.moveUp")}
-                    onClick={() => move(categories, index, -1)}
-                    disabled={moving || index === 0}
+                    onClick={() => void move(orderedIds, index, -1)}
+                    disabled={moving || isLoading || index === 0}
                   >
                     <ArrowUp className="size-4" />
                   </IconBtn>
                   <IconBtn
                     label={t("categories.moveDown")}
-                    onClick={() => move(categories, index, 1)}
-                    disabled={moving || index === categories.length - 1}
+                    onClick={() => void move(orderedIds, index, 1)}
+                    disabled={moving || isLoading || index === orderedIds.length - 1}
                   >
                     <ArrowDown className="size-4" />
                   </IconBtn>
-                  <IconBtn label={t("categories.delete")} onClick={() => remove(cat.id)} danger>
-                    <Trash2 className="size-4" />
-                  </IconBtn>
+                  {cat && (
+                    <IconBtn label={t("categories.delete")} onClick={() => remove(cat.id)} danger>
+                      <Trash2 className="size-4" />
+                    </IconBtn>
+                  )}
                 </div>
               </>
             )}

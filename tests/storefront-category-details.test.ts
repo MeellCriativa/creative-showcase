@@ -6,19 +6,14 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (path: string) => readFileSync(`${root}${path}`, "utf8");
 
-test("catalog starts with the first ordered category selected and keeps category chips scrollable", () => {
+test("catalog uses the combined saved order for the selected filter and scrollable chips", () => {
   const catalog = read("src/routes/c.$slug.tsx");
   const hook = read("src/hooks/useCatalog.ts");
   const styles = read("src/styles.css");
 
-  assert.match(
-    catalog,
-    /const activeFilter = filter \?\? data\?\.categories\[0\]\?\.id \?\? "all"/,
-  );
-  assert.match(
-    catalog,
-    /categories\.map\(\(c\) => \(\{ id: c\.id, label: c\.name \}\)\),\s*\.\.\.FILTERS/,
-  );
+  assert.match(catalog, /normalizeCategoryFilterOrder\(/);
+  assert.match(catalog, /const activeFilter = filter \?\? storefrontFilterOrder\[0\] \?\? "all"/);
+  assert.match(catalog, /storefrontFilterOrder\.map\(\(id\)/);
   assert.match(
     catalog,
     /className="category-filter-scroll mt-5 flex gap-2 overflow-x-auto px-5 pb-2"/,
@@ -79,22 +74,25 @@ test("category editor explains that arrow order controls the default highlighted
   const messages = read("src/i18n/namespaces/categories.ts");
 
   assert.match(page, /t\("categories\.orderHint"\)/);
-  assert.match(page, /move\(categories, index, -1\)/);
-  assert.match(page, /move\(categories, index, 1\)/);
-  assert.match(messages, /orderHint:/);
+  assert.match(page, /move\(orderedIds, index, -1\)/);
+  assert.match(page, /move\(orderedIds, index, 1\)/);
+  assert.match(page, /category_filter_order: reordered/);
+  assert.match(page, /FILTER_LABELS/);
+  assert.match(messages, /orderHint:[\s\S]*Todos, Novidades, Mais vendidos e Promoções/);
 });
 
-test("all categories are numbered and can be safely reordered within their own storefront", () => {
+test("store categories and built-in filters share numbered move controls", () => {
   const page = read("src/routes/painel.categorias.tsx");
   const catalogHook = read("src/hooks/useCatalog.ts");
   const publicCatalog = read("src/routes/c.$slug.tsx");
 
-  assert.match(page, /categories\?\.map\(\(cat, index\)/);
+  assert.match(page, /orderedItems\.map\(\(\{ id, category: cat, filter \}, index\)/);
   assert.match(page, /categories\.positionLabel.*position: index \+ 1/s);
-  assert.match(page, /reordered\.map\(\(category, position\)/);
+  assert.match(page, /reorderedCategories\.map\(\(categoryId, position\)/);
   assert.match(page, /\.eq\("catalog_id", catalog\.id\)/);
-  assert.match(page, /disabled=\{moving \|\| index === 0\}/);
-  assert.match(page, /disabled=\{moving \|\| index === categories\.length - 1\}/);
+  assert.match(page, /move\(orderedIds, index, -1\)/);
+  assert.match(page, /move\(orderedIds, index, 1\)/);
+  assert.match(page, /disabled=\{moving \|\| isLoading \|\| index === orderedIds\.length - 1\}/);
   assert.match(
     catalogHook,
     /\.from\("categories"\)[\s\S]*?\.order\("position"\)[\s\S]*?\.order\("created_at"\)/,

@@ -6,7 +6,7 @@ export const categories = defineNamespace({
     title: "Categorias",
     subtitle: "Organize seus produtos em grupos, como “Agendas” ou “Papelaria”.",
     orderHint:
-      "Use as setas para definir a ordem. A primeira categoria ficará selecionada ao abrir a vitrine.",
+      "Use as setas para ordenar as categorias da loja junto com Todos, Novidades, Mais vendidos e Promoções. A primeira opção ficará selecionada ao abrir a vitrine.",
     namePlaceholder: "Nome da categoria",
     add: "Adicionar categoria",
     empty: "Nenhuma categoria ainda.",
@@ -15,6 +15,7 @@ export const categories = defineNamespace({
     cancel: "Cancelar edição",
     saved: "Categoria atualizada.",
     productCount: "{{count}} produtos",
+    systemFilter: "Filtro padrão",
     positionLabel: "Posição {{position}}",
     uncategorizedTitle: "Produtos sem categoria ({{count}})",
     uncategorizedHint:
@@ -30,7 +31,7 @@ export const categories = defineNamespace({
       updateFailed: "Não foi possível atualizar a categoria.",
       deleteFailed: "Erro ao excluir.",
       assignFailed: "Não foi possível atribuir a categoria ao produto.",
-      reorderFailed: "Não foi possível salvar a nova ordem das categorias.",
+      reorderFailed: "Não foi possível salvar a nova ordem.",
     },
     emptyCatalog: "Crie seu catálogo na aba Início antes de continuar.",
   },
@@ -38,7 +39,7 @@ export const categories = defineNamespace({
     title: "Categories",
     subtitle: "Group your products, such as “Planners” or “Stationery”.",
     orderHint:
-      "Use the arrows to set the order. The first category is selected when the storefront opens.",
+      "Use the arrows to order your categories together with All, New arrivals, Best sellers and On sale. The first option is selected when the storefront opens.",
     namePlaceholder: "Category name",
     add: "Add category",
     empty: "No categories yet.",
@@ -47,6 +48,7 @@ export const categories = defineNamespace({
     cancel: "Cancel edit",
     saved: "Category updated.",
     productCount: "{{count}} products",
+    systemFilter: "Built-in filter",
     positionLabel: "Position {{position}}",
     uncategorizedTitle: "Uncategorized products ({{count}})",
     uncategorizedHint:
@@ -62,7 +64,7 @@ export const categories = defineNamespace({
       updateFailed: "Could not update the category.",
       deleteFailed: "Could not delete.",
       assignFailed: "Could not assign the category to this product.",
-      reorderFailed: "Could not save the new category order.",
+      reorderFailed: "Could not save the new order.",
     },
     emptyCatalog: "Create your catalog in the Home tab before continuing.",
   },
@@ -70,7 +72,7 @@ export const categories = defineNamespace({
     title: "Categorías",
     subtitle: "Organiza tus productos en grupos, como “Agendas” o “Papelería”.",
     orderHint:
-      "Usa las flechas para definir el orden. La primera categoría se selecciona al abrir la tienda.",
+      "Usa las flechas para ordenar tus categorías junto con Todos, Novedades, Más vendidos y Promociones. La primera opción se selecciona al abrir la tienda.",
     namePlaceholder: "Nombre de la categoría",
     add: "Agregar categoría",
     empty: "Todavía no hay categorías.",
@@ -79,6 +81,7 @@ export const categories = defineNamespace({
     cancel: "Cancelar edición",
     saved: "Categoría actualizada.",
     productCount: "{{count}} productos",
+    systemFilter: "Filtro predeterminado",
     positionLabel: "Posición {{position}}",
     uncategorizedTitle: "Productos sin categoría ({{count}})",
     uncategorizedHint:
@@ -94,7 +97,7 @@ export const categories = defineNamespace({
       updateFailed: "No se pudo actualizar la categoría.",
       deleteFailed: "No se pudo eliminar.",
       assignFailed: "No se pudo asignar la categoría al producto.",
-      reorderFailed: "No se pudo guardar el nuevo orden de las categorías.",
+      reorderFailed: "No se pudo guardar el nuevo orden.",
     },
     emptyCatalog: "Crea tu catálogo en la pestaña Inicio antes de continuar.",
   },

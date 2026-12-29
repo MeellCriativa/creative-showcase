@@ -100,6 +100,7 @@ import {
 import { notifySellerAboutOrder } from "@/lib/sellerNotifications";
 import { buildProductGallery } from "@/lib/productVideoPure";
 import { productVideoPosterUrl, productVideoUrl } from "@/lib/productVideoStorage";
+import { normalizeCategoryFilterOrder, STOREFRONT_FILTER_IDS } from "@/lib/categoryFilterOrder";
 import type { PublicProductInventory } from "@/lib/inventory";
 import { SITE_OG_IMAGE, SITE_OG_IMAGE_ALT, SITE_URL } from "@/lib/site";
 import { getShippingAvailability, quoteShipping } from "@/lib/shipping";
@@ -271,10 +272,10 @@ type CartItem = {
  * chave de tradução resolvida no render.
  */
 const FILTERS: { id: string; key: MessageKey }[] = [
-  { id: "all", key: "catalog.filters.all" },
-  { id: "new", key: "catalog.filters.new" },
-  { id: "bestsellers", key: "catalog.filters.bestsellers" },
-  { id: "sales", key: "catalog.filters.sales" },
+  { id: STOREFRONT_FILTER_IDS[0], key: "catalog.filters.all" },
+  { id: STOREFRONT_FILTER_IDS[1], key: "catalog.filters.new" },
+  { id: STOREFRONT_FILTER_IDS[2], key: "catalog.filters.bestsellers" },
+  { id: STOREFRONT_FILTER_IDS[3], key: "catalog.filters.sales" },
 ];
 
 const AGENDA_CREATOR_SALES_URL = "https://agendacreator.lovable.app/agenda-creator-pro";
@@ -742,7 +743,15 @@ function PublicCatalog() {
 
   const catalog = data?.catalog;
   const highlights = data?.highlights ?? [];
-  const activeFilter = filter ?? data?.categories[0]?.id ?? "all";
+  const storefrontFilterOrder = useMemo(
+    () =>
+      normalizeCategoryFilterOrder(
+        catalog?.category_filter_order,
+        (data?.categories ?? []).map((category) => category.id),
+      ),
+    [catalog?.category_filter_order, data?.categories],
+  );
+  const activeFilter = filter ?? storefrontFilterOrder[0] ?? "all";
 
   /** Moeda da loja (lojas antigas = BRL): usada em cálculos, pedidos e cobrança. */
   const currency = resolveStoreCurrency(catalog?.currency);
@@ -2079,10 +2088,10 @@ function PublicCatalog() {
         hidden={directCheckoutActive || directCheckoutError}
         className="category-filter-scroll mt-5 flex gap-2 overflow-x-auto px-5 pb-2"
       >
-        {[
-          ...categories.map((c) => ({ id: c.id, label: c.name })),
-          ...FILTERS.map((f) => ({ id: f.id, label: t(f.key) })),
-        ].map(({ id, label }) => {
+        {storefrontFilterOrder.map((id) => {
+          const category = categories.find((item) => item.id === id);
+          const filterOption = FILTERS.find((item) => item.id === id);
+          const label = category?.name ?? (filterOption ? t(filterOption.key) : id);
           const active = activeFilter === id;
           return (
             <button

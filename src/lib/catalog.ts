@@ -85,6 +85,8 @@ export type Catalog = {
   shipping_origin_zip: string | null;
   /** Moeda principal da loja (ISO 4217). Ausente em lojas antigas = BRL. */
   currency?: string | null;
+  /** Ordem unificada de categorias da loja e filtros padrão da vitrine. */
+  category_filter_order?: unknown;
   storefront_start_page?: "welcome" | "products" | null;
   /** Pix manual (sem provedor automático). */
   pix_mode?: "key" | "qr" | "both" | null;
