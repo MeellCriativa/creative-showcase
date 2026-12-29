@@ -696,7 +696,13 @@ function PublicCatalog() {
         inventoryResult,
         highlightsResult,
       ] = await Promise.all([
-        supabase.from("categories").select("*").eq("catalog_id", catalogId).order("position"),
+        supabase
+          .from("categories")
+          .select("*")
+          .eq("catalog_id", catalogId)
+          .order("position")
+          .order("created_at")
+          .order("id"),
         fetchProducts(),
         supabase.from("banners").select("*").eq("catalog_id", catalogId).order("position"),
         supabase.rpc("get_public_product_inventory", { p_catalog_id: catalogId }),

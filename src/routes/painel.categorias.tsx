@@ -23,6 +23,7 @@ function CategoriasPage() {
   const { data: products } = useProducts(catalog?.id);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
+  const [moving, setMoving] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState("");
 
@@ -89,15 +90,44 @@ function CategoriasPage() {
   }
 
   async function move(list: Category[], index: number, direction: -1 | 1) {
+    if (!catalog || moving) return;
     const target = index + direction;
     if (target < 0 || target >= list.length) return;
-    const a = list[index]!;
-    const b = list[target]!;
-    await Promise.all([
-      supabase.from("categories").update({ position: target }).eq("id", a.id),
-      supabase.from("categories").update({ position: index }).eq("id", b.id),
-    ]);
-    void refresh();
+    const reordered = [...list];
+    [reordered[index], reordered[target]] = [reordered[target]!, reordered[index]!];
+    setMoving(true);
+    const restoreOriginalOrder = () =>
+      Promise.all(
+        list.map((category) =>
+          supabase
+            .from("categories")
+            .update({ position: category.position })
+            .eq("id", category.id)
+            .eq("catalog_id", catalog.id),
+        ),
+      );
+    try {
+      const results = await Promise.all(
+        reordered.map((category, position) =>
+          supabase
+            .from("categories")
+            .update({ position })
+            .eq("id", category.id)
+            .eq("catalog_id", catalog.id),
+        ),
+      );
+      const failed = results.some((result) => result.error);
+      if (failed) {
+        await restoreOriginalOrder();
+        toast.error(t("categories.errors.reorderFailed"));
+      }
+    } catch {
+      await restoreOriginalOrder();
+      toast.error(t("categories.errors.reorderFailed"));
+    } finally {
+      await refresh();
+      setMoving(false);
+    }
   }
 
   if (!catalog) {
@@ -170,6 +200,9 @@ function CategoriasPage() {
             ) : (
               <>
                 <div className="min-w-0">
+                  <span className="mb-1 inline-flex rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                    {t("categories.positionLabel", { position: index + 1 })}
+                  </span>
                   <p className="truncate font-medium text-foreground">{cat.name}</p>
                   <p className="text-xs text-muted-foreground">
                     {t("categories.productCount", {
@@ -191,12 +224,14 @@ function CategoriasPage() {
                   <IconBtn
                     label={t("categories.moveUp")}
                     onClick={() => move(categories, index, -1)}
+                    disabled={moving || index === 0}
                   >
                     <ArrowUp className="size-4" />
                   </IconBtn>
                   <IconBtn
                     label={t("categories.moveDown")}
                     onClick={() => move(categories, index, 1)}
+                    disabled={moving || index === categories.length - 1}
                   >
                     <ArrowDown className="size-4" />
                   </IconBtn>
@@ -266,20 +301,23 @@ function IconBtn({
   onClick,
   label,
   danger,
+  disabled,
 }: {
   children: React.ReactNode;
   onClick: () => void;
   label: string;
   danger?: boolean;
+  disabled?: boolean;
 }) {
   return (
     <button
       type="button"
       aria-label={label}
       onClick={onClick}
+      disabled={disabled}
       className={`grid size-9 place-items-center rounded-xl border border-border ${
         danger ? "text-destructive" : "text-muted-foreground"
-      }`}
+      } disabled:cursor-not-allowed disabled:opacity-30`}
     >
       {children}
     </button>

@@ -15,8 +15,9 @@ test("personalizar mantém um botão de salvar fixo no topo durante a rolagem", 
   const stickySection =
     source.split("Botão Salvar fixo no topo")[1]?.split("Pré-visualização")[0] ?? "";
   assert.match(stickySection, /type="submit"/);
-  assert.match(stickySection, /disabled=\{saving\}/);
+  assert.match(stickySection, /disabled=\{saving \|\| imageBusy\}/);
   assert.match(stickySection, /t\("customize\.saveChanges"\)/);
+  assert.match(stickySection, /t\("customize\.uploadingImage"\)/);
   assert.match(stickySection, /Loader2/);
 
   // O botão do fim do formulário continua disponível.

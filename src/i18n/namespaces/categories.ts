@@ -15,6 +15,7 @@ export const categories = defineNamespace({
     cancel: "Cancelar edição",
     saved: "Categoria atualizada.",
     productCount: "{{count}} produtos",
+    positionLabel: "Posição {{position}}",
     uncategorizedTitle: "Produtos sem categoria ({{count}})",
     uncategorizedHint:
       "Eles não criam categorias automaticamente. Escolha uma categoria aqui ou edite o produto.",
@@ -29,6 +30,7 @@ export const categories = defineNamespace({
       updateFailed: "Não foi possível atualizar a categoria.",
       deleteFailed: "Erro ao excluir.",
       assignFailed: "Não foi possível atribuir a categoria ao produto.",
+      reorderFailed: "Não foi possível salvar a nova ordem das categorias.",
     },
     emptyCatalog: "Crie seu catálogo na aba Início antes de continuar.",
   },
@@ -45,6 +47,7 @@ export const categories = defineNamespace({
     cancel: "Cancel edit",
     saved: "Category updated.",
     productCount: "{{count}} products",
+    positionLabel: "Position {{position}}",
     uncategorizedTitle: "Uncategorized products ({{count}})",
     uncategorizedHint:
       "Products do not create categories automatically. Choose a category here or edit the product.",
@@ -59,6 +62,7 @@ export const categories = defineNamespace({
       updateFailed: "Could not update the category.",
       deleteFailed: "Could not delete.",
       assignFailed: "Could not assign the category to this product.",
+      reorderFailed: "Could not save the new category order.",
     },
     emptyCatalog: "Create your catalog in the Home tab before continuing.",
   },
@@ -75,6 +79,7 @@ export const categories = defineNamespace({
     cancel: "Cancelar edición",
     saved: "Categoría actualizada.",
     productCount: "{{count}} productos",
+    positionLabel: "Posición {{position}}",
     uncategorizedTitle: "Productos sin categoría ({{count}})",
     uncategorizedHint:
       "Los productos no crean categorías automáticamente. Elige una aquí o edita el producto.",
@@ -89,6 +94,7 @@ export const categories = defineNamespace({
       updateFailed: "No se pudo actualizar la categoría.",
       deleteFailed: "No se pudo eliminar.",
       assignFailed: "No se pudo asignar la categoría al producto.",
+      reorderFailed: "No se pudo guardar el nuevo orden de las categorías.",
     },
     emptyCatalog: "Crea tu catálogo en la pestaña Inicio antes de continuar.",
   },

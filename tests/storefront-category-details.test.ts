@@ -40,7 +40,10 @@ test("public product cards follow the larger product-manager layout", () => {
     catalog,
     /whitespace-pre-line break-words text-xs leading-relaxed text-muted-foreground/,
   );
-  assert.doesNotMatch(catalog, /line-clamp-2 min-h-8 text-xs leading-relaxed text-muted-foreground/);
+  assert.doesNotMatch(
+    catalog,
+    /line-clamp-2 min-h-8 text-xs leading-relaxed text-muted-foreground/,
+  );
   assert.match(productManager, /aspect-\[4\/3\]/);
 });
 
@@ -79,6 +82,27 @@ test("category editor explains that arrow order controls the default highlighted
   assert.match(page, /move\(categories, index, -1\)/);
   assert.match(page, /move\(categories, index, 1\)/);
   assert.match(messages, /orderHint:/);
+});
+
+test("all categories are numbered and can be safely reordered within their own storefront", () => {
+  const page = read("src/routes/painel.categorias.tsx");
+  const catalogHook = read("src/hooks/useCatalog.ts");
+  const publicCatalog = read("src/routes/c.$slug.tsx");
+
+  assert.match(page, /categories\?\.map\(\(cat, index\)/);
+  assert.match(page, /categories\.positionLabel.*position: index \+ 1/s);
+  assert.match(page, /reordered\.map\(\(category, position\)/);
+  assert.match(page, /\.eq\("catalog_id", catalog\.id\)/);
+  assert.match(page, /disabled=\{moving \|\| index === 0\}/);
+  assert.match(page, /disabled=\{moving \|\| index === categories\.length - 1\}/);
+  assert.match(
+    catalogHook,
+    /\.from\("categories"\)[\s\S]*?\.order\("position"\)[\s\S]*?\.order\("created_at"\)/,
+  );
+  assert.match(
+    publicCatalog,
+    /\.from\("categories"\)[\s\S]*?\.order\("position"\)[\s\S]*?\.order\("created_at"\)/,
+  );
 });
 
 test("category editor can rename categories and assign uncategorized products", () => {

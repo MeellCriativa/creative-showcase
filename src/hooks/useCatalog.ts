@@ -28,7 +28,9 @@ export function useCategories(catalogId: string | undefined) {
         .from("categories")
         .select("*")
         .eq("catalog_id", catalogId!)
-        .order("position");
+        .order("position")
+        .order("created_at")
+        .order("id");
       if (error) throw error;
       return (data ?? []) as Category[];
     },
