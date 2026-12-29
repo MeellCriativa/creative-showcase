@@ -529,15 +529,18 @@ export async function createSecureOrder(input: SecureOrderInput): Promise<Secure
   );
   if (!coupon.ok) return coupon;
 
-  // O e-mail é usado para a confirmação da compra em todos os pedidos e,
-  // quando há produto digital, também para a entrega.
+  // E-mail é obrigatório para entrega digital; em pedidos somente físicos,
+  // fica opcional e não impede a criação do pedido.
   const customerEmail = normalizeEmail(String(input.customerEmail ?? ""));
-  if (!isValidEmail(customerEmail)) {
+  const hasDigitalProduct = priced.items.some((item) => item.product_type === "digital");
+  if ((hasDigitalProduct && !customerEmail) || (customerEmail && !isValidEmail(customerEmail))) {
     return {
       ok: false,
       status: 400,
       code: "invalid_customer_email",
-      error: "Informe um e-mail válido para receber a confirmação do pedido.",
+      error: hasDigitalProduct
+        ? "Informe um e-mail válido para receber a entrega digital."
+        : "Informe um e-mail válido.",
     };
   }
 

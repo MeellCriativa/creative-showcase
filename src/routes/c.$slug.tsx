@@ -3238,6 +3238,7 @@ function CartSheet({
   );
   const hasMelhorEnvio = deliveryMethods.includes("melhor_envio");
   const hasDigital = items.some((i) => i.product_type === "digital");
+  const hasPhysical = items.some((i) => i.product_type !== "digital");
   /** Carrinho só com produtos digitais: o link pode ser enviado por e-mail. */
   const allDigital = items.length > 0 && items.every((i) => i.product_type === "digital");
   const whatsappPaymentHelpUrl = useMemo(() => {
@@ -3250,6 +3251,93 @@ function CartSheet({
       `${t("catalog.whatsapp.paymentHelpIntro", { store: storeName })}\n\n${cartSummary}`,
     );
   }, [items, storeName, t, whatsappPhone]);
+  const cartWhatsappUrl = useMemo(() => {
+    if (!whatsappPhone || items.length === 0) return null;
+    const customerDetails = [
+      `${t("catalog.whatsapp.customerLabel")}: ${customerName.trim()}`,
+      `${t("catalog.whatsapp.phoneLabel")}: ${customerPhone.trim()}`,
+      observation.trim()
+        ? `${t("catalog.whatsapp.noteLabel")}: ${observation.trim()}`
+        : null,
+      hasMelhorEnvio && deliveryMethod === "melhor_envio" && !selected
+        ? t("catalog.cart.whatsappShippingPending")
+        : null,
+      ...currentCoupons.map(
+        (coupon) =>
+          `${t("catalog.cart.couponDiscount", { code: coupon.code })}: −${formatMoney(coupon.amount, currency)}`,
+      ),
+    ]
+      .filter(Boolean)
+      .join("\n");
+    const message = buildWhatsappMessage(
+      {
+        storeName,
+        currency,
+        items: items.map((item) => ({
+          name: item.name,
+          quantity: item.quantity,
+          unitPrice: item.unitPrice,
+          variation: item.variation,
+        })),
+        subtotal,
+        total: grandTotal,
+        shipping: {
+          ...(deliveryMethod ? { deliveryMethod } : {}),
+          ...(selected?.name ? { serviceName: selected.name } : {}),
+          ...(shippingCost > 0 ? { cost: shippingCost } : {}),
+          ...(selected?.delivery_text
+            ? { etaText: selected.delivery_text }
+            : deliveryMethod === "local_delivery"
+              ? { etaText: t("catalog.whatsapp.localDeliveryEta") }
+              : {}),
+          ...(deliveryMethod === "melhor_envio" && cep
+            ? { address: { ...address, zip: cep } }
+            : {}),
+          ...(deliveryMethod === "local_delivery" ? { address } : {}),
+        },
+        note: customerDetails,
+      },
+      {
+        intro: t("catalog.whatsapp.checkoutIntro", { name: customerName.trim() }),
+        product: t("catalog.whatsapp.message.product"),
+        variation: t("catalog.whatsapp.message.variation"),
+        quantity: t("catalog.whatsapp.message.quantity"),
+        unitPrice: t("catalog.whatsapp.message.unitPrice"),
+        subtotal: t("catalog.whatsapp.message.subtotal"),
+        shippingDelivery: t("catalog.whatsapp.message.shippingDelivery"),
+        service: t("catalog.whatsapp.message.service"),
+        shippingCost: t("catalog.whatsapp.message.shippingCost"),
+        estimatedDelivery: t("catalog.whatsapp.message.estimatedDelivery"),
+        address: t("catalog.whatsapp.message.address"),
+        zip: t("catalog.whatsapp.message.zip"),
+        pickup: t("catalog.whatsapp.message.pickup"),
+        localDeliveryEta: t("catalog.whatsapp.message.localDeliveryEta"),
+        localDelivery: t("catalog.whatsapp.message.localDelivery"),
+        orderTotal: t("catalog.whatsapp.message.orderTotal"),
+        shippingIncluded: t("catalog.whatsapp.message.shippingIncluded"),
+        closing: t("catalog.whatsapp.message.closing"),
+      },
+    );
+    return whatsappLink(whatsappPhone, message);
+  }, [
+    address,
+    cep,
+    currentCoupons,
+    currency,
+    customerName,
+    customerPhone,
+    deliveryMethod,
+    grandTotal,
+    hasMelhorEnvio,
+    items,
+    observation,
+    selected,
+    shippingCost,
+    storeName,
+    subtotal,
+    t,
+    whatsappPhone,
+  ]);
   /** A entrega por e-mail entra sozinha nas opções, sem configuração da loja. */
   const availableDeliveryMethods = useMemo(
     () =>
@@ -3565,7 +3653,7 @@ function CartSheet({
       const result = await onFinish(
         customerName,
         customerPhone,
-        customerEmail,
+        hasDigital ? customerEmail : "",
         observation,
         shipping,
         couponCodes,
@@ -3623,14 +3711,16 @@ function CartSheet({
       toast.error(t("catalog.errors.numberRequired"));
       return;
     }
-    const email = customerEmail.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-      toast.error(t("catalog.errors.emailRequired"));
-      return;
-    }
-    if (email !== confirmEmail.trim().toLowerCase()) {
-      toast.error(t("catalog.errors.emailMismatch"));
-      return;
+    if (hasDigital) {
+      const email = customerEmail.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+        toast.error(t("catalog.errors.emailRequired"));
+        return;
+      }
+      if (email !== confirmEmail.trim().toLowerCase()) {
+        toast.error(t("catalog.errors.emailMismatch"));
+        return;
+      }
     }
     if (hasMelhorEnvio && deliveryMethod === "melhor_envio") {
       if (!isValidCep(cep)) {
@@ -3655,6 +3745,32 @@ function CartSheet({
         quote: deliveryMethod === "melhor_envio" ? selected : null,
         shippingCost: deliveryMethod === "melhor_envio" ? shippingCost : 0,
       });
+  }
+
+  function handleSendCartToWhatsapp() {
+    if (submitting || !cartWhatsappUrl) return;
+    if (!customerName.trim()) {
+      toast.error(t("catalog.errors.nameRequired"));
+      return;
+    }
+    const phoneDigits = customerPhone.replace(/\D/g, "");
+    if (phoneDigits.length < 10 || phoneDigits.length > 13) {
+      toast.error(t("catalog.errors.phoneRequired"));
+      return;
+    }
+    if (hasDigital) {
+      const email = customerEmail.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+        toast.error(t("catalog.errors.emailRequired"));
+        return;
+      }
+      if (email !== confirmEmail.trim().toLowerCase()) {
+        toast.error(t("catalog.errors.emailMismatch"));
+        return;
+      }
+    }
+    const opened = window.open(cartWhatsappUrl, "_blank", "noopener,noreferrer");
+    if (!opened) window.location.href = cartWhatsappUrl;
   }
 
   function closePix() {
@@ -4244,6 +4360,8 @@ function CartSheet({
                   </p>
                 )}
               </div>
+              {hasDigital && (
+                <>
               <div>
                 <label className="mb-1 block text-sm font-semibold text-foreground">
                   {t("catalog.cart.emailLabel")} <span className="text-destructive">*</span>
@@ -4274,9 +4392,11 @@ function CartSheet({
                   className="w-full rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground outline-none focus:border-[var(--shop-primary)]"
                 />
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {hasDigital ? t("catalog.cart.digitalEmailHint") : t("catalog.cart.orderEmailHint")}
+                  {t("catalog.cart.digitalEmailHint")}
                 </p>
               </div>
+                </>
+              )}
               <div>
                 <label className="mb-1 block text-sm font-semibold text-foreground">
                   {t("catalog.cart.noteLabel")}
@@ -4341,7 +4461,21 @@ function CartSheet({
                   <p className="mt-2 text-xs text-muted-foreground">
                     {t("catalog.cart.paymentNotice")}
                   </p>
-                  {whatsappPaymentHelpUrl && (
+                  {hasPhysical && cartWhatsappUrl ? (
+                    <div className="mt-3 border-t border-border pt-3">
+                      <button
+                        type="button"
+                        onClick={handleSendCartToWhatsapp}
+                        className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-600/30 bg-emerald-600/10 px-3 py-2.5 text-sm font-semibold text-emerald-800 transition-colors hover:bg-emerald-600/15 dark:text-emerald-300"
+                      >
+                        <MessageCircle className="size-4" />
+                        {t("catalog.cart.sendCartWhatsapp")}
+                      </button>
+                      <p className="mt-1 text-center text-[11px] leading-relaxed text-muted-foreground">
+                        {t("catalog.cart.sendCartWhatsappHint")}
+                      </p>
+                    </div>
+                  ) : whatsappPaymentHelpUrl ? (
                     <div className="mt-3 border-t border-border pt-2 text-center">
                       <a
                         href={whatsappPaymentHelpUrl}
@@ -4360,7 +4494,7 @@ function CartSheet({
                           : t("catalog.cart.whatsappPaymentHelpHint")}
                       </p>
                     </div>
-                  )}
+                  ) : null}
                 </div>
               )}
             </div>

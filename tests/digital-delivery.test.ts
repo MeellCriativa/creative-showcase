@@ -232,17 +232,28 @@ test("Brevo é o único provedor de e-mail no fluxo digital (SIMULADO)", () => {
   assert.doesNotMatch(webhook, /falha do Resend/i);
 });
 
-test("checkout exige e-mail e WhatsApp para todos os pedidos e preserva fallback", () => {
+test("checkout exige e-mail só para carrinhos digitais e preserva WhatsApp nos físicos", () => {
   const checkout = read("src/routes/c.$slug.tsx");
   assert.match(checkout, /hasDigital/);
   assert.match(checkout, /emailMismatch/);
   assert.match(checkout, /phoneDigits\.length < 10/);
+  assert.match(checkout, /if \(hasDigital\) \{[\s\S]*?emailRequired/);
+  assert.match(checkout, /hasDigital \? customerEmail : ""/);
+  assert.match(checkout, /hasDigital && \(\s*<>[\s\S]*?<div>/);
+  assert.match(checkout, /sendCartWhatsapp/);
+  assert.match(checkout, /checkoutIntro/);
+  assert.match(checkout, /buildWhatsappMessage\([\s\S]*?items: items\.map/);
   assert.match(checkout, /customer_email: customerEmail\.trim\(\)\.toLowerCase\(\)/);
   assert.match(checkout, /product_id: i\.productId/);
   assert.match(checkout, /product_type: i\.product_type \?\? null/);
 
   const orders = read("supabase/functions/_shared/payments/orders.ts");
-  assert.match(orders, /if \(!isValidEmail\(customerEmail\)\)/);
+  assert.match(orders, /const hasDigitalProduct = priced\.items\.some/);
+  assert.match(
+    orders,
+    /if \(\(hasDigitalProduct && !customerEmail\) \|\| \(customerEmail && !isValidEmail\(customerEmail\)\)\)/,
+  );
+  assert.match(orders, /customer_email: customerEmail \|\| null/);
   assert.match(orders, /customerPhoneDigits\.length < 10/);
   assert.match(orders, /item\.product_type === "digital"/);
 

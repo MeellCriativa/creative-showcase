@@ -65,7 +65,7 @@ test("layout compacto preserva moeda, valores e formas de recebimento/pagamento"
   assert.match(sheet, /handleFinish/);
 });
 
-test("checkout pede WhatsApp e e-mail confirmado para todo tipo de produto", () => {
+test("checkout exige WhatsApp sempre, mas e-mail apenas para produtos digitais", () => {
   const checkout = read("src/routes/c.$slug.tsx");
   const orders = read("supabase/functions/_shared/payments/orders.ts");
   const sheet = checkout.slice(checkout.indexOf("function CartSheet("));
@@ -75,10 +75,10 @@ test("checkout pede WhatsApp e e-mail confirmado para todo tipo de produto", () 
   );
 
   assert.match(contactFields, /required[\s\S]{0,180}value=\{customerPhone\}/);
-  assert.match(contactFields, /required[\s\S]{0,180}value=\{customerEmail\}/);
-  assert.match(contactFields, /required[\s\S]{0,180}value=\{confirmEmail\}/);
+  assert.match(contactFields, /hasDigital && \([\s\S]*?value=\{customerEmail\}/);
+  assert.match(contactFields, /hasDigital && \([\s\S]*?value=\{confirmEmail\}/);
   assert.match(checkout, /phoneDigits\.length < 10/);
   assert.match(orders, /customerPhoneDigits\.length < 10/);
-  assert.match(orders, /if \(!isValidEmail\(customerEmail\)\)/);
-  assert.doesNotMatch(orders, /E-mail é obrigatório somente quando há produto digital/);
+  assert.match(orders, /hasDigitalProduct && !customerEmail/);
+  assert.match(orders, /customer_email: customerEmail \|\| null/);
 });

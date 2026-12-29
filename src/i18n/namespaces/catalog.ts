@@ -191,6 +191,9 @@ export const catalog = defineNamespace({
       whatsappPaymentHelp: "Tirar dúvidas pelo WhatsApp (opcional)",
       whatsappPaymentHelpHint:
         "Opcional: você pode concluir a compra sem enviar mensagem pelo WhatsApp.",
+      sendCartWhatsapp: "Enviar carrinho pelo WhatsApp (opcional)",
+      sendCartWhatsappHint:
+        "Envia seu nome, WhatsApp, produtos, quantidades e valores para combinar a venda com a loja.",
       whatsappShippingPending: "Frete ainda não calculado; o total pode mudar.",
       paymentNotice:
         "O pagamento é confirmado automaticamente pelo provedor. Você será levado para a página segura do provedor para concluir.",
@@ -288,6 +291,7 @@ export const catalog = defineNamespace({
       paymentHelpIntro:
         "Olá! Estou no checkout de {{store}} e gostaria de tirar uma dúvida sobre este carrinho antes de pagar:",
       paymentHelpClosing: "Ainda não finalizei o pagamento. Pode me ajudar, por favor? 💜",
+      checkoutIntro: "Olá! Meu nome é {{name}} e quero fechar esta compra com você.",
       localDeliveryEta: "Combino a data com você",
       message: {
         intro: "Olá! Gostaria de fazer este pedido pelo seu catálogo:",
@@ -495,6 +499,9 @@ export const catalog = defineNamespace({
       whatsappPaymentHelp: "Ask a question on WhatsApp (optional)",
       whatsappPaymentHelpHint:
         "Optional: you can complete your purchase without sending a WhatsApp message.",
+      sendCartWhatsapp: "Send cart on WhatsApp (optional)",
+      sendCartWhatsappHint:
+        "Sends your name, WhatsApp, products, quantities and prices so you can arrange the sale with the store.",
       whatsappShippingPending: "Shipping hasn't been calculated yet; the total may change.",
       paymentNotice:
         "The payment is confirmed automatically by the provider. You'll be taken to the provider's secure page to finish.",
@@ -588,6 +595,7 @@ export const catalog = defineNamespace({
       paymentHelpIntro:
         "Hi! I'm checking out from {{store}} and have a question about this cart before paying:",
       paymentHelpClosing: "I haven't completed payment yet. Could you help me, please? 💜",
+      checkoutIntro: "Hello! My name is {{name}} and I'd like to complete this purchase with you.",
       localDeliveryEta: "We'll arrange the date with you",
       message: {
         intro: "Hello! I'd like to place this order from your catalog:",
@@ -796,6 +804,9 @@ export const catalog = defineNamespace({
       whatsappPaymentHelp: "Consultar por WhatsApp (opcional)",
       whatsappPaymentHelpHint:
         "Opcional: puedes completar la compra sin enviar un mensaje por WhatsApp.",
+      sendCartWhatsapp: "Enviar carrito por WhatsApp (opcional)",
+      sendCartWhatsappHint:
+        "Envía tu nombre, WhatsApp, productos, cantidades y precios para coordinar la venta con la tienda.",
       whatsappShippingPending: "El envío aún no se calculó; el total puede cambiar.",
       paymentNotice:
         "El pago se confirma automáticamente por el proveedor. Te llevaremos a la página segura del proveedor para finalizar.",
@@ -894,6 +905,7 @@ export const catalog = defineNamespace({
       paymentHelpIntro:
         "¡Hola! Estoy en el pago de {{store}} y quisiera consultar algo sobre este carrito antes de pagar:",
       paymentHelpClosing: "Todavía no finalicé el pago. ¿Puedes ayudarme, por favor? 💜",
+      checkoutIntro: "¡Hola! Me llamo {{name}} y quiero cerrar esta compra contigo.",
       localDeliveryEta: "Acordamos la fecha contigo",
       message: {
         intro: "¡Hola! Quiero hacer este pedido desde tu catálogo:",
