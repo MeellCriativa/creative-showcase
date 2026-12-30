@@ -231,13 +231,7 @@ export const Route = createFileRoute("/c/$slug")({
         },
         { property: "og:image", content: ogImage },
         { property: "og:image:alt", content: storeName },
-        ...(shareImage
-          ? [
-              { property: "og:image:type", content: "image/jpeg" },
-              { property: "og:image:width", content: "1200" },
-              { property: "og:image:height", content: "630" },
-            ]
-          : []),
+        ...(shareImage ? [{ property: "og:image:type", content: "image/jpeg" }] : []),
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: storeName },
         { name: "twitter:description", content: description },
@@ -847,8 +841,6 @@ function PublicCatalog() {
     setMeta("twitter:image", ogImage, "name");
     if (shareImage) {
       setMeta("og:image:type", "image/jpeg");
-      setMeta("og:image:width", "1200");
-      setMeta("og:image:height", "630");
     }
     document.title = `${catalog.store_name} — Vitrine Criativa`;
     return () => {
@@ -858,8 +850,6 @@ function PublicCatalog() {
       setMeta("og:image", SITE_OG_IMAGE);
       setMeta("og:image:alt", SITE_OG_IMAGE_ALT);
       setMeta("og:image:type", "image/jpeg");
-      setMeta("og:image:width", "1200");
-      setMeta("og:image:height", "630");
       setMeta("twitter:image", SITE_OG_IMAGE, "name");
       document.title = "Vitrine Criativa";
     };

@@ -51,7 +51,8 @@ test("vitrine pública usa a imagem de compartilhamento antes de capa e logo", (
     source,
     /content: socialPreviewUrl\(`\$\{SITE_URL\}\/c\/\$\{params\.slug\}`, ogImage\)/,
   );
-  assert.match(source, /property: "og:image:width", content: "1200"/);
+  assert.match(source, /property: "og:image:type", content: "image\/jpeg"/);
+  assert.doesNotMatch(source, /og:image:(?:width|height)/);
   assert.match(source, /name: "twitter:image", content: ogImage/);
   assert.match(source, /setMeta\("og:url", socialPreviewUrl\(storeUrl, ogImage\)\)/);
   assert.match(source, /setMeta\("twitter:image", ogImage, "name"\)/);
