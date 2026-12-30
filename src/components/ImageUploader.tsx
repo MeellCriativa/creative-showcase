@@ -17,6 +17,8 @@ type Props = {
   shape?: "square" | "wide" | "circle";
   downloadable?: boolean;
   cameraAndGallery?: boolean;
+  coverUrl?: string | undefined;
+  onSetCover?: (url: string) => void;
   onBusyChange?: (busy: boolean) => void;
 };
 
@@ -29,6 +31,8 @@ export function ImageUploader({
   shape = "square",
   downloadable = false,
   cameraAndGallery = false,
+  coverUrl,
+  onSetCover,
   onBusyChange,
 }: Props) {
   const { t } = useI18n();
@@ -101,6 +105,22 @@ export function ImageUploader({
           >
             <X className="size-3.5" />
           </button>
+          {onSetCover &&
+            value.length > 1 &&
+            (coverUrl === url ? (
+              <span className="absolute inset-x-1 bottom-1 rounded-md bg-primary px-1 py-1 text-center text-[9px] font-bold leading-tight text-primary-foreground">
+                {t("forms.uploader.cover")}
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onSetCover(url)}
+                aria-label={t("forms.uploader.setAsCover")}
+                className="absolute inset-x-1 bottom-1 rounded-md bg-foreground/80 px-1 py-1 text-center text-[9px] font-semibold leading-tight text-background"
+              >
+                {t("forms.uploader.setAsCover")}
+              </button>
+            ))}
         </div>
       ))}
 

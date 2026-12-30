@@ -39,6 +39,7 @@ import { writeToClipboard } from "@/lib/clipboard";
 import { formatMoney, getCurrencySymbol, resolveStoreCurrency } from "@/lib/currency";
 import { normalizeDecimalInput, parseDecimalInput } from "@/lib/decimalInput";
 import { isValidExternalUrl } from "@/lib/checkoutConfig";
+import { selectProductCover } from "@/lib/productImages";
 import { IMAGE_WIDTHS, imageFallback, optimizedImageUrl } from "@/lib/imageUrls";
 import { AGENDA_CREATOR_PRODUCT_ID, buildProductCheckoutUrl } from "@/lib/productLinks";
 import { SITE_URL } from "@/lib/site";
@@ -1534,6 +1535,8 @@ function ProductEditor({
                 userId={userId}
                 value={draft.images}
                 onChange={(v) => set("images", v)}
+                coverUrl={draft.images[0]}
+                onSetCover={(url) => set("images", selectProductCover(draft.images, url))}
                 max={30}
                 label={t("products.editor.photo")}
               />
