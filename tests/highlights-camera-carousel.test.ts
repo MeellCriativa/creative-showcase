@@ -71,6 +71,7 @@ test("banners remain separate from Instagram-style highlights and stories", () =
 test("highlight titles wrap and remain fully visible in the storefront and panel", () => {
   const highlights = read("src/components/StorefrontHighlights.tsx");
 
+  assert.match(highlights, /category-filter-scroll flex gap-4 overflow-x-auto pb-2/);
   assert.match(
     highlights,
     /w-full whitespace-normal break-words text-\[10px\] font-medium leading-tight text-foreground/,

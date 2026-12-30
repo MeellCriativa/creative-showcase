@@ -903,7 +903,7 @@ export function StorefrontHighlightsStrip({
       <h2 className="mb-3 text-sm font-semibold text-foreground">
         {t("catalog.highlights.title")}
       </h2>
-      <div className="no-scrollbar flex gap-4 overflow-x-auto pb-1">
+      <div className="category-filter-scroll flex gap-4 overflow-x-auto pb-2">
         {highlights.map((highlight, index) => {
           const media = getHighlightMedia(highlight);
           const firstMedia = media[0];
