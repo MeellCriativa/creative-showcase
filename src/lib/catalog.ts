@@ -75,6 +75,7 @@ export type Catalog = {
   banner_indicators: boolean;
   store_description: string | null;
   instagram_url: string | null;
+  facebook_url?: string | null;
   payment_methods: string[] | null;
   owner_photo_url: string | null;
   owner_name: string | null;

@@ -251,6 +251,7 @@ export type Database = {
           delivery_methods: Json | null
           id: string
           instagram_url: string | null
+          facebook_url: string | null
           logo_position: string
           logo_size: string
           logo_url: string | null
@@ -305,6 +306,7 @@ export type Database = {
           delivery_methods?: Json | null
           id?: string
           instagram_url?: string | null
+          facebook_url?: string | null
           logo_position?: string
           logo_size?: string
           logo_url?: string | null
@@ -359,6 +361,7 @@ export type Database = {
           delivery_methods?: Json | null
           id?: string
           instagram_url?: string | null
+          facebook_url?: string | null
           logo_position?: string
           logo_size?: string
           logo_url?: string | null
@@ -2354,6 +2357,7 @@ export type Database = {
           delivery_methods: Json | null
           id: string | null
           instagram_url: string | null
+          facebook_url: string | null
           logo_position: string | null
           logo_size: string | null
           logo_url: string | null
@@ -2392,6 +2396,7 @@ export type Database = {
           delivery_methods?: Json | null
           id?: string | null
           instagram_url?: string | null
+          facebook_url?: string | null
           logo_position?: string | null
           logo_size?: string | null
           logo_url?: string | null
@@ -2430,6 +2435,7 @@ export type Database = {
           delivery_methods?: Json | null
           id?: string | null
           instagram_url?: string | null
+          facebook_url?: string | null
           logo_position?: string | null
           logo_size?: string | null
           logo_url?: string | null

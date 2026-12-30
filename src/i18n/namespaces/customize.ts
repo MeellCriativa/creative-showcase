@@ -30,6 +30,7 @@ export const customize = defineNamespace({
       banner: "Banners / Carrossel",
       storeDescription: "Descrição da loja",
       instagram: "Link do Instagram",
+      facebook: "Link do Facebook",
       paymentMethods: "Formas de pagamento",
       deliveryMethods: "Formas de entrega",
       about: "Apresentação da loja",
@@ -43,6 +44,7 @@ export const customize = defineNamespace({
         "Imagem que aparece quando você compartilha o link da loja no WhatsApp, Instagram ou outras redes. Prefira uma imagem horizontal de 1200x630 pixels.",
       storeDescription: "Texto que aparece na página de boas-vindas do catálogo",
       instagram: "URL do perfil da loja no Instagram",
+      facebook: "URL da página ou perfil da loja no Facebook",
       paymentMethods: "Selecione as formas aceitas pela loja",
       deliveryMethods: "Como você entrega os pedidos",
       about: "Seção de apresentação que aparece no catálogo público",
@@ -50,6 +52,7 @@ export const customize = defineNamespace({
     placeholders: {
       storeDescription: "Ex: Papelaria personalizada com muito carinho...",
       instagram: "https://instagram.com/sualoja",
+      facebook: "https://facebook.com/sualoja",
       bannerLink: "Link opcional (https://...)",
       ownerName: "Ex: Ana",
       ownerBio:
@@ -214,6 +217,8 @@ export const customize = defineNamespace({
     errors: {
       slugInUse: "Esse endereço de link já está em uso.",
       imageUploading: "Aguarde o envio da imagem terminar antes de salvar.",
+      facebookMigrationRequired:
+        "Para salvar o link do Facebook, primeiro aplique a atualização SQL enviada para esta função.",
       currencyColumnMissing:
         "A coluna de moeda ainda não existe no banco. Rode a migration 20261111120000_add_catalog_currency.sql no Supabase.",
       databaseConfig: "Erro de configuração do banco. Execute a migration SQL no Supabase.",
@@ -255,6 +260,7 @@ export const customize = defineNamespace({
       banner: "Banners / Carousel",
       storeDescription: "Store description",
       instagram: "Instagram link",
+      facebook: "Facebook link",
       paymentMethods: "Payment methods",
       deliveryMethods: "Delivery methods",
       about: "Store introduction",
@@ -268,6 +274,7 @@ export const customize = defineNamespace({
         "Image shown when you share your store link on WhatsApp, Instagram or other networks. Prefer a horizontal 1200x630 image.",
       storeDescription: "Text shown on the catalog welcome page",
       instagram: "URL of the store profile on Instagram",
+      facebook: "URL of the store page or profile on Facebook",
       paymentMethods: "Select the methods your store accepts",
       deliveryMethods: "How you deliver orders",
       about: "Introduction section shown on the public catalog",
@@ -275,6 +282,7 @@ export const customize = defineNamespace({
     placeholders: {
       storeDescription: "e.g. Custom stationery made with love...",
       instagram: "https://instagram.com/yourstore",
+      facebook: "https://facebook.com/yourstore",
       bannerLink: "Optional link (https://...)",
       ownerName: "e.g. Ana",
       ownerBio:
@@ -439,6 +447,8 @@ export const customize = defineNamespace({
     errors: {
       slugInUse: "That link address is already in use.",
       imageUploading: "Wait for the image upload to finish before saving.",
+      facebookMigrationRequired:
+        "To save the Facebook link, first apply the SQL update provided for this feature.",
       currencyColumnMissing:
         "The currency column doesn't exist in the database yet. Run migration 20261111120000_add_catalog_currency.sql in Supabase.",
       databaseConfig: "Database configuration error. Run the SQL migration in Supabase.",
@@ -479,6 +489,7 @@ export const customize = defineNamespace({
       banner: "Banners / Carrusel",
       storeDescription: "Descripción de la tienda",
       instagram: "Enlace de Instagram",
+      facebook: "Enlace de Facebook",
       paymentMethods: "Formas de pago",
       deliveryMethods: "Formas de entrega",
       about: "Presentación de la tienda",
@@ -493,6 +504,7 @@ export const customize = defineNamespace({
         "Imagen que aparece al compartir el enlace de la tienda en WhatsApp, Instagram u otras redes. Usa una imagen horizontal de 1200x630 píxeles.",
       storeDescription: "Texto que aparece en la página de bienvenida del catálogo",
       instagram: "URL del perfil de la tienda en Instagram",
+      facebook: "URL de la página o perfil de la tienda en Facebook",
       paymentMethods: "Selecciona las formas de pago que acepta la tienda",
       deliveryMethods: "Cómo entregas los pedidos",
       about: "Sección de presentación que aparece en el catálogo público",
@@ -500,6 +512,7 @@ export const customize = defineNamespace({
     placeholders: {
       storeDescription: "Ej.: Papelería personalizada hecha con mucho cariño...",
       instagram: "https://instagram.com/tutienda",
+      facebook: "https://facebook.com/tutienda",
       bannerLink: "Enlace opcional (https://...)",
       ownerName: "Ej.: Ana",
       ownerBio:
@@ -665,6 +678,8 @@ export const customize = defineNamespace({
     errors: {
       slugInUse: "Esa dirección de enlace ya está en uso.",
       imageUploading: "Espera a que termine la subida de la imagen antes de guardar.",
+      facebookMigrationRequired:
+        "Para guardar el enlace de Facebook, primero aplica la actualización SQL enviada para esta función.",
       currencyColumnMissing:
         "La columna de moneda todavía no existe en la base de datos. Ejecuta la migración 20261111120000_add_catalog_currency.sql en Supabase.",
       databaseConfig:

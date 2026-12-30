@@ -33,6 +33,7 @@ import {
 import { formatMoney, getCurrency, resolveStoreCurrency } from "@/lib/currency";
 import { downloadImage } from "@/lib/imageDownload";
 import { IMAGE_WIDTHS, imageFallback, optimizedImageUrl } from "@/lib/imageUrls";
+import { resolveStoreSocialLinks } from "@/lib/storeSocialLinks";
 import type { Banner } from "@/lib/catalog";
 import { EmptyCatalog } from "./painel.categorias";
 
@@ -123,6 +124,7 @@ function PersonalizarPage() {
   const imageBusy = uploadingCount > 0;
   const [storeDescription, setStoreDescription] = useState("");
   const [instagramUrl, setInstagramUrl] = useState("");
+  const [facebookUrl, setFacebookUrl] = useState("");
   const [paymentMethods, setPaymentMethods] = useState<string[]>([]);
   const [deliveryMethods, setDeliveryMethods] = useState<string[]>([]);
   const [shippingOriginZip, setShippingOriginZip] = useState("");
@@ -154,7 +156,12 @@ function PersonalizarPage() {
     setBannerInterval(catalog.banner_interval ?? 4);
     setBannerIndicators(catalog.banner_indicators ?? true);
     setStoreDescription(catalog.store_description ?? "");
-    setInstagramUrl(catalog.instagram_url ?? "");
+    const hasFacebookColumn = Object.hasOwn(catalog, "facebook_url");
+    const socialLinks = resolveStoreSocialLinks(catalog.instagram_url, catalog.facebook_url);
+    setInstagramUrl(
+      hasFacebookColumn ? (socialLinks.instagramUrl ?? "") : (catalog.instagram_url ?? ""),
+    );
+    setFacebookUrl(hasFacebookColumn ? (socialLinks.facebookUrl ?? "") : "");
     setPaymentMethods(
       Array.isArray(catalog.payment_methods) ? (catalog.payment_methods as string[]) : [],
     );
@@ -239,6 +246,12 @@ function PersonalizarPage() {
       toast.info(t("customize.errors.imageUploading"));
       return;
     }
+    const hasFacebookColumn = Object.hasOwn(catalog!, "facebook_url");
+    if (facebookUrl.trim() && !hasFacebookColumn) {
+      toast.error(t("customize.errors.facebookMigrationRequired"));
+      return;
+    }
+    const socialLinks = resolveStoreSocialLinks(instagramUrl, facebookUrl);
     setSaving(true);
 
     const payload = {
@@ -261,7 +274,8 @@ function PersonalizarPage() {
       banner_interval: bannerInterval,
       banner_indicators: bannerIndicators,
       store_description: storeDescription.trim() || null,
-      instagram_url: instagramUrl.trim() || null,
+      instagram_url: hasFacebookColumn ? socialLinks.instagramUrl : instagramUrl.trim() || null,
+      ...(hasFacebookColumn ? { facebook_url: socialLinks.facebookUrl } : {}),
       payment_methods: paymentMethods.length > 0 ? paymentMethods : [],
       delivery_methods: deliveryMethods.length > 0 ? deliveryMethods : [],
       shipping_origin_zip: shippingOriginZip ? shippingOriginZip.replace(/\D/g, "") : null,
@@ -960,6 +974,15 @@ function PersonalizarPage() {
           value={instagramUrl}
           onChange={(e) => setInstagramUrl(e.target.value)}
           placeholder={t("customize.placeholders.instagram")}
+          className="input-base"
+        />
+      </Field>
+
+      <Field label={t("customize.fields.facebook")} hint={t("customize.hints.facebook")}>
+        <input
+          value={facebookUrl}
+          onChange={(e) => setFacebookUrl(e.target.value)}
+          placeholder={t("customize.placeholders.facebook")}
           className="input-base"
         />
       </Field>

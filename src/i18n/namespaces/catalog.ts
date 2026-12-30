@@ -12,6 +12,7 @@ export const catalog = defineNamespace({
     welcome: {
       enter: "ENTRAR PARA VER CATÁLOGO",
       followInstagram: "Siga no Instagram",
+      followFacebook: "Siga no Facebook",
       howItWorks: "Como funciona",
       step1Title: "Escolha seu pedido",
       step1Text: "Entre no catálogo e escolha os produtos que deseja comprar.",
@@ -322,6 +323,7 @@ export const catalog = defineNamespace({
     welcome: {
       enter: "ENTER TO VIEW THE CATALOG",
       followInstagram: "Follow on Instagram",
+      followFacebook: "Follow on Facebook",
       howItWorks: "How it works",
       step1Title: "Pick your order",
       step1Text: "Open the catalog and pick the products you want to buy.",
@@ -626,6 +628,7 @@ export const catalog = defineNamespace({
     welcome: {
       enter: "ENTRAR PARA VER EL CATÁLOGO",
       followInstagram: "Síguenos en Instagram",
+      followFacebook: "Síguenos en Facebook",
       howItWorks: "Cómo funciona",
       step1Title: "Elige tu pedido",
       step1Text: "Entra al catálogo y elige los productos que quieres comprar.",
