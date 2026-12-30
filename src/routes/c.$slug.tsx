@@ -2066,7 +2066,9 @@ function PublicCatalog() {
                   className="flex items-center justify-between gap-3 rounded-xl border border-rose-100 bg-white/80 px-3 py-2 dark:border-rose-900 dark:bg-background/70"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-medium text-foreground">{product.name}</p>
+                    <p className="whitespace-normal break-words text-xs font-medium text-foreground">
+                      {product.name}
+                    </p>
                     <div className="mt-1 flex flex-wrap items-center gap-2">
                       <code className="rounded-md bg-rose-100 px-1.5 py-0.5 text-xs font-bold tracking-wide text-rose-800 dark:bg-rose-950 dark:text-rose-200">
                         {code}
@@ -2222,7 +2224,7 @@ function PublicCatalog() {
                   )}
                 </div>
                 <div className="min-w-0 p-3">
-                  <p className="line-clamp-2 text-sm font-bold text-foreground">
+                  <p className="min-w-0 whitespace-normal break-words text-sm font-bold text-foreground">
                     {product.name}
                   </p>
                   <p className="mt-1 whitespace-pre-line break-words text-xs leading-relaxed text-muted-foreground">
@@ -2850,7 +2852,9 @@ function ProductSheet({
         )}
 
         <div className="flex-1 overflow-y-auto px-5 py-5">
-          <h2 className="text-xl font-bold text-foreground">{product.name}</h2>
+          <h2 className="whitespace-normal break-words text-xl font-bold text-foreground">
+            {product.name}
+          </h2>
           {product.inventory && (
             <div className="mt-2">
               <InventoryStatusBadge inventory={product.inventory} />
@@ -4038,7 +4042,9 @@ function CartSheet({
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold text-foreground">{item.name}</p>
+                  <p className="whitespace-normal break-words font-semibold text-foreground">
+                    {item.name}
+                  </p>
                   {item.variation && (
                     <p className="truncate text-xs text-muted-foreground">{item.variation}</p>
                   )}

@@ -33,6 +33,11 @@ test("public product cards follow the larger product-manager layout", () => {
   assert.match(catalog, /text-lg font-extrabold tracking-tight/);
   assert.match(
     catalog,
+    /min-w-0 whitespace-normal break-words text-sm font-bold text-foreground">\s*\{product\.name\}/,
+  );
+  assert.doesNotMatch(catalog, /line-clamp-2 text-sm font-bold text-foreground/);
+  assert.match(
+    catalog,
     /whitespace-pre-line break-words text-xs leading-relaxed text-muted-foreground/,
   );
   assert.doesNotMatch(
