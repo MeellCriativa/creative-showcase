@@ -40,6 +40,7 @@ import { formatMoney, getCurrencySymbol, resolveStoreCurrency } from "@/lib/curr
 import { normalizeDecimalInput, parseDecimalInput } from "@/lib/decimalInput";
 import { isValidExternalUrl } from "@/lib/checkoutConfig";
 import { selectProductCover } from "@/lib/productImages";
+import { serializeProductShippingDimensions } from "@/lib/productShippingDimensions";
 import { IMAGE_WIDTHS, imageFallback, optimizedImageUrl } from "@/lib/imageUrls";
 import { AGENDA_CREATOR_PRODUCT_ID, buildProductCheckoutUrl } from "@/lib/productLinks";
 import { SITE_URL } from "@/lib/site";
@@ -1382,11 +1383,7 @@ function ProductEditor({
         digital_max_downloads: isPhysical
           ? null
           : Math.min(100, Math.max(1, Number(draft.digital_max_downloads) || 5)),
-        weight_grams:
-          isPhysical && draft.weight_grams ? Number(draft.weight_grams.replace(",", ".")) : null,
-        length_cm: isPhysical && draft.length_cm ? Number(draft.length_cm.replace(",", ".")) : null,
-        width_cm: isPhysical && draft.width_cm ? Number(draft.width_cm.replace(",", ".")) : null,
-        height_cm: isPhysical && draft.height_cm ? Number(draft.height_cm.replace(",", ".")) : null,
+        ...serializeProductShippingDimensions(draft),
         ...(checkoutLinksDirty ? { checkout_link_overrides: checkoutLinkOverrides } : {}),
         ...(!couponSchemaAvailable
           ? {
