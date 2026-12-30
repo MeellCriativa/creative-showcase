@@ -43,6 +43,7 @@ test("a identidade da prévia social muda quando a miniatura muda", () => {
 
 test("vitrine pública usa a imagem de compartilhamento antes de capa e logo", () => {
   const source = read("src/routes/c.$slug.tsx");
+  const root = read("src/routes/__root.tsx");
   assert.match(source, /store_name, store_description, logo_url, cover_url/);
   assert.match(source, /error\.message\.includes\("share_image_url"\)/);
   assert.match(source, /const shareImage = publicImageUrl\(catalog\?\.share_image_url\)/);
@@ -53,6 +54,7 @@ test("vitrine pública usa a imagem de compartilhamento antes de capa e logo", (
   );
   assert.match(source, /property: "og:image:type", content: "image\/jpeg"/);
   assert.doesNotMatch(source, /og:image:(?:width|height)/);
+  assert.doesNotMatch(root, /og:image:(?:width|height)/);
   assert.match(source, /name: "twitter:image", content: ogImage/);
   assert.match(source, /setMeta\("og:url", socialPreviewUrl\(storeUrl, ogImage\)\)/);
   assert.match(source, /setMeta\("twitter:image", ogImage, "name"\)/);
