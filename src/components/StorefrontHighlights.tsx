@@ -817,7 +817,7 @@ export function StorefrontHighlightsManager({
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </div>
-                  <p className="mt-1 truncate text-[10px] font-medium text-foreground">
+                  <p className="mt-1 w-full whitespace-normal break-words text-[10px] font-medium leading-tight text-foreground">
                     {highlight.title}
                   </p>
                   <div className="mt-1 flex justify-center gap-1">
@@ -914,7 +914,7 @@ export function StorefrontHighlightsStrip({
               type="button"
               key={highlight.id}
               onClick={() => onOpen(index)}
-              className="flex w-[68px] shrink-0 flex-col items-center gap-1 text-center"
+              className="flex w-[88px] shrink-0 flex-col items-center gap-1 text-center"
             >
               <span
                 className="relative grid size-[66px] place-items-center overflow-hidden rounded-full p-[2px]"
@@ -935,7 +935,7 @@ export function StorefrontHighlightsStrip({
                   </span>
                 )}
               </span>
-              <span className="w-full truncate text-[10px] font-medium text-foreground">
+              <span className="w-full whitespace-normal break-words text-[10px] font-medium leading-tight text-foreground">
                 {highlight.title}
               </span>
             </button>
@@ -1116,7 +1116,9 @@ export function StorefrontHighlightViewer({
           ))}
         </div>
         <div className="relative z-10 flex items-center justify-between gap-3 px-4 pb-4 pt-7 text-white">
-          <p className="truncate text-sm font-semibold drop-shadow">{highlight.title}</p>
+          <p className="min-w-0 flex-1 whitespace-normal break-words text-sm font-semibold leading-snug drop-shadow">
+            {highlight.title}
+          </p>
           {mediaItems.length > 1 && (
             <span className="shrink-0 text-xs text-white/80">
               {t("catalog.highlights.mediaCounter", {
@@ -1174,4 +1176,3 @@ export function StorefrontHighlightViewer({
     </div>
   );
 }
-

@@ -68,6 +68,20 @@ test("banners remain separate from Instagram-style highlights and stories", () =
   assert.match(highlights, /onClick=\{\(\) => setCoverUrl\(choice\.url\)\}/);
 });
 
+test("highlight titles wrap and remain fully visible in the storefront and panel", () => {
+  const highlights = read("src/components/StorefrontHighlights.tsx");
+
+  assert.match(
+    highlights,
+    /w-full whitespace-normal break-words text-\[10px\] font-medium leading-tight text-foreground/,
+  );
+  assert.match(
+    highlights,
+    /min-w-0 flex-1 whitespace-normal break-words text-sm font-semibold leading-snug drop-shadow/,
+  );
+  assert.doesNotMatch(highlights, /truncate[^"\n]*\{highlight\.title\}/);
+});
+
 test("coupon shortcut in the panel opens the dedicated coupon manager", () => {
   const dashboard = read("src/routes/painel.index.tsx");
   const route = read("src/routes/painel.cupons.tsx");
