@@ -903,7 +903,7 @@ export function StorefrontHighlightsStrip({
       <h2 className="mb-3 text-sm font-semibold text-foreground">
         {t("catalog.highlights.title")}
       </h2>
-      <div className="category-filter-scroll flex gap-4 overflow-x-auto pb-2">
+      <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
         {highlights.map((highlight, index) => {
           const media = getHighlightMedia(highlight);
           const firstMedia = media[0];
@@ -914,10 +914,11 @@ export function StorefrontHighlightsStrip({
               type="button"
               key={highlight.id}
               onClick={() => onOpen(index)}
-              className="flex w-[88px] shrink-0 flex-col items-center gap-1 text-center"
+              className="flex shrink-0 flex-col items-center gap-1 text-center"
+              style={{ width: "calc((100% - 2rem) / 5)" }}
             >
               <span
-                className="relative grid size-[66px] place-items-center overflow-hidden rounded-full p-[2px]"
+                className="relative grid size-[min(3.5rem,100%)] place-items-center overflow-hidden rounded-full p-[2px]"
                 style={{
                   background: `linear-gradient(135deg, ${primary}, #f472b6, #fb7185)`,
                 }}

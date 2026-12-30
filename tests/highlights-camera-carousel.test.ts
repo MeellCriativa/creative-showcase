@@ -47,7 +47,10 @@ test("banners remain separate from Instagram-style highlights and stories", () =
   assert.match(bannerCarousel, /h-44 w-full rounded-2xl object-cover/);
   assert.match(bannerCarousel, /banner\.href/);
   assert.match(highlights, /rounded-full border-2 border-background object-cover/);
-  assert.match(highlights, /size-\[66px\][^"]*overflow-hidden rounded-full/);
+  assert.match(
+    highlights,
+    /size-\[min\(3\.5rem,100%\)\][^"]*overflow-hidden rounded-full/,
+  );
   assert.match(highlights, /aspect-square rounded-full border-2 border-background object-cover/);
   assert.match(highlights, /role="dialog"/);
   assert.match(highlights, /onComplete/);
@@ -71,7 +74,10 @@ test("banners remain separate from Instagram-style highlights and stories", () =
 test("highlight titles wrap and remain fully visible in the storefront and panel", () => {
   const highlights = read("src/components/StorefrontHighlights.tsx");
 
-  assert.match(highlights, /category-filter-scroll flex gap-4 overflow-x-auto pb-2/);
+  assert.match(highlights, /no-scrollbar flex gap-2 overflow-x-auto pb-1/);
+  assert.match(highlights, /width: "calc\(\(100% - 2rem\) \/ 5\)"/);
+  assert.match(highlights, /size-\[min\(3\.5rem,100%\)\]/);
+  assert.doesNotMatch(highlights, /category-filter-scroll flex gap-4/);
   assert.match(
     highlights,
     /w-full whitespace-normal break-words text-\[10px\] font-medium leading-tight text-foreground/,
