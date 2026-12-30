@@ -246,6 +246,7 @@ export type Database = {
           cart_style: string
           category_filter_order: Json | null
           cover_url: string | null
+          cover_object_position: string
           created_at: string
           currency: string
           delivery_methods: Json | null
@@ -300,6 +301,7 @@ export type Database = {
           cart_style?: string
           category_filter_order?: Json | null
           cover_url?: string | null
+          cover_object_position?: string
           created_at?: string
           currency?: string
           delivery_methods?: Json | null
@@ -354,6 +356,7 @@ export type Database = {
           cart_style?: string
           category_filter_order?: Json | null
           cover_url?: string | null
+          cover_object_position?: string
           created_at?: string
           currency?: string
           delivery_methods?: Json | null
@@ -2349,6 +2352,7 @@ export type Database = {
           cart_style: string | null
           category_filter_order: Json | null
           cover_url: string | null
+          cover_object_position: string | null
           created_at: string | null
           currency: string | null
           delivery_methods: Json | null
@@ -2387,6 +2391,7 @@ export type Database = {
           cart_style?: string | null
           category_filter_order?: Json | null
           cover_url?: string | null
+          cover_object_position?: string | null
           created_at?: string | null
           currency?: string | null
           delivery_methods?: Json | null
@@ -2425,6 +2430,7 @@ export type Database = {
           cart_style?: string | null
           category_filter_order?: Json | null
           cover_url?: string | null
+          cover_object_position?: string | null
           created_at?: string | null
           currency?: string | null
           delivery_methods?: Json | null

@@ -27,6 +27,7 @@ import { PublicLegalFooter } from "@/components/PublicLegalFooter";
 import { StorefrontBannerCarousel } from "@/components/StorefrontBannerCarousel";
 import { StorefrontHighlights } from "@/components/StorefrontHighlights";
 import { writeToClipboard } from "@/lib/clipboard";
+import { verticalObjectPosition } from "@/lib/imagePosition";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useCurrencyRates } from "@/hooks/useRates";
@@ -1890,6 +1891,9 @@ function PublicCatalog() {
               decoding="async"
               onError={imageFallback(loadedCatalog.cover_url)}
               className="absolute inset-0 h-full w-full object-cover"
+              style={{
+                objectPosition: `center ${loadedCatalog.cover_object_position ?? "50%"}`,
+              }}
             />
           )}
           <div className="cover-glass h-full w-full" />
@@ -2687,7 +2691,7 @@ function ProductSheet({
             className="w-full object-cover"
             style={{
               aspectRatio: isMobile ? "390 / 156" : "480 / 192",
-              objectPosition: checkoutBanner.objectPosition,
+              objectPosition: verticalObjectPosition(checkoutBanner.objectPosition),
             }}
           />
         )}
@@ -4788,6 +4792,7 @@ function WelcomePage({
               decoding="async"
               onError={imageFallback(catalog.cover_url)}
               className="absolute inset-0 h-full w-full object-cover"
+              style={{ objectPosition: `center ${catalog.cover_object_position ?? "50%"}` }}
             />
           )}
           <div className="cover-glass h-full w-full" />

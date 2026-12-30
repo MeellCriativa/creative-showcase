@@ -39,6 +39,8 @@ export const customize = defineNamespace({
       storefrontStartPage: "Escolha o que a cliente vê ao abrir o link da sua loja.",
       currency: "Todos os preços, promoções e pedidos desta loja são exibidos nesta moeda.",
       whatsappColor: "Cor do botão flutuante que aparece no catálogo público",
+      coverPositionHint:
+        "Arraste a imagem para ajustar o enquadramento da capa, sem enviar outra foto.",
       shareImage:
         "Imagem que aparece quando você compartilha o link da loja no WhatsApp, Instagram ou outras redes. Prefira uma imagem horizontal de 1200x630 pixels.",
       storeDescription: "Texto que aparece na página de boas-vindas do catálogo",
@@ -264,6 +266,8 @@ export const customize = defineNamespace({
       storefrontStartPage: "Choose what customers see when they open your store link.",
       currency: "All prices, promotions and orders in this store are shown in this currency.",
       whatsappColor: "Color of the floating button shown on the public catalog",
+      coverPositionHint:
+        "Drag the image to adjust the cover framing without uploading another photo.",
       shareImage:
         "Image shown when you share your store link on WhatsApp, Instagram or other networks. Prefer a horizontal 1200x630 image.",
       storeDescription: "Text shown on the catalog welcome page",
@@ -489,6 +493,8 @@ export const customize = defineNamespace({
       currency:
         "Todos los precios, promociones y pedidos de esta tienda se muestran en esta moneda.",
       whatsappColor: "Color del botón flotante que aparece en el catálogo público",
+      coverPositionHint:
+        "Arrastra la imagen para ajustar el encuadre de la portada sin subir otra foto.",
       shareImage:
         "Imagen que aparece al compartir el enlace de la tienda en WhatsApp, Instagram u otras redes. Usa una imagen horizontal de 1200x630 píxeles.",
       storeDescription: "Texto que aparece en la página de bienvenida del catálogo",

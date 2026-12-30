@@ -3,6 +3,7 @@ import { ChevronLeft } from "lucide-react";
 
 import { useI18n } from "@/i18n";
 import type { Banner } from "@/lib/catalog";
+import { verticalObjectPosition } from "@/lib/imagePosition";
 import { IMAGE_WIDTHS, imageFallback, optimizedImageUrl } from "@/lib/imageUrls";
 
 export function StorefrontBannerCarousel({
@@ -103,7 +104,7 @@ export function StorefrontBannerCarousel({
                     decoding="async"
                     onError={imageFallback(banner.image_url)}
                     className="h-44 w-full rounded-2xl object-cover sm:h-56"
-                    style={{ objectPosition: banner.object_position ?? "center" }}
+                    style={{ objectPosition: verticalObjectPosition(banner.object_position) }}
                   />
                 </a>
               ) : (
@@ -114,7 +115,7 @@ export function StorefrontBannerCarousel({
                   decoding="async"
                   onError={imageFallback(banner.image_url)}
                   className="h-44 w-full rounded-2xl object-cover sm:h-56"
-                  style={{ objectPosition: banner.object_position ?? "center" }}
+                  style={{ objectPosition: verticalObjectPosition(banner.object_position) }}
                 />
               )}
             </div>

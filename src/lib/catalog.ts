@@ -51,6 +51,8 @@ export type Catalog = {
   store_name: string;
   logo_url: string | null;
   cover_url: string | null;
+  /** Vertical focal point of the storefront cover image (percentage, e.g. "50%"). */
+  cover_object_position?: string | null;
   /** Imagem usada como miniatura ao compartilhar o link da loja (Open Graph). */
   share_image_url?: string | null;
   whatsapp: string | null;

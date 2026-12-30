@@ -33,6 +33,7 @@ import {
 import { formatMoney, getCurrency, resolveStoreCurrency } from "@/lib/currency";
 import { downloadImage } from "@/lib/imageDownload";
 import { IMAGE_WIDTHS, imageFallback, optimizedImageUrl } from "@/lib/imageUrls";
+import { verticalObjectPosition, verticalPositionPercent } from "@/lib/imagePosition";
 import type { Banner } from "@/lib/catalog";
 import { EmptyCatalog } from "./painel.categorias";
 
@@ -104,6 +105,7 @@ function PersonalizarPage() {
   const [whatsapp, setWhatsapp] = useState("");
   const [logo, setLogo] = useState<string[]>([]);
   const [cover, setCover] = useState<string[]>([]);
+  const [coverPosition, setCoverPosition] = useState("50%");
   const [shareImage, setShareImage] = useState<string[]>([]);
   const [primary, setPrimary] = useState("#8b5cf6");
   const [accent, setAccent] = useState("#f3eefc");
@@ -140,6 +142,7 @@ function PersonalizarPage() {
     setWhatsapp(catalog.whatsapp ?? "");
     setLogo(catalog.logo_url ? [catalog.logo_url] : []);
     setCover(catalog.cover_url ? [catalog.cover_url] : []);
+    setCoverPosition(catalog.cover_object_position ?? "50%");
     setShareImage(catalog.share_image_url ? [catalog.share_image_url] : []);
     setPrimary(catalog.primary_color ?? "#8b5cf6");
     setAccent(catalog.accent_color ?? "#f3eefc");
@@ -247,6 +250,7 @@ function PersonalizarPage() {
       whatsapp: whatsapp.trim() || null,
       logo_url: logo[0] || null,
       cover_url: cover[0] || null,
+      cover_object_position: coverPosition,
       share_image_url: shareImage[0] || null,
       primary_color: primary || "#8b5cf6",
       accent_color: accent || "#f3eefc",
@@ -391,6 +395,7 @@ function PersonalizarPage() {
               loading="lazy"
               onError={imageFallback(cover[0])}
               className="h-full w-full object-cover"
+              style={{ objectPosition: `center ${coverPosition}` }}
             />
           ) : (
             <div
@@ -561,6 +566,18 @@ function PersonalizarPage() {
           downloadable
           onBusyChange={(busy) => setUploadingCount((count) => count + (busy ? 1 : -1))}
         />
+        {cover[0] && (
+          <div className="mt-3 space-y-2">
+            <p className="text-xs text-muted-foreground">
+              {t("customize.hints.coverPositionHint")}
+            </p>
+            <BannerPositionEditor
+              imageUrl={cover[0]}
+              position={coverPosition}
+              onChange={setCoverPosition}
+            />
+          </div>
+        )}
       </Field>
 
       <Field label={t("customize.fields.shareImage")} hint={t("customize.hints.shareImage")}>
@@ -1148,7 +1165,7 @@ function BannerPositionEditor({
   const [dragging, setDragging] = useState(false);
   const { t } = useI18n();
 
-  const pct = Number((position ?? "50").replace("%", "")) || 50;
+  const pct = verticalPositionPercent(position);
 
   function startY(e: React.MouseEvent | React.TouchEvent) {
     e.preventDefault();
@@ -1290,7 +1307,7 @@ function BannerPreviewCarousel({
                 loading="lazy"
                 onError={imageFallback(banner.image_url)}
                 className="h-24 w-full rounded-xl object-cover"
-                style={{ objectPosition: banner.object_position ?? "center" }}
+                style={{ objectPosition: verticalObjectPosition(banner.object_position) }}
               />
             </div>
           ))}

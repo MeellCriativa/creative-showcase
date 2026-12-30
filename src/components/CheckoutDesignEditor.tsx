@@ -4,6 +4,7 @@ import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { uploadImage } from "@/lib/catalog";
+import { verticalObjectPosition } from "@/lib/imagePosition";
 import { IMAGE_WIDTHS, imageFallback, optimizedImageUrl } from "@/lib/imageUrls";
 import {
   BANNER_SIZE,
@@ -316,7 +317,7 @@ export function CheckoutDesignEditor({ product, catalogId, storeName, currency, 
                     className="w-full object-cover"
                     style={{
                       aspectRatio: `${BANNER_SIZE[device].width} / ${BANNER_SIZE[device].height}`,
-                      objectPosition: config.banner.objectPosition,
+                      objectPosition: verticalObjectPosition(config.banner.objectPosition),
                     }}
                   />
                 )}
