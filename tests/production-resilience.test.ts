@@ -32,4 +32,7 @@ test("verificação de produção trava bundle, Worker, R2, funções e backups"
   const deploy = read("scripts/deploy-production-workers.ps1");
   assert.match(deploy, /verify-production\.ps1/);
   assert.match(deploy, /Verificação de produção falhou após o deploy/);
+  assert.match(deploy, /Get-ActiveWorkerVersion/);
+  assert.match(deploy, /wrangler rollback/);
+  assert.match(deploy, /Rollback concluído e produção restabelecida/);
 });
