@@ -91,6 +91,43 @@ test("assinatura SigV4 do R2 ordena cabeçalhos e usa UNSIGNED-PAYLOAD", async (
   );
 });
 
+test("medição de uso do R2 soma bytes paginados e não expõe chaves", async () => {
+  const { measureR2Bucket } = await import("../supabase/functions/_shared/r2.ts");
+  const cfg = {
+    accountId: "conta-teste",
+    accessKeyId: "ak-teste",
+    secretAccessKey: "sk-teste",
+    publicBucket: "vitrine-criativa",
+    privateBucket: "vitrine-private",
+    publicBaseUrl: BASE,
+  };
+  const calls: string[] = [];
+  const original = globalThis.fetch;
+  globalThis.fetch = (async (input: RequestInfo | URL) => {
+    const url = new URL(String(input));
+    calls.push(url.searchParams.get("continuation-token") ?? "first");
+    const xml = calls.length === 1
+      ? `<?xml version="1.0" encoding="UTF-8"?><ListBucketResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/">
+          <Contents><Key>a/segredo.pdf</Key><Size>100</Size></Contents>
+          <Contents><Key>b/foto.png</Key><Size>250</Size></Contents>
+          <IsTruncated>true</IsTruncated><NextContinuationToken>tok&amp;1</NextContinuationToken>
+        </ListBucketResult>`
+      : `<?xml version="1.0" encoding="UTF-8"?><ListBucketResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/">
+          <Contents><Key>c/video.mp4</Key><Size>650</Size></Contents>
+          <IsTruncated>false</IsTruncated>
+        </ListBucketResult>`;
+    return new Response(xml, { status: 200 });
+  }) as typeof fetch;
+  try {
+    const result = await measureR2Bucket("private", cfg);
+    assert.deepEqual(result, { bucket: "vitrine-private", objects: 3, bytes: 1000, truncated: false });
+    assert.deepEqual(calls, ["first", "tok&1"]);
+    assert.ok(!JSON.stringify(result).includes("segredo.pdf"));
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
 test("Edge Function r2-storage exige autenticação e isola chaves por loja", () => {
   const fn = read("supabase/functions/r2-storage/index.ts");
   assert.match(fn, /verifyUser\(req\)/);

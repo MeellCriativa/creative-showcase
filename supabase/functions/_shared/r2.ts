@@ -260,3 +260,49 @@ export async function deleteR2Object(
     throw new Error(`R2 DELETE falhou (${response.status})`);
   }
 }
+
+const MAX_LIST_PAGES = 50;
+
+function decodeXml(text: string): string {
+  return text
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'");
+}
+
+/** Soma quantidade e bytes de todos os objetos de um bucket via ListObjectsV2 paginado. */
+export async function measureR2Bucket(
+  bucket: R2BucketKind,
+  config: R2Config = r2Config(),
+): Promise<{ bucket: string; objects: number; bytes: number; truncated: boolean }> {
+  let objects = 0;
+  let bytes = 0;
+  let continuationToken: string | null = null;
+  let pages = 0;
+
+  do {
+    const query: Record<string, string> = { "list-type": "2", "max-keys": "1000" };
+    if (continuationToken) query["continuation-token"] = continuationToken;
+    const response = await signedR2Fetch({ bucket, method: "GET", query }, config);
+    if (!response.ok) throw new Error(`R2 LIST falhou (${response.status})`);
+    const xml = await response.text();
+    const sizes = xml.matchAll(/<Contents>[\s\S]*?<Size>(\d+)<\/Size>[\s\S]*?<\/Contents>/g);
+    for (const match of sizes) {
+      objects += 1;
+      bytes += Number(match[1]);
+    }
+    const truncated = /<IsTruncated>true<\/IsTruncated>/.test(xml);
+    const tokenMatch = xml.match(/<NextContinuationToken>([^<]+)<\/NextContinuationToken>/);
+    continuationToken = truncated && tokenMatch ? decodeXml(tokenMatch[1]) : null;
+    pages += 1;
+  } while (continuationToken && pages < MAX_LIST_PAGES);
+
+  return {
+    bucket: r2BucketName(bucket, config),
+    objects,
+    bytes,
+    truncated: continuationToken !== null,
+  };
+}
