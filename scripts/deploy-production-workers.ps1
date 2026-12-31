@@ -44,6 +44,10 @@ try {
   }
 
   Write-Host "Both production Workers deployed." -ForegroundColor Green
+
+  Write-Host "== Verificação obrigatória de produção ==" -ForegroundColor Cyan
+  & (Join-Path $PSScriptRoot "verify-production.ps1")
+  if ($LASTEXITCODE -ne 0) { throw "Verificação de produção falhou após o deploy." }
   exit 0
 } finally {
   Pop-Location
