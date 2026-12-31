@@ -16,6 +16,7 @@ import {
 } from "../_shared/payments/db.ts";
 import { createSecureOrder } from "../_shared/payments/orders.ts";
 import { deliverDigitalOrder } from "../_shared/digital_delivery.ts";
+import { presignR2, r2PublicUrl } from "../_shared/r2.ts";
 import { notifySellerNewOrder } from "../_shared/seller_notifications.ts";
 
 function json(body: Record<string, unknown>, status = 200): Response {
@@ -66,12 +67,20 @@ async function loadPixCatalog(input: { slug?: string; catalogId?: string }): Pro
 async function signedQrUrl(path: string | null): Promise<string | null> {
   if (!path) return null;
   if (/^https?:\/\//i.test(path)) return path;
-  const admin = adminClient();
-  const { data, error } = await admin.storage
-    .from("catalog-images")
-    .createSignedUrl(path, 60 * 60);
-  if (error || !data?.signedUrl) return null;
-  return data.signedUrl;
+  const key = path.replace(/^\/+/, "");
+  try {
+    return key.startsWith("pix-qr/")
+      ? await presignR2({
+          bucket: "private",
+          key,
+          method: "GET",
+          expiresSeconds: 60 * 60,
+          responseContentDisposition: "inline",
+        })
+      : r2PublicUrl(key);
+  } catch {
+    return null;
+  }
 }
 
 function pixEnabled(catalog: PixCatalog | null): boolean {

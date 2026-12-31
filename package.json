@@ -73,6 +73,8 @@
     "zod": "^3.24.2"
   },
   "devDependencies": {
+    "@aws-sdk/client-s3": "^3.1200.0",
+    "@aws-sdk/lib-storage": "^3.1200.0",
     "@eslint/js": "^9.32.0",
     "@lovable.dev/vite-tanstack-config": "^2.15.0",
     "@types/node": "^22.16.5",

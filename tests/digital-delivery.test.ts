@@ -122,7 +122,8 @@ test("download usa token opaco e URL da Edge Function (SIMULADO)", () => {
   assert.doesNotMatch(migration, /token text not null/);
   const fn = read("supabase/functions/_shared/digital_delivery.ts");
   assert.match(fn, /sha256Hex\(rawToken\)/);
-  assert.match(fn, /createSignedUrl\(path, SIGNED_URL_SECONDS\)/);
+  assert.match(fn, /presignR2\(\{\s*bucket: "private"/);
+  assert.match(fn, /expiresSeconds: SIGNED_URL_SECONDS/);
   assert.match(fn, /\.eq\("used_count", Number\(token\.used_count\)\)/);
   assert.match(fn, /isPaidPaymentStatus\(paymentStatus\)/);
 });

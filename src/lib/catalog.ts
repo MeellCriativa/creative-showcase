@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { DEFAULT_CURRENCY, formatMoney, resolveStoreCurrency } from "@/lib/currency";
+import { r2PublicUrl, uploadToR2 } from "@/lib/r2Storage";
 import { onlyDigits } from "./whatsapp";
 import type { PublicProductInventory } from "./inventory";
 
@@ -400,22 +401,24 @@ export function isValidCep(value: string) {
   return /^\d{8}$/.test(onlyDigits(value));
 }
 
-const TEN_YEARS = 60 * 60 * 24 * 365 * 10;
+const MIME_BY_EXT: Record<string, string> = {
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  png: "image/png",
+  webp: "image/webp",
+  gif: "image/gif",
+  heic: "image/heic",
+  heif: "image/heif",
+  avif: "image/avif",
+};
 
-/** Envia uma imagem e devolve uma URL assinada de longa duração. */
+/** Envia uma imagem ao R2 público e devolve a URL pública estável. */
 export async function uploadImage(file: File, userId: string) {
   const ext = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
   const path = `${userId}/${crypto.randomUUID()}.${ext}`;
-  const { error } = await supabase.storage.from("catalog-images").upload(path, file, {
-    cacheControl: "31536000",
-    upsert: false,
-  });
-  if (error) throw error;
-  const { data, error: signError } = await supabase.storage
-    .from("catalog-images")
-    .createSignedUrl(path, TEN_YEARS);
-  if (signError || !data) throw signError ?? new Error("Falha ao gerar link da imagem");
-  return data.signedUrl;
+  const contentType = file.type || MIME_BY_EXT[ext] || "image/jpeg";
+  const result = await uploadToR2({ kind: "public", key: path, file, contentType });
+  return result.publicUrl ?? r2PublicUrl(path);
 }
 
 /**

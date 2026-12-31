@@ -3,15 +3,13 @@ import { CheckCircle2, Loader2, QrCode, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 
 import { useI18n } from "@/i18n";
-import { supabase } from "@/integrations/supabase/client";
+import { r2PublicUrl, removeFromR2, signedR2Url, uploadToR2 } from "@/lib/r2Storage";
 import { cn } from "@/lib/utils";
 
-const BUCKET = "catalog-images";
 const PIX_QR_FOLDER = "pix-qr";
 const MAX_BYTES = 2 * 1024 * 1024;
 const ACCEPTED_TYPES = ["image/png", "image/jpeg"];
 const ACCEPT = ".png,.jpg,.jpeg";
-const SIGNED_URL_SECONDS = 60 * 60;
 
 type Props = {
   catalogId: string;
@@ -38,15 +36,17 @@ export function PixQrUploader({ catalogId, value, onChange, disabled }: Props) {
     if (!value) return;
 
     void (async () => {
-      const { data, error } = await supabase.storage
-        .from(BUCKET)
-        .createSignedUrl(value, SIGNED_URL_SECONDS);
-      if (cancelled) return;
-      if (error || !data?.signedUrl) {
+      try {
+        const isPrivateQr = value.startsWith(`${PIX_QR_FOLDER}/`);
+        const url = isPrivateQr
+          ? await signedR2Url("private", value)
+          : r2PublicUrl(value.replace(/^\/+/, ""));
+        if (cancelled) return;
+        setPreview(url);
+      } catch {
+        if (cancelled) return;
         toast.error(t("payments.qr.previewFailed"));
-        return;
       }
-      setPreview(data.signedUrl);
     })();
 
     return () => {
@@ -71,18 +71,19 @@ export function PixQrUploader({ catalogId, value, onChange, disabled }: Props) {
       const safeExtension =
         extension === "png" || extension === "jpg" || extension === "jpeg" ? extension : "png";
       const path = `${PIX_QR_FOLDER}/${catalogId}/${Date.now()}-${crypto.randomUUID()}.${safeExtension}`;
-      const { error } = await supabase.storage.from(BUCKET).upload(path, file, {
+      await uploadToR2({
+        kind: "private",
+        key: path,
+        file,
         contentType: file.type,
-        cacheControl: "31536000",
-        upsert: false,
       });
-      if (error) throw error;
 
       const previous = value;
       onChange(path);
       // Remove o arquivo antigo apenas depois que o novo foi gravado com sucesso.
       if (previous && previous !== path) {
-        void supabase.storage.from(BUCKET).remove([previous]);
+        void removeFromR2(previous.startsWith(`${PIX_QR_FOLDER}/`) ? "private" : "public", previous)
+          .catch((error: unknown) => console.warn("[pix-qr] remoção antiga falhou", error));
       }
       toast.success(t("payments.qr.uploaded"));
     } catch (error) {
@@ -100,8 +101,7 @@ export function PixQrUploader({ catalogId, value, onChange, disabled }: Props) {
 
     setBusy(true);
     try {
-      const { error } = await supabase.storage.from(BUCKET).remove([value]);
-      if (error) throw error;
+      await removeFromR2(value.startsWith(`${PIX_QR_FOLDER}/`) ? "private" : "public", value);
       onChange(null);
       toast.success(t("payments.qr.removed"));
     } catch (error) {

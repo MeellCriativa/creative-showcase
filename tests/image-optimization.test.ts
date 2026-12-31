@@ -17,26 +17,25 @@ const BASE = "https://wdcufpvlbisnqtvmbyso.supabase.co";
 const PATH = "5b721660-98bc-485b-a5f1-a4c305059937/a2a4dfbe-73bd-42dc-b4ca-eb2aa390beeb.png";
 const SIGNED = `${BASE}/storage/v1/object/sign/catalog-images/${PATH}?token=abc.def.ghi`;
 const PUBLIC = `${BASE}/storage/v1/object/public/catalog-images/${PATH}`;
+const R2_PUBLIC = `https://pub-45940adc6219422191ad94af234c59de.r2.dev/${PATH}`;
+const TRANSFORM = "https://vitrinecriativa.link/cdn-cgi/image/";
 
-test("converte URL assinada em URL de render WebP sem quebrar o caminho", () => {
+test("converte URL assinada legada em transformação do R2 sem arrastar token", () => {
   const result = optimizedImageUrl(SIGNED, 400, 82);
-  assert.equal(
-    result,
-    `${BASE}/storage/v1/render/image/public/catalog-images/${PATH}?width=400&resize=contain&format=webp&quality=82`,
-  );
+  assert.equal(result, `${TRANSFORM}width=400,fit=contain,format=webp,quality=82/${R2_PUBLIC}`);
   assert.ok(!result?.includes("token="), "a assinatura antiga não deve seguir na URL otimizada");
 });
 
 test("mantém a proporção para não ampliar as miniaturas", () => {
   const url = optimizedImageUrl(PUBLIC, IMAGE_WIDTHS.thumb)!;
-  assert.match(url, /[?&]resize=contain([&#]|$)/);
-  assert.doesNotMatch(url, /resize=fill/);
+  assert.match(url, /fit=contain/);
+  assert.doesNotMatch(url, /fit=cover|resize=fill/);
 });
 
-test("aceita URL pública e usa 1200px/qualidade 82 por padrão", () => {
+test("aceita URL pública do R2 e usa 1200px/qualidade 82 por padrão", () => {
   assert.equal(
-    optimizedImageUrl(PUBLIC),
-    `${BASE}/storage/v1/render/image/public/catalog-images/${PATH}?width=1200&resize=contain&format=webp&quality=82`,
+    optimizedImageUrl(R2_PUBLIC),
+    `${TRANSFORM}width=1200,fit=contain,format=webp,quality=82/${R2_PUBLIC}`,
   );
 });
 
@@ -44,16 +43,22 @@ test("preserva nomes de arquivo com caracteres especiais", () => {
   const url = `${BASE}/storage/v1/object/sign/catalog-images/user/foto%20legal%20(1).jpg?token=x`;
   assert.equal(
     optimizedImageUrl(url, 400),
-    `${BASE}/storage/v1/render/image/public/catalog-images/user/foto%20legal%20(1).jpg?width=400&resize=contain&format=webp&quality=82`,
+    `${TRANSFORM}width=400,fit=contain,format=webp,quality=82/https://pub-45940adc6219422191ad94af234c59de.r2.dev/user/foto%20legal%20(1).jpg`,
   );
 });
 
 test("limita largura e qualidade a faixas seguras", () => {
-  assert.match(optimizedImageUrl(PUBLIC, 99999, 999)!, /width=2400&resize=contain&format=webp&quality=100$/);
-  assert.match(optimizedImageUrl(PUBLIC, -10, -10)!, /width=16&resize=contain&format=webp&quality=1$/);
+  assert.match(
+    optimizedImageUrl(PUBLIC, 99999, 999)!,
+    /width=2400,fit=contain,format=webp,quality=100\//,
+  );
+  assert.match(
+    optimizedImageUrl(PUBLIC, -10, -10)!,
+    /width=16,fit=contain,format=webp,quality=1\//,
+  );
   assert.match(
     optimizedImageUrl(PUBLIC, Number.NaN, Number.NaN)!,
-    /width=1200&resize=contain&format=webp&quality=82$/,
+    /width=1200,fit=contain,format=webp,quality=82\//,
   );
 });
 
@@ -70,7 +75,7 @@ test("mantém URL original fora do bucket de imagens de catálogo", () => {
     null,
   );
   assert.equal(
-    optimizedImageUrl(`${BASE}/storage/v1/render/image/public/catalog-images/${PATH}?width=400`),
+    optimizedImageUrl(`${TRANSFORM}width=400,fit=contain,format=webp,quality=82/${R2_PUBLIC}`),
     null,
     "não aplica transformação duas vezes",
   );
@@ -80,16 +85,16 @@ test("mantém URL original fora do bucket de imagens de catálogo", () => {
 test("gera srcSet com miniatura, cartão e detalhe", () => {
   const srcSet = optimizedImageSrcSet(SIGNED)!;
   assert.equal(srcSet.split(", ").length, 3);
-  assert.ok(srcSet.includes(`width=${IMAGE_WIDTHS.thumb}&resize=contain&format=webp`));
-  assert.ok(srcSet.includes(`width=${IMAGE_WIDTHS.card}&resize=contain&format=webp`));
-  assert.ok(srcSet.includes(`width=${IMAGE_WIDTHS.detail}&resize=contain&format=webp`));
+  assert.ok(srcSet.includes(`width=${IMAGE_WIDTHS.thumb},fit=contain,format=webp`));
+  assert.ok(srcSet.includes(`width=${IMAGE_WIDTHS.card},fit=contain,format=webp`));
+  assert.ok(srcSet.includes(`width=${IMAGE_WIDTHS.detail},fit=contain,format=webp`));
   assert.ok(srcSet.includes("400w"));
   assert.ok(srcSet.includes("800w"));
   assert.ok(srcSet.includes("1200w"));
   assert.equal(optimizedImageSrcSet("https://example.com/foto.jpg"), null);
 });
 
-test("fallback restaura a URL original uma única vez", () => {
+test("fallback tenta o original do R2 e depois a URL salva, sem loop", () => {
   const handler = imageFallback(SIGNED);
   const element = {
     currentTarget: {
@@ -97,6 +102,9 @@ test("fallback restaura a URL original uma única vez", () => {
       dataset: {} as Record<string, string | undefined>,
     },
   };
+  handler(element);
+  assert.equal(element.currentTarget.src, R2_PUBLIC);
+  element.currentTarget.src = optimizedImageUrl(SIGNED)!;
   handler(element);
   assert.equal(element.currentTarget.src, SIGNED);
   element.currentTarget.src = optimizedImageUrl(SIGNED)!;

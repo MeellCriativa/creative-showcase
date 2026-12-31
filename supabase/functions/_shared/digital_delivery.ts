@@ -13,6 +13,7 @@
  *   - falha de entrega NUNCA altera o resultado financeiro do webhook.
  */
 import { adminClient, getCatalog } from "./payments/db.ts";
+import { presignR2 } from "./r2.ts";
 import { decryptSecret, encryptSecret, randomToken, sha256Hex } from "./payments/crypto.ts";
 import {
   brevoFailureReason,
@@ -21,7 +22,6 @@ import {
   buildOrderConfirmationEmail,
   buildDownloadUrl,
   clampInteger,
-  DIGITAL_BUCKET,
   isBlockedPaymentStatus,
   isHttpsUrl,
   isPaidPaymentStatus,
@@ -1009,10 +1009,18 @@ export async function processDownload(rawToken: string): Promise<Response> {
   const path = String(productRow?.digital_file_path ?? "");
   if (!path) return errorPage(404, "Arquivo indisponível", "O arquivo deste produto não está disponível.");
 
-  const { data: signed, error: signedError } = await admin.storage
-    .from(DIGITAL_BUCKET)
-    .createSignedUrl(path, SIGNED_URL_SECONDS);
-  if (signedError || !signed?.signedUrl) {
+  let signedUrl: string;
+  try {
+    signedUrl = isHttpsUrl(path)
+      ? path
+      : await presignR2({
+          bucket: "private",
+          key: path.replace(/^\/+/, ""),
+          method: "GET",
+          expiresSeconds: SIGNED_URL_SECONDS,
+          responseContentDisposition: "attachment",
+        });
+  } catch (signedError) {
     log("falha ao assinar arquivo", { orderId: token.order_id, productId: token.product_id });
     return errorPage(500, "Falha temporária", "Não foi possível abrir o arquivo. Tente novamente em instantes.");
   }
@@ -1027,7 +1035,7 @@ export async function processDownload(rawToken: string): Promise<Response> {
   return new Response(null, {
     status: 302,
     headers: {
-      Location: signed.signedUrl,
+      Location: signedUrl,
       "Cache-Control": "no-store, private",
       "X-Content-Type-Options": "nosniff",
     },

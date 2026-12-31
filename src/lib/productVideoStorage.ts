@@ -1,8 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
-
-const VIDEO_BUCKET = "product-videos";
-const POSTER_BUCKET = "catalog-images";
-const CACHE_CONTROL = "31536000";
+import { r2KeyFromUrl, r2PublicUrl, removeFromR2, uploadToR2 } from "@/lib/r2Storage";
 
 export type UploadedProductVideo = {
   videoPath: string;
@@ -16,13 +13,6 @@ async function sha256(file: File): Promise<string> {
   return Array.from(new Uint8Array(digest), (value) => value.toString(16).padStart(2, "0")).join(
     "",
   );
-}
-
-function isExistingObject(error: {
-  statusCode?: string | number | undefined;
-  message?: string | undefined;
-}): boolean {
-  return Number(error.statusCode) === 409 || /already exists|duplicate/i.test(error.message ?? "");
 }
 
 async function isReferencedByHighlight(
@@ -52,24 +42,20 @@ export async function uploadProductVideoAssets(
   const posterPath = `${userId}/product-video-posters/${posterChecksum}.jpg`;
   let uploadedVideo = false;
 
-  const videoResult = await supabase.storage.from(VIDEO_BUCKET).upload(videoPath, file, {
-    cacheControl: CACHE_CONTROL,
-    contentType: "video/mp4",
-    upsert: false,
-  });
-  if (videoResult.error) {
-    if (!isExistingObject(videoResult.error)) throw videoResult.error;
-  } else {
-    uploadedVideo = true;
-  }
-
   try {
-    const posterResult = await supabase.storage.from(POSTER_BUCKET).upload(posterPath, poster, {
-      cacheControl: CACHE_CONTROL,
-      contentType: "image/jpeg",
-      upsert: false,
+    await uploadToR2({
+      kind: "public",
+      key: videoPath,
+      file,
+      contentType: "video/mp4",
     });
-    if (posterResult.error && !isExistingObject(posterResult.error)) throw posterResult.error;
+    uploadedVideo = true;
+    await uploadToR2({
+      kind: "public",
+      key: posterPath,
+      file: poster,
+      contentType: "image/jpeg",
+    });
   } catch (error) {
     if (uploadedVideo) {
       await removeProductVideoAssetsIfUnused(videoPath, null);
@@ -78,6 +64,10 @@ export async function uploadProductVideoAssets(
   }
 
   return { videoPath, posterPath, checksum, sizeBytes: file.size };
+}
+
+function keyOf(path: string): string {
+  return r2KeyFromUrl(path) ?? path.replace(/^\/+/, "");
 }
 
 export async function removeProductVideoAssetsIfUnused(
@@ -92,11 +82,13 @@ export async function removeProductVideoAssetsIfUnused(
         .eq("video_path", videoPath)
         .limit(1);
       if (!error && !data?.length && !(await isReferencedByHighlight("videoPath", videoPath))) {
-        const { error: removeError } = await supabase.storage
-          .from(VIDEO_BUCKET)
-          .remove([videoPath]);
-        if (removeError) {
-          console.warn("[product-video] Could not remove unused video", removeError.message);
+        try {
+          await removeFromR2("public", keyOf(videoPath));
+        } catch (removeError) {
+          console.warn(
+            "[product-video] Could not remove unused video",
+            removeError instanceof Error ? removeError.message : "unknown error",
+          );
         }
       }
     }
@@ -107,11 +99,13 @@ export async function removeProductVideoAssetsIfUnused(
         .eq("video_poster_path", posterPath)
         .limit(1);
       if (!error && !data?.length && !(await isReferencedByHighlight("posterPath", posterPath))) {
-        const { error: removeError } = await supabase.storage
-          .from(POSTER_BUCKET)
-          .remove([posterPath]);
-        if (removeError) {
-          console.warn("[product-video] Could not remove unused poster", removeError.message);
+        try {
+          await removeFromR2("public", keyOf(posterPath));
+        } catch (removeError) {
+          console.warn(
+            "[product-video] Could not remove unused poster",
+            removeError instanceof Error ? removeError.message : "unknown error",
+          );
         }
       }
     }
@@ -125,10 +119,10 @@ export async function removeProductVideoAssetsIfUnused(
 
 export function productVideoUrl(path: string | null | undefined): string | null {
   if (!path) return null;
-  return supabase.storage.from(VIDEO_BUCKET).getPublicUrl(path).data.publicUrl;
+  return r2PublicUrl(keyOf(path));
 }
 
 export function productVideoPosterUrl(path: string | null | undefined): string | null {
   if (!path) return null;
-  return supabase.storage.from(POSTER_BUCKET).getPublicUrl(path).data.publicUrl;
+  return r2PublicUrl(keyOf(path));
 }

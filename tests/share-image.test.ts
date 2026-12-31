@@ -9,20 +9,23 @@ import { socialPreviewUrl } from "../src/lib/socialPreview.ts";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (path: string) => readFileSync(`${root}${path}`, "utf8");
 
-test("URL assinada vira URL pública estável, sem token de download", () => {
+test("URL assinada legada vira URL pública estável no R2, sem token de download", () => {
   assert.equal(
     publicImageUrl(
       "https://wdcufpvlbisnqtvmbyso.supabase.co/storage/v1/object/sign/catalog-images/loja/miniatura.jpg?token=eyJhbGciOiJIUzI1NiJ9.long-token",
     ),
-    "https://wdcufpvlbisnqtvmbyso.supabase.co/storage/v1/object/public/catalog-images/loja/miniatura.jpg",
+    "https://pub-45940adc6219422191ad94af234c59de.r2.dev/loja/miniatura.jpg",
+  );
+  assert.equal(
+    publicImageUrl("https://pub-45940adc6219422191ad94af234c59de.r2.dev/loja/miniatura.jpg"),
+    "https://pub-45940adc6219422191ad94af234c59de.r2.dev/loja/miniatura.jpg",
   );
 });
 
-test("URLs já públicas, otimizadas ou externas não são alteradas", () => {
-  const publicUrl =
-    "https://wdcufpvlbisnqtvmbyso.supabase.co/storage/v1/object/public/catalog-images/loja/foto.png";
+test("URLs já públicas do R2, otimizadas ou externas não são alteradas", () => {
+  const publicUrl = "https://pub-45940adc6219422191ad94af234c59de.r2.dev/loja/foto.png";
   const renderUrl =
-    "https://wdcufpvlbisnqtvmbyso.supabase.co/storage/v1/render/image/public/catalog-images/loja/foto.png?width=400";
+    "https://vitrinecriativa.link/cdn-cgi/image/width=400,fit=contain,format=webp,quality=82/https://pub-45940adc6219422191ad94af234c59de.r2.dev/loja/foto.png";
   const external = "https://example.com/imagem.png";
   assert.equal(publicImageUrl(publicUrl), publicUrl);
   assert.equal(publicImageUrl(renderUrl), renderUrl);

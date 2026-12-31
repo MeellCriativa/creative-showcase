@@ -104,7 +104,7 @@ test("uploads content-addressed MP4 and generated poster, then removes only unre
   const editor = read("/src/components/ProductVideoEditor.tsx");
   assert.match(storage, /crypto\.subtle\.digest\("SHA-256"/);
   assert.match(storage, /contentType:\s*"video\/mp4"/);
-  assert.match(storage, /upsert:\s*false/);
+  assert.match(storage, /uploadToR2\(\{\s*kind: "public"/);
   assert.match(storage, /contentType:\s*"image\/jpeg"/);
   assert.match(storage, /\.eq\("video_path", videoPath\)/);
   assert.match(storage, /\.eq\("video_poster_path", posterPath\)/);

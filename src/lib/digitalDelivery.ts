@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { removeFromR2, uploadToR2 } from "@/lib/r2Storage";
 import type { DigitalDelivery, DigitalFileMeta } from "@/lib/catalog";
 
 /**
@@ -78,12 +79,12 @@ export async function uploadDigitalFile(input: {
   const ext = input.file.name.split(".").pop()!.toLowerCase();
   const folder = input.productId ?? "novo";
   const path = `${input.userId}/${input.catalogId}/${folder}/${crypto.randomUUID()}.${ext}`;
-  const { error } = await supabase.storage.from(DIGITAL_BUCKET).upload(path, input.file, {
-    cacheControl: "3600",
-    upsert: false,
+  await uploadToR2({
+    kind: "private",
+    key: path,
+    file: input.file,
     contentType: input.file.type || "application/octet-stream",
   });
-  if (error) throw error;
   return {
     path,
     name: input.file.name,
@@ -95,7 +96,7 @@ export async function uploadDigitalFile(input: {
 
 export async function removeDigitalFile(path: string | null | undefined): Promise<void> {
   if (!path) return;
-  await supabase.storage.from(DIGITAL_BUCKET).remove([path]);
+  await removeFromR2("private", path);
 }
 
 async function callFunction<T>(

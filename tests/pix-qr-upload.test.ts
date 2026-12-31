@@ -9,14 +9,14 @@ const read = (path: string) => readFileSync(`${root}${path}`, "utf8");
 test("upload do QR é isolado por loja e aceita só PNG/JPG até 2 MB", () => {
   const component = read("src/components/PixQrUploader.tsx");
 
-  assert.match(component, /BUCKET = "catalog-images"/);
   assert.match(component, /PIX_QR_FOLDER = "pix-qr"/);
   assert.match(component, /`\$\{PIX_QR_FOLDER\}\/\$\{catalogId\}\//);
   assert.match(component, /const MAX_BYTES = 2 \* 1024 \* 1024/);
   assert.match(component, /ACCEPTED_TYPES = \["image\/png", "image\/jpeg"\]/);
   assert.match(component, /accept=\{ACCEPT\}/);
-  assert.match(component, /createSignedUrl/);
-  assert.match(component, /\.remove\(\[/); // substituir/remover apaga o arquivo antigo
+  assert.match(component, /signedR2Url\("private", value\)/);
+  assert.match(component, /uploadToR2\(\{\s*kind: "private"/);
+  assert.match(component, /removeFromR2\(/); // substituir/remover apaga o arquivo antigo
   assert.match(component, /previous && previous !== path/);
   assert.match(component, /catalogId: string/);
 });
@@ -57,7 +57,7 @@ test("checkout mostra QR ampliado com orientação e mantém confirmação manua
   assert.match(checkout, /object-contain/);
   assert.match(checkout, /loading="eager"/);
   assert.match(checkout, /t\("catalog\.pix\.declarePaid"\)/);
-  assert.match(edge, /createSignedUrl\(path, 60 \* 60\)/);
+  assert.match(edge, /presignR2\(\{\s*bucket: "private"/);
   assert.match(edge, /action === "declare_paid"/);
   assert.match(edge, /confirm_manual_payment/);
   assert.match(edge, /getOwnedCatalog\(user\.id/);

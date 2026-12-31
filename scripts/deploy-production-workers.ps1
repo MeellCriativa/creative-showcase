@@ -12,6 +12,12 @@ try {
 
   if (-not (Test-Path $BuildConfigPath)) { throw "Generated Wrangler config not found: $BuildConfigPath" }
 
+  $imageTransformations = [ordered]@{
+    enabled = $true
+    allowed_origins = @("pub-45940adc6219422191ad94af234c59de.r2.dev")
+  }
+  $imagesSettings = [ordered]@{ url_transformations = $imageTransformations }
+
   $baseConfig = Get-Content $BuildConfigPath -Raw | ConvertFrom-Json
   $baseConfig | Add-Member -NotePropertyName workers_dev -NotePropertyValue $true -Force
   $baseConfig | Add-Member -NotePropertyName preview_urls -NotePropertyValue $true -Force
@@ -27,6 +33,7 @@ try {
     $domainConfig | Add-Member -NotePropertyName account_id -NotePropertyValue "0fcc74597b192582e5a935ac7af4df0f" -Force
     $domainConfig | Add-Member -NotePropertyName workers_dev -NotePropertyValue $false -Force
     $domainConfig | Add-Member -NotePropertyName preview_urls -NotePropertyValue $false -Force
+    $domainConfig | Add-Member -NotePropertyName images -NotePropertyValue $imagesSettings -Force
     $domainConfig | ConvertTo-Json -Depth 30 | Set-Content "server/wrangler-domain.json" -Encoding utf8
 
     Write-Host "== Deploy custom-domain Worker ==" -ForegroundColor Cyan
